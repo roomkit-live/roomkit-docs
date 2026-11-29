@@ -57,7 +57,7 @@ What it costs:
 - **State per stream**, kept under the `stream` key and released by `reset(stream)` (see [The stream key](#the-stream-key)).
 - **NumPy for speed.** Without it the same kernel runs in pure Python, 15 to 50 times slower (0.2 to 0.8 ms per frame), which is why the pipeline's default without NumPy is linear interpolation instead.
 
-A kernel longer than 1024 taps (a downsampling past about 31 to 1 at the default `taps`, less with more taps), or rates too close to coprime for a table of phases, is replaced by linear interpolation, with a warning.
+A kernel longer than 1024 taps (a downsampling of 32 to 1 or more at the default `taps`, less with more taps), or rates too close to coprime for a table of phases, is replaced by linear interpolation, with a warning.
 
 Each frame keeps its `timestamp_ms`; its audio starts the kernel's delay before it. The pipeline gives the outbound direction an instance of its own and drops what it keeps of a reply once the reply ends or a barge-in cuts it, so the next reply never opens with the end of the last one; the dropped end is the reply's last millisecond or two.
 

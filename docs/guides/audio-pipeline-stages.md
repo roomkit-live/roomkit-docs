@@ -88,7 +88,7 @@ Converts audio between transport and internal formats. Auto-created when `AudioP
 ```python
 from roomkit.voice.pipeline.resampler import LinearResamplerProvider, SincResamplerProvider
 
-# The default with NumPy: a windowed sinc, no alias, ~1 ms of delay
+# The default with NumPy: a windowed sinc, alias 69 to 83 dB down, ~1 ms of delay
 resampler = SincResamplerProvider()
 
 # The default without NumPy: linear interpolation, no filter
@@ -103,7 +103,7 @@ resampler = LinearResamplerProvider()
 
 See the [Resampler guide](resampler.md) for the figures per pair of rates.
 
-The pipeline uses separate resampler instances for inbound, outbound, and AEC reference paths to avoid state conflicts.
+The pipeline's default gives inbound, outbound and the AEC reference paths an instance each, so their states never meet; a resampler you configure serves both inbound and outbound.
 
 ---
 
