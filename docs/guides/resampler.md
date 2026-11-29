@@ -23,24 +23,57 @@ config = AudioPipelineConfig(
 )
 ```
 
-When `contract` is set but no explicit `resampler` is provided, the pipeline auto-creates a `LinearResamplerProvider`. No extra configuration needed for the common case.
+When `contract` is set but no explicit `resampler` is provided, the pipeline auto-creates a `SincResamplerProvider`, or a `LinearResamplerProvider` when NumPy is not installed (every voice extra ships it). No extra configuration needed for the common case.
 
 ## Built-in providers
 
-### LinearResamplerProvider
+### SincResamplerProvider
 
-Pure-Python resampler using linear interpolation. Handles channel conversion (mono/stereo), sample rate conversion, and sample width conversion. Zero external dependencies.
+The default. A Kaiser-windowed sinc low-pass at the lower of the two rates, its -6 dB point at 88 % of that rate's Nyquist frequency: a downsampling removes what the target rate cannot carry instead of folding it back into the band, and an upsampling leaves no image above the source's band. Each stream keeps the inputs its kernel still reaches into, so a tone cut into 20 ms frames comes out as the tone converted whole: no click and no phase jump at a frame's edge.
 
 ```python
-from roomkit.voice.pipeline import AudioPipelineConfig, LinearResamplerProvider
+from roomkit.voice.pipeline.resampler import SincResamplerProvider
 
 config = AudioPipelineConfig(
-    resampler=LinearResamplerProvider(),
+    resampler=SincResamplerProvider(),  # taps=16: the kernel's reach, in samples of the lower rate
     contract=contract,
 )
 ```
 
-This is the same algorithm that was previously hardcoded in the pipeline engine. It's suitable for development and testing. For production use with high sample-rate ratios, consider writing a custom provider backed by a higher-quality library.
+Measured by `python -m benchmarks.media resample` in the roomkit repository (2026-11-29, i7-13700KF), 20 ms frames, one performance core, the median cost, against the thresholds RoomKit holds its default to (THD+N at most -50 dB, alias at most -40 dB, 50 µs per frame):
+
+| Pair (Hz) | THD+N (dB) | Alias (dB) | Image (dB) | µs per frame |
+|---|---:|---:|---:|---:|
+| 8000 → 16000 | -97.6 | | -97.9 | 14 |
+| 16000 → 8000 | -99.8 | -77.0 | | 13 |
+| 24000 → 16000 | -97.6 | -69.1 | | 15 |
+| 48000 → 16000 | -97.6 | -83.0 | | 16 |
+| 16000 → 48000 | -93.5 | | -99.9 | 17 |
+| 44100 → 16000 | -95.8 | -78.2 | | 31 |
+
+What it costs:
+
+- **A delay of the kernel's reach**, about 1 ms at 16 kHz and 2 ms at 8 kHz, not a frame: every frame gives as many samples as its duration holds at the target rate, from the first frame on. `flush()` gives the few samples the end of a stream's last frame still owes.
+- **State per stream**, kept under the `stream` key and released by `reset(stream)` (see [The stream key](#the-stream-key)).
+- **NumPy for speed.** Without it the same kernel runs in pure Python, 15 to 50 times slower (0.2 to 0.8 ms per frame), which is why the pipeline's default without NumPy is linear interpolation instead.
+
+A kernel longer than 1024 taps (a downsampling past about 31 to 1 at the default `taps`, less with more taps), or rates too close to coprime for a table of phases, is replaced by linear interpolation, with a warning.
+
+Each frame keeps its `timestamp_ms`; its audio starts the kernel's delay before it. The pipeline gives the outbound direction an instance of its own and drops what it keeps of a reply once the reply ends or a barge-in cuts it, so the next reply never opens with the end of the last one; the dropped end is the reply's last millisecond or two.
+
+### NumpyResamplerProvider and LinearResamplerProvider
+
+Linear interpolation, each frame on its own, with NumPy or in pure Python. No filter: a downsampling folds what lies above the target's Nyquist frequency back into the band almost unattenuated (alias -2 to -4 dB), and THD+N of a 1 kHz tone is -18 to -28 dB. `NumpyResamplerProvider` was the pipeline's default before the sinc, and costs 10 to 13 µs per frame; `LinearResamplerProvider` needs no dependency. Pass one explicitly to keep the old behaviour:
+
+```python
+from roomkit.voice.pipeline import AudioPipelineConfig, LinearResamplerProvider
+from roomkit.voice.pipeline.resampler import NumpyResamplerProvider
+
+config = AudioPipelineConfig(
+    resampler=NumpyResamplerProvider(),  # or LinearResamplerProvider()
+    contract=contract,
+)
+```
 
 ### MockResamplerProvider
 
@@ -133,7 +166,7 @@ your own provider.
 | `resampler` | `contract` | Behavior |
 |---|---|---|
 | not set | not set | No resampling. Frames pass through unchanged. |
-| not set | set | Auto-creates `LinearResamplerProvider`. |
+| not set | set | Auto-creates `SincResamplerProvider`, or `LinearResamplerProvider` without NumPy. |
 | set | set | Uses the explicit provider. |
 | set | not set | Resampler is stored but inbound resampling is skipped (no target format). Outbound resampling is also skipped. |
 

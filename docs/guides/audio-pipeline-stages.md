@@ -88,17 +88,20 @@ Converts audio between transport and internal formats. Auto-created when `AudioP
 ```python
 from roomkit.voice.pipeline.resampler import LinearResamplerProvider, SincResamplerProvider
 
-# Fast, low-quality (good for voice)
-resampler = LinearResamplerProvider()
-
-# High-quality (better for music/analysis)
+# The default with NumPy: a windowed sinc, no alias, ~1 ms of delay
 resampler = SincResamplerProvider()
+
+# The default without NumPy: linear interpolation, no filter
+resampler = LinearResamplerProvider()
 ```
 
-| Provider | Quality | Latency | Use Case |
-|----------|---------|---------|----------|
-| `LinearResamplerProvider` | Good | Lowest | Voice conversations |
-| `SincResamplerProvider` | Best | Higher | Audio analysis, music |
+| Provider | Quality | Delay | Cost per 20 ms frame | Use Case |
+|----------|---------|-------|----------------------|----------|
+| `SincResamplerProvider` | THD+N under -90 dB, alias under -69 dB | the kernel's reach, 1 to 2 ms | 13 to 31 µs with NumPy | The default: voice, VAD, STT |
+| `NumpyResamplerProvider` | THD+N -18 to -28 dB, alias -2 to -4 dB | none | 10 to 13 µs | The default before the sinc |
+| `LinearResamplerProvider` | as NumPy's | none | 40 to 190 µs | No NumPy |
+
+See the [Resampler guide](resampler.md) for the figures per pair of rates.
 
 The pipeline uses separate resampler instances for inbound, outbound, and AEC reference paths to avoid state conflicts.
 
