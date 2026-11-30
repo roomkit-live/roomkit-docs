@@ -1,7 +1,6 @@
 # Reasoning Delegation (GPT-Live)
 
-A full-duplex speech-to-speech model such as OpenAI GPT-Live holds the spoken
-conversation and nothing else: it has no tools of its own. When the user asks
+OpenAI GPT-Live holds a full-duplex spoken conversation. When the user asks
 for something that needs a lookup, a tool, or careful thought, the model
 *delegates* — it hands the work to a backend model and keeps talking while the
 backend works. RoomKit calls this **reasoning delegation** (RFC §12.4.1), as
@@ -38,10 +37,17 @@ user speaks ──► GPT-Live decides to delegate ──► session.delegation.
                           GPT-Live relays spoken output in its own words
 ```
 
-The model sends no description of what it wants. The channel keeps a ledger of
-the transcript (both speakers) and hands the backend everything recorded since
-the previous delegation, or the whole conversation for the first one. The
-backend works out the request from that.
+The notification identifies the delegation and its target. For each new
+request, the provider must first send the caller's words as user transcript
+fragments. The channel hands the backend those words together with any other
+lines recorded since the previous handoff. A continuation of a question that
+the same session's backend already received can have an empty transcript.
+
+The provider advertises this behavior through `supports_integrator_delegation`.
+For example, GPT-Live enables it in integrator mode. If you configure a local
+`reasoning_backend` with Qwen Live's hosted reasoning, RoomKit logs a warning
+at channel construction and keeps no transcript for that backend. Qwen's direct
+tool calls are configured separately.
 
 ## Configuring a backend
 
@@ -196,6 +202,7 @@ something. The channel therefore always answers, with one spoken output:
 | Situation | What the model is told |
 |---|---|
 | No `reasoning_backend` configured | "No backend is available to handle delegated work in this session." |
+| First handoff arrives before the caller's words | "Please repeat your question." The backend will receive its first request when the caller's words are available and the provider delegates again. |
 | The backend yielded nothing (or only blank text) | "The delegated work finished without an answer." |
 | The backend raised | "The delegated work could not be completed." |
 | The backend's turn did not complete (round cap, deadline, budget, an answer cut or empty) | "The delegated work could not be completed." |

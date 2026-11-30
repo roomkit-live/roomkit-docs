@@ -61,4 +61,4 @@ uv run --extra websocket python examples/realtime_qwen_live_probe.py frontend
 uv run --extra websocket python examples/realtime_qwen_live_probe.py hosted
 ```
 
-RoomKit currently delegates reasoning to the Qwen-hosted model. In experiments with a client-side reasoning backend, Qwen acknowledged the returned result but did not speak it. [Headless probe](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_qwen_live_probe.py) · [QwenCloud WebSocket protocol](https://docs.qwencloud.com/api-reference/qwen-audio-live/websocket-access)
+Qwen Live delegates reasoning to the Qwen-hosted model. Supplying a local `reasoning_backend` to the RoomKit channel triggers a configuration warning. The channel keeps no transcript for that backend. In experiments with a client-side reasoning backend, Qwen acknowledged the returned result but did not speak it. [Headless probe](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_qwen_live_probe.py) · [QwenCloud WebSocket protocol](https://docs.qwencloud.com/api-reference/qwen-audio-live/websocket-access)
