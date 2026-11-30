@@ -10,6 +10,8 @@ The example keeps the microphone open during playback and uses WebRTC echo cance
 uv run --extra websocket --extra local-audio --extra webrtc-aec python examples/realtime_voice_local_qwen.py
 ```
 
+If QwenCloud refuses to open a session, the example exits with status 1 and shows the error code and request ID when available. A GPU memory error during speech synthesis setup comes from QwenCloud. Include the request ID when reporting it.
+
 A `Speaker underrun` means the local player ran out of audio. The demo uses a 240 ms playback buffer for short delays between Qwen packets. If the WebSocket delivers audio slower than playback for several seconds, gaps are still audible.
 
 Ask Qwen to count slowly, then interrupt with another question. Ask “How many black umbrellas are in stock?” to exercise the demo function. The terminal logs one invocation and the voice reports 37. Ask for a multiplication to try the hosted reasoning model. Press Ctrl+C to end the session. `QWEN_VOICE` selects the voice (default `yunshu` in this example) and `QWEN_BACKEND_MODEL` selects the hosted model (default `qwen4-max`). [Microphone example](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_voice_local_qwen.py)
