@@ -69,7 +69,7 @@ The audio bridge, a conference's mix for its speech-to-speech provider and a rea
 
 - **The bridge** has a resampler of its own, a stream per speaker and listener, released when either leaves the bridge. A mixing bridge converts each frame once per listener, before the mix.
 - **The conference mix** keeps one stream per room, released when the room goes.
-- **A realtime session** has one stream each way, flushed at a response's end and reset by a barge-in.
+- **A realtime session** has one stream each way. The outbound one is flushed at a response's end and reset by a barge-in.
 
 Measured through each one's own code, 20 ms frames, one performance core, on the rates they meet:
 
