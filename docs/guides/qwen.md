@@ -4,6 +4,8 @@
 
 Because Model Studio speaks the OpenAI API verbatim, RoomKit's provider is a thin subclass of `OpenAIAIProvider`: message building, tool calling and streaming all come for free. Four things are Qwen's own, and they are what the subclass exists for.
 
+For speech-to-speech sessions, see [Qwen Audio Live](qwen-audio-live.md).
+
 ## Install
 
 ```bash

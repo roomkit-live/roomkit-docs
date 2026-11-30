@@ -4,6 +4,8 @@ RoomKit's `RealtimeVoiceChannel` enables speech-to-speech AI conversations using
 
 `RealtimeVoiceChannel` is the 1:1 surface — one human, one session. The same providers also join multi-party meetings as the conference's intelligence, mixed N→1 onto one session per room: see [Speech-to-speech in a conference](conference.md#speech-to-speech-the-realtime-ai-as-a-participant) (RFC §12.10.12).
 
+For Qwen's duplex audio, frontend functions and hosted reasoning, see the [Qwen Audio Live guide](qwen-audio-live.md).
+
 ## How It Differs from VoiceChannel
 
 | Aspect | VoiceChannel | RealtimeVoiceChannel |

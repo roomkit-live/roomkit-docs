@@ -164,6 +164,14 @@ Turn detection is always Deepgram's (`server_vad=False` is ignored with a warnin
 
 ::: roomkit.providers.deepgram.DeepgramAgentConfig
 
+### Qwen Audio Live
+
+Install `roomkit[websocket]`. See the [Qwen Audio Live guide](../guides/qwen-audio-live.md) for the microphone example, audio rates, frontend tools and hosted reasoning.
+
+::: roomkit.voice.realtime.QwenLiveProvider
+
+::: roomkit.voice.realtime.QwenLiveConfig
+
 ### Rime Prism
 
 Install with: `pip install 'roomkit[rime]'`. English speech-to-speech with

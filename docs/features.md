@@ -77,7 +77,7 @@ Voice isn't bolted on -- it's a full `Channel` implementation with:
 
 ### Speech-to-Speech AI (Realtime Voice)
 
-`RealtimeVoiceChannel` wraps speech-to-speech APIs (Gemini Live, OpenAI Realtime, OpenAI GPT-Live, xAI Grok Realtime, ElevenLabs Conversational AI, Deepgram Voice Agent, Rime Prism) as a first-class channel:
+`RealtimeVoiceChannel` wraps speech-to-speech APIs (Gemini Live, OpenAI Realtime, OpenAI GPT-Live, xAI Grok Realtime, ElevenLabs Conversational AI, Deepgram Voice Agent, Qwen Audio Live, Rime Prism) as a first-class channel:
 
 - Audio flows directly between the user and the AI provider -- no intermediate STT/TTS
 - Transcriptions are emitted as RoomEvents so other channels see the conversation
@@ -107,7 +107,8 @@ Voice isn't bolted on -- it's a full `Channel` implementation with:
 - Rime Prism provides English speech-to-speech with continuous 16 kHz input, 24 kHz output, native turn detection, function tools, acknowledged text injection and live reconfiguration. Connection loss is reported without resetting the conversation through automatic reconnect. See the [Rime guide](guides/rime.md).
 - Pluggable transports: `WebSocketRealtimeTransport` (WebSocket) or `FastRTCRealtimeTransport` (WebRTC via FastRTC)
 - Per-connection server ICE callbacks refresh short-lived TURN credentials without network access during route mounting; failed lookups leave the endpoint available for later offers. See [FastRTC configuration](guides/fastrtc-backend.md#short-lived-turn-credentials).
-- Full-duplex providers (OpenAI GPT-Live) — the model listens and speaks at once and handles being talked over itself; the channel reads `provider.full_duplex` and leaves interruption to it: no playback flush, no gating of the model's audio on user speech, pipeline VAD in the observation role (RFC §12.4.1)
+- [Qwen Audio Live](guides/qwen-audio-live.md) supports full-duplex voice, tools called by the voice model, and reasoning delegated to QwenCloud.
+- Full-duplex providers (OpenAI GPT-Live and Qwen Audio Live) — the model listens and speaks at once and handles being talked over itself; the channel reads `provider.full_duplex` and leaves interruption to it: no playback flush, no gating of the model's audio on user speech, pipeline VAD in the observation role (RFC §12.4.1)
 - Reasoning delegation — a full-duplex model hands reasoning and tool use to a backend while it keeps talking: hosted by OpenAI (`HostedReasoning`, the channel's tools served as usual) or yours (`ReasoningBackend`; `AgentReasoningBackend` runs any agent on the AI channel's tool loop, `AIProviderReasoningBackend` builds one over any `AIProvider`; tool calls through the channel gate); `ON_REALTIME_DELEGATION` announces every hand-over — see the [Reasoning Delegation guide](guides/reasoning-delegation.md)
 
 #### Images in the Conversation
