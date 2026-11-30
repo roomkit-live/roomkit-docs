@@ -685,7 +685,45 @@ subscribers see. Intermediate progress includes `sessionUpdate`, `toolCallId`,
 `status` and `kind` when present. Opting in includes the full ACP progress
 update. The call name on start and end comes from the agent's latest tool
 title. A title such as `Reading README.md` is visible in that name with either
-setting. The stored tool rows and tool hooks retain their full data.
+setting. The tool hooks receive the call's full data; the stored rows keep a
+bounded share of it, described next.
+
+### What a stored tool row keeps
+
+A call's `TOOL_CALL_END` row keeps the agent's raw output as its `result`
+and the agent's display content (its ACP `content` blocks: text, diffs,
+terminals) as `structured_content["acp_content"]`, each once. A call whose
+agent sent no raw output has no `result`: its display lives in
+`acp_content` alone, and its `ON_TOOL_CALL` report and the room's tool-call
+end read the display as the result.
+
+```python
+end = next(e for e in timeline if e.type == EventType.TOOL_CALL_END)
+display = (end.content.structured_content or {}).get("acp_content")
+output = end.content.result  # None when the agent sent no raw output
+```
+
+The display, the raw output and a failed call's `error` (often the output
+as text) share 10,000 characters of text, in that order. A text past what
+is left keeps its first and last lines, with a marker counting the lines
+left out, so a command that printed a megabyte is stored as its beginning
+and its end; a text on a single line keeps its start, and says how many
+characters it lost. Once the 10,000 are spent, a longer text is still shown
+within 256 characters.
+
+- A diff block keeps the lines around its change: the unchanged lines
+  before and after it are replaced by the same marker in both texts, so a
+  reader that diffs them still shows the change. A change too large for
+  what is left has each of its texts cut within half of it.
+- An error that is the output as text is written again from the output the
+  row keeps, so a structured output's error stays JSON a reader can decode.
+- Short values (a block's type, a path, an exit code: 256 characters or
+  fewer) are never cut, so a payload made of many values can pass the
+  10,000 by those.
+- Images keep their own bound of 512 KiB per row.
+
+The bound is the row's alone: `ON_TOOL_CALL` hooks receive the call's whole
+output and error.
 
 Generated text and tool activity continue through RoomKit's regular streaming
 pipeline. Visibility, chain-depth limits, persistence, hooks, and re-broadcast
