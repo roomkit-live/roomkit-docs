@@ -161,17 +161,18 @@ A runnable version with a local model and a small notes server: [`examples/mcp_s
 | `connect_timeout` | `60.0` | Seconds entering may take for a server it starts (stdio): past it, the server is stopped and `TimeoutError` raised |
 | `protocol` | `"auto"` | How the connection agrees on the MCP revision: `"auto"` probes `server/discover` (2026-07-28) and falls back to the `initialize` handshake; `"legacy"` goes straight to the handshake, for a server that fails on the probe |
 | `propagate_trace_context` | `False` | Carry the trace context of the kit's current span (`traceparent`, `tracestate`, `baggage`), as the kit's telemetry provider names it, on each request |
+| `client_extensions` | `None` | The MCP extensions the client declares to the server, by identifier, with their settings: `{"io.modelcontextprotocol/ui": {"mimeTypes": ["text/html;profile=mcp-app"]}}` for a host that renders MCP Apps |
 
 ### Methods
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_tools()` | `list[AITool]` | Discovered tools as RoomKit AITool objects |
+| `get_tools()` | `list[AITool]` | Discovered tools as RoomKit AITool objects, the tools a model may be offered (not an MCP App's app-only tool) |
 | `get_tools_as_dicts()` | `list[dict]` | Tools as plain dicts for binding metadata |
-| `tool_names` | `list[str]` | Names of all discovered tools |
+| `tool_names` | `list[str]` | Names of the discovered tools a model may be offered, those of `get_tools()` |
 | `call_tool(name, args)` | `str` | Call a tool directly and get the result |
 | `as_tool_handler(gate_discovery=True)` | `ToolHandler` | Get a handler for `AIChannel(tool_handler=...)` |
-| `tool_meta()` | `dict[str, dict]` | Each discovered tool's `_meta`, from the listing made at connection (an MCP App's `ui`) |
+| `tool_meta()` | `dict[str, dict]` | Each discovered tool's `_meta`, from the listing made at connection (an MCP App's `ui`), app-only tools included |
 | `read_resource(uri, timeout=30)` | `dict` | A resource read as the server sent it (an MCP App's HTML): its `contents` in order, extension fields and explicit nulls included, each URI normalized |
 | `call_tool_result(name, args, timeout=30)` | `CallToolResult` | A tool's result as the SDK models it, `is_error` included, for a host relaying it |
 | `connected` | `bool` | Whether the connection is live: entered, not yet exited |
@@ -276,17 +277,42 @@ An MCP App renders a tool's result in a frame. The host reads what the frame
 needs from the same connection, without a second `tools/list`:
 
 ```python
-ui = mcp.tool_meta().get("show_board", {}).get("ui")   # resourceUri, csp
-html = (await mcp.read_resource(ui["resourceUri"]))["contents"][0]["text"]
-result = await mcp.call_tool_result("save_checkpoint", {"state": "s1"})
-if result.is_error:
-    ...
+MCP_APPS = {"io.modelcontextprotocol/ui": {"mimeTypes": ["text/html;profile=mcp-app"]}}
+
+def app_may_call(mcp: MCPToolProvider, name: str) -> bool:
+    """A frame may call a tool whose visibility list names "app"; a tool the
+    provider kept with no visibility list has the default, both."""
+    meta = mcp.tool_meta().get(name)
+    ui = meta.get("ui") if isinstance(meta, dict) else None
+    visibility = ui.get("visibility") if isinstance(ui, dict) else None
+    if isinstance(visibility, list):
+        return "app" in visibility
+    return meta is not None or name in mcp.tool_names   # unknown name: refused
+
+async with MCPToolProvider.from_command("board-server", client_extensions=MCP_APPS) as mcp:
+    ui = mcp.tool_meta()["show_board"]["ui"]               # resourceUri, csp, visibility
+    html = (await mcp.read_resource(ui["resourceUri"]))["contents"][0]["text"]
+    # The frame asks to move a card: the host checks the app may call the tool.
+    if app_may_call(mcp, "move_card"):
+        result = await mcp.call_tool_result("move_card", {"card": "c1", "column": "done"})
 ```
 
-Like `call_tool`, `call_tool_result` calls any tool the server has:
-`tool_filter` shapes what discovery offers the model, not what the host may
-call, so a frame calling an app-only tool the model never sees works, and the
-host authorizes that call itself.
+`client_extensions` declares the extensions the host handles, in the client's
+capabilities: a server reads whether MCP Apps is declared before it offers its
+tools with a view. The provider sends the declaration and does nothing else
+for it, so declare only what the host handles. An identifier that is not
+`<prefix>/<name>` (SEP-2133: dot-separated labels, a `/`, a name), or settings
+that are no JSON object with text keys, raise `ValueError` at construction.
+
+A tool whose `_meta.ui.visibility` is a list naming no `"model"` is the app's
+alone, as MCP Apps requires: it is not in `get_tools()` or `tool_names`, and no
+tool handler runs it, `gate_discovery=False` included (`UnservedToolCallError`).
+`tool_meta()` still holds it, so the host checks the app may call it before
+relaying the frame's call. A name the provider did not keep, never listed or
+left out by `tool_filter`, has no known visibility: the host refuses it. Like `call_tool`, `call_tool_result` calls any tool the server
+has: `tool_filter` shapes what discovery offers the model, not what the host
+may call, so the host authorizes a frame's call itself. A runnable version:
+[`examples/mcp_apps_host.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_apps_host.py).
 
 ### Result serialization
 
