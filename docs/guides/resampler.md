@@ -59,7 +59,27 @@ What it costs:
 
 A kernel longer than 1024 taps (a downsampling of 32 to 1 or more at the default `taps`, less with more taps), or rates too close to coprime for a table of phases, is replaced by linear interpolation, with a warning.
 
-Each frame keeps its `timestamp_ms`; its audio starts the kernel's delay before it. The pipeline gives the outbound direction an instance of its own and drops what it keeps of a reply once the reply ends or a barge-in cuts it, so the next reply never opens with the end of the last one; the dropped end is the reply's last millisecond or two.
+Each frame keeps its `timestamp_ms`; its audio starts the kernel's delay before it.
+
+Outbound, a stream is one producer's audio, not one session's. Each reply a `VoiceChannel` plays (a response, `say()`, `play()`) is a stream of its own, and so is the audio the bridge forwards to a session: two of them may reach a session at once, a `say()` cutting a reply on a backend that cannot stop it, or a reply over bridged audio, and each comes out as it would alone. A reply's stream is dropped once it ends or a barge-in cuts it, so the next reply never opens with the end of the last one; the dropped end is the reply's last millisecond or two. The bridge's goes when fewer than two sessions are left bridged, and all of a session's when it ends. None of these keys is the session id, inbound's key, so a resampler you configure for both directions keeps them apart. `AudioPipeline.process_outbound()` converts one stream per session: call it for one producer at a time.
+
+### Outside the pipeline
+
+The audio bridge, a conference's mix for its speech-to-speech provider and a realtime session's own conversions (a SIP call at 8 kHz to a 16 or 24 kHz model, and back) build the same default: the sinc with NumPy, linear interpolation without it (the realtime channel keeps the sinc's pure-Python path). None of them has a resampler setting.
+
+- **The bridge** has a resampler of its own, a stream per speaker and listener, released when either leaves the bridge. A mixing bridge converts each frame once per listener, before the mix.
+- **The conference mix** keeps one stream per room, released when the room goes.
+- **A realtime session** has one stream each way, flushed at a response's end and reset by a barge-in.
+
+Measured through each one's own code, 20 ms frames, one performance core, on the rates they meet:
+
+| Place | Pairs (kHz) | THD+N (dB) | Alias (dB) | µs per frame |
+|---|---|---:|---:|---:|
+| Bridge | 48 ↔ 8, 48 ↔ 16, 16 ↔ 8, 24 ↔ 16 | -90 to -100 | -69 to -83 | 13 to 22 |
+| Conference mix | 16, 8 or 48 → 24; 48 or 8 → 16 | -89 to -98 | -77 to -83 | 14 to 20 |
+| Realtime session | 8 or 48 → 16 or 24; 24 → 8, 16 or 48 | -82 to -100 | -69 to -83 | 13 to 21 |
+
+Linear interpolation, which they used before, left THD+N at -14 to -28 dB and an alias 1 to 4 dB down.
 
 ### NumpyResamplerProvider and LinearResamplerProvider
 
