@@ -4158,7 +4158,7 @@ Bridge mode works alongside STT/TTS -- neither blocks the other:
 | `bridge=True, stt=provider, tts=provider` | Bridge + AI can speak into the call via `say()` |
 | `bridge=AudioBridgeConfig(mixing_strategy="mix")` | N-party conference with additive mixing |
 
-**N-party mixing**: With `mixing_strategy="mix"`, each participant hears a mix of all other participants (excluding their own audio). Auto-detects NumPy for ~20x faster mixing; falls back to pure Python.
+**N-party mixing**: With `mixing_strategy="mix"`, each participant hears a mix of all other participants (excluding their own audio), one mix per 20 ms window: a participant who sent nothing in a window is silence in it, and a mix of silence alone is not sent. Auto-detects NumPy for ~20x faster mixing; falls back to pure Python.
 
 **Cross-rate resampling**: When participants have different sample rates (e.g., SIP at 8kHz + WebRTC at 48kHz), the bridge automatically resamples audio to match each target's native rate.
 
