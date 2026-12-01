@@ -27,7 +27,7 @@ five-minute window.
 | Sinch SMS | `verify_signature(payload, sig)` | `X-Sinch-Signature` |
 | Messenger | `verify_signature(payload, sig)` | `X-Hub-Signature-256` |
 | Telegram | `verify_signature(payload, secret_token)` | `X-Telegram-Bot-Api-Secret-Token` |
-| Teams | `process_inbound(payload, auth_header, on_turn)` | `Authorization` (JWT) |
+| Teams | `verify_signature(payload, auth_header)` | `Authorization` (JWT) |
 
 ```python
 @app.post("/webhooks/sms")

@@ -51,9 +51,14 @@ config = TeamsConfig(
 
 ## Webhook integration
 
-Bot Framework sends one Activity per HTTP POST to your messaging endpoint. Use `parse_teams_webhook()` to convert message activities into `InboundMessage`, and `parse_teams_activity()` / `is_bot_added()` to handle lifecycle events:
+Bot Framework sends one Activity per HTTP POST to your messaging endpoint. Check its `Authorization` header with `verify_signature()` before reading the body, then use `parse_teams_webhook()` to convert message activities into `InboundMessage`, and `parse_teams_activity()` / `is_bot_added()` to handle lifecycle events.
+
+`verify_signature(body, authorization)` accepts what botbuilder's `BotFrameworkAdapter` accepts: a token from the Bot Framework channel or the Emulator, for your app id, signed with a key Microsoft publishes and endorses for the activity's channel. A channel's token names the `serviceUrl` its activity came from, and the body must name the same: the provider sends its replies, and its own token, to the service URL a stored conversation reference holds. The check fetches Microsoft's signing keys about once a day, so run it off the event loop:
 
 ```python
+import asyncio
+import json
+
 from aiohttp import web
 from roomkit.providers.teams import (
     is_bot_added,
@@ -62,7 +67,11 @@ from roomkit.providers.teams import (
 )
 
 async def handle_messages(request: web.Request) -> web.Response:
-    payload = await request.json()
+    body = await request.read()
+    authorization = request.headers.get("Authorization", "")
+    if not await asyncio.to_thread(provider.verify_signature, body, authorization):
+        return web.Response(status=401)
+    payload = json.loads(body)
 
     # Always save the conversation reference (needed for proactive sends)
     await provider.save_conversation_reference(payload)
@@ -86,7 +95,10 @@ async def handle_messages(request: web.Request) -> web.Response:
 **FastAPI variant:**
 
 ```python
-from fastapi import FastAPI, Request
+import asyncio
+import json
+
+from fastapi import FastAPI, HTTPException, Request
 from roomkit.providers.teams import (
     is_bot_added,
     parse_teams_activity,
@@ -97,7 +109,11 @@ app = FastAPI()
 
 @app.post("/api/messages")
 async def handle_messages(request: Request):
-    payload = await request.json()
+    body = await request.body()
+    authorization = request.headers.get("Authorization", "")
+    if not await asyncio.to_thread(provider.verify_signature, body, authorization):
+        raise HTTPException(status_code=401)
+    payload = json.loads(body)
     await provider.save_conversation_reference(payload)
 
     if is_bot_added(payload):
@@ -110,6 +126,18 @@ async def handle_messages(request: Request):
 
     return {"status": "ok"}
 ```
+
+### Roster
+
+`get_member(activity, member_id)` and `list_members(activity, max_count=...)` read the members of the conversation an activity came from: the team's roster when the activity names its team (`channelData.team`), else the conversation's. Pass the activity `verify_signature()` accepted: its `serviceUrl` receives the bot's token.
+
+```python
+member = await provider.get_member(payload, payload["from"]["id"])
+members = await provider.list_members(payload, max_count=50)
+print(member.email if member else None, [m.name for m in members])
+```
+
+Both return `TeamsMember` values; a failed call gives `None`, or the members read before the page that failed.
 
 ### Webhook metadata
 
