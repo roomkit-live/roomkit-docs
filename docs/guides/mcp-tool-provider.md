@@ -103,7 +103,27 @@ async with provider as mcp:
 
 Enter and exit the provider in the same task, with `async with`: the MCP SDK's transports hold anyio cancel scopes that must close where they were opened. If connecting fails half-way (the server exits, the protocol's negotiation errors), everything already opened is closed before the error reaches you.
 
-The tools are listed **once**, on entry, following the listing's cursor across every page. No call lists them again: not a call of a listed tool, and not a call of a tool the listing never named (a gateway's per-caller tool through `as_tool_handler(gate_discovery=False)`), which the MCP SDK's own `ClientSession.call_tool` would answer with a whole `tools/list` each time (RFC §21.2).
+The tools are listed on entry, following the listing's cursor across every page. No call lists them again: not a call of a listed tool, and not a call of a tool the listing never named (a gateway's per-caller tool through `as_tool_handler(gate_discovery=False)`), which the MCP SDK's own `ClientSession.call_tool` would answer with a whole `tools/list` each time (RFC §21.2). Only a channel reading the provider as a tool source lists them again, at the start of a turn (below).
+
+#### Tools that change: the provider as a tool source
+
+A server's tools may change while it runs: one it adds once a customer is verified, one it takes away. Give the provider itself among the channel's `tools`, and the channel reads it at the start of each turn: its tools are declared where it stands among the others, and its handler serves their calls.
+
+```python
+async with MCPToolProvider.from_command("refunds-mcp") as mcp:
+    ai = AIChannel("ai", provider=provider, tools=[mcp, my_local_tool])
+```
+
+The provider lists its server's tools again when the listing it holds is stale:
+
+| Server | Listed again |
+|---|---|
+| speaks MCP 2026-07-28, listing with a `ttlMs` above 0 | once that time elapsed, or on an announced change |
+| speaks MCP 2026-07-28, `ttlMs` 0 (the SDK's default), announces its changes (`tools.listChanged`) | once more at the first turn, which opens a `subscriptions/listen` stream for them (the listing at connect came before it), then on an announced change alone, or once a stream lost is opened again |
+| speaks MCP 2026-07-28, `ttlMs` 0, announces nothing | at each turn |
+| reached by the handshake (an earlier revision) | on its `notifications/tools/list_changed` alone |
+
+A change announced while a listing is being read leaves it stale. A listing taken again is bounded by `connect_timeout`; one that fails keeps the tools held, with a warning, and is tried again at the next turn. A server that refuses to be listened to, ends the stream itself, or leaves it unacknowledged within `connect_timeout`, is not asked again: its listing is read by its time. A call of a tool the turn declared from a source goes to that source's own handler, not through the channel's `tool_handler` nor a turn's; a name two tool sources give is declared with the later one's definition, and that source alone serves it. `tools=mcp.get_tools()` keeps the tools as listed when the provider connected. Any object with `async current_tools()` and `as_tool_handler()` is a tool source (`roomkit.ToolSource`). A `RealtimeVoiceChannel` does not read one yet. A runnable version: [`examples/mcp_tool_source.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_tool_source.py).
 
 A listed tool is its server's declaration: its description and its parameters reach the model as the server wrote them, in the request's tools rather than in a text of the runtime, so they are not framed as the server's instructions are (RFC §21.2). They are bounded, each with a warning naming the server: a description over 4,096 characters is cut at a word, a tool whose name is over 128 characters or whose parameters' schema is over 32 KiB is left out, a listing keeps 512 tools at most, and a name listed twice keeps its first definition.
 
@@ -168,6 +188,7 @@ A runnable version with a local model and a small notes server: [`examples/mcp_s
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_tools()` | `list[AITool]` | Discovered tools as RoomKit AITool objects, the tools a model may be offered (not an MCP App's app-only tool) |
+| `await current_tools()` | `list[AITool]` | The same, the listing taken again first when it is stale: what a channel reads of a tool source at each turn |
 | `get_tools_as_dicts()` | `list[dict]` | Tools as plain dicts for binding metadata |
 | `tool_names` | `list[str]` | Names of the discovered tools a model may be offered, those of `get_tools()` |
 | `call_tool(name, args)` | `str` | Call a tool directly and get the result |

@@ -2471,14 +2471,14 @@ async with MCPToolProvider.from_url("http://localhost:8000/mcp") as mcp:
     ai = AIChannel("ai", provider=provider, tool_handler=handler)
 ```
 
-Beside the model's tools, an MCP App's host reads `mcp.tool_meta()` (each tool's `_meta`, `ui` among it), `await mcp.read_resource(uri)` and `await mcp.call_tool_result(name, args)` (the raw `CallToolResult`, not bound by `tool_filter`: the host authorizes the call); `mcp.connected` says whether the connection is live. The tools are listed once, on entry, every page of the listing; no call lists them again, and a successful result is checked against the output schema its tool was listed with. `discover=False` connects without listing, for a host that only reads a resource.
+Beside the model's tools, an MCP App's host reads `mcp.tool_meta()` (each tool's `_meta`, `ui` among it), `await mcp.read_resource(uri)` and `await mcp.call_tool_result(name, args)` (the raw `CallToolResult`, not bound by `tool_filter`: the host authorizes the call); `mcp.connected` says whether the connection is live. The tools are listed on entry, every page of the listing; no call lists them again, and a successful result is checked against the output schema its tool was listed with. Given itself among a channel's tools (`AIChannel(tools=[mcp])`), the provider is a tool source the channel reads at the start of each turn: it lists its server's tools again when the listing is stale (its `ttlMs` elapsed, or a change the server announced), so a tool the server adds is offered from the next turn on. `discover=False` connects without listing, for a host that only reads a resource.
 
 A server's instructions (`InitializeResult.instructions`, read as `mcp.instructions`) reach the model through `AIChannel(..., server_instructions={"gm": mcp.instructions})`, or the same parameter on `RealtimeVoiceChannel`: every system prompt the channel composes carries them after its own prompt and before the skills, through a room's own prompt, Tool Search and compaction alike, each server's text set apart in a `<server_instructions>` block under the host's label for it and cut at 8192 characters with a warning. The `Agent` an `AgentReasoningBackend` drives reads its own; a realtime pipeline refuses an agent that carries some and names the voice channel's own. `mcp.server_info` is what the server said of itself.
 
 `compose_tool_handlers` chains multiple handlers with first-match-wins dispatch, so MCP tools and local tools work side by side. Supports streamable HTTP and SSE for servers reached by URL, and stdio for a server started as a command: `MCPToolProvider.from_command("uvx", ["mcp-server-time"])` starts it on entry and stops it on exit. Install with `pip install roomkit[mcp]`. See the [MCP Tool Provider guide](guides/mcp-tool-provider.md) for details.
 
 !!! note
-    MCP tools use the `tool_handler` parameter because `MCPToolProvider` exposes a raw handler via `as_tool_handler()` rather than implementing the `Tool` protocol. For local tools, prefer passing `Tool` objects via `tools=[]` instead.
+    `MCPToolProvider` is no `Tool` object: give its handler as `tool_handler` with `tools=mcp.get_tools()` for the tools listed at connect, or the provider itself in `tools=[mcp]`, a `ToolSource` read at each turn, its handler composed by the channel.
 
 #### Agent Skills
 
