@@ -140,13 +140,19 @@ SIP (8kHz) ──► Bridge ──► resample to 48kHz ──► WebRTC partici
 WebRTC (48kHz) ──► Bridge ──► resample to 8kHz ──► SIP participant
 ```
 
-In mix mode, all source frames are resampled to the target's rate
-**before** mixing to ensure temporal alignment.  Resampling uses a
-cached `LinearResamplerProvider` singleton for efficiency.
+Each frame takes the listener's rate first: in mix mode, before it is
+mixed, so every speaker's audio lines up in the window. Each bridge has
+its own resampler, the one the pipeline picks by default: the windowed
+sinc when NumPy is installed, linear interpolation without it (see the
+[Resampler guide](resampler.md)). The sinc keeps each (source, listener)
+pair as a stream of its own, which carries its last samples into its next
+frame, so what a listener hears from each speaker stays continuous. A
+session's streams are released when it leaves the bridge.
 
-When a `frame_processor` is set (i.e., the outbound pipeline handles
-resampling), the bridge skips its own resampling to avoid double
-resampling.
+A frame processor (`set_frame_processor()`; a `VoiceChannel` sets one to
+run its outbound pipeline) receives the frame already at the listener's
+rate. The pipeline's resampler converts it again only when the transport
+format the pipeline declares differs from that rate.
 
 ## Several Transports in One Room
 
