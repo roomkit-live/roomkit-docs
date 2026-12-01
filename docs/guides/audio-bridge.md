@@ -91,6 +91,17 @@ Each participant hears a mix of all **other** participants' audio
 All arithmetic uses int32 accumulation to avoid overflow during
 intermediate steps.
 
+The bridge mixes in 20 ms windows. At the end of each window, every
+participant receives one mix of what the others sent during it:
+
+- a participant who sent nothing in the window is silence in it; their
+  last frame is not heard again;
+- a mix that is silence alone is not sent.
+
+Each mix leaves up to 20 ms after the frames it carries, from a task on
+the event loop. A room's mixing clock starts with its first frame and
+stops after 5 s of quiet.
+
 ### MixerProvider
 
 The mixer is pluggable via the `MixerProvider` ABC:
