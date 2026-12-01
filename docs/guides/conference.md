@@ -469,7 +469,7 @@ caller waits to be raised to. A session the provider ended is let go:
 its calls are cut and reported, the provider is told to disconnect, and the
 next need reconnects after the connect cooldown (5 s).
 
-A full-duplex model's delegation fires `ON_REALTIME_DELEGATION`, as on a
+A realtime model's delegation fires `ON_REALTIME_DELEGATION`, as on a
 realtime voice channel. A conference serves no reasoning backend, so a
 delegation to the integrator is answered at once with the spoken fallback a
 realtime voice channel without a backend gives, and one issued while the

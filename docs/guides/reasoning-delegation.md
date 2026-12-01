@@ -262,6 +262,10 @@ for you. Implement `session_ended()` if you keep state per session and
 
 ## Observability
 
+For an audio-only response, register `on_response_start` and `on_response_end`
+on the provider. When the channel publishes a transcript, `AFTER_BROADCAST`
+observes the resulting room event.
+
 `ON_REALTIME_DELEGATION` fires for every delegation, hosted or integrator, with
 a `RealtimeDelegationEvent` (`session`, `delegation_id`, `target`). The time
 from it to the first spoken output is the latency the user hears.

@@ -184,8 +184,8 @@ See the [Rime guide](../guides/rime.md) for configuration and supported capabili
 
 ## Reasoning Delegation
 
-The integrator-side backend a full-duplex model's delegations are served
-through (RFC §12.4.1). See the [Reasoning Delegation guide](../guides/reasoning-delegation.md).
+A realtime provider that advertises `supports_integrator_delegation` can hand
+the caller's request to an application backend (RFC §12.4.1). See the [Reasoning Delegation guide](../guides/reasoning-delegation.md).
 
 ::: roomkit.voice.realtime.ReasoningBackend
 
