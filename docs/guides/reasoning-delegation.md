@@ -225,17 +225,30 @@ session cancels it.
 ## Writing your own backend
 
 ```python
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 
 from roomkit import ReasoningBackend, ReasoningOutput, ReasoningRequest
 
 
 class FlightDeskBackend(ReasoningBackend):
+    def __init__(self, parse_flight_number: Callable[[str], str | None]) -> None:
+        self.parse_flight_number = parse_flight_number
+        self.flights: dict[str, str | None] = {}
+
     async def run(self, request: ReasoningRequest) -> AsyncIterator[ReasoningOutput]:
-        last_user = next((l.text for l in reversed(request.transcript) if l.role == "user"), "")
+        session_id = request.session.id
+        words = next(
+            (line.text for line in reversed(request.transcript) if line.role == "user"), None
+        )
+        if words is not None:
+            self.flights[session_id] = self.parse_flight_number(words)
+        flight = self.flights.get(session_id)
+        if flight is None:
+            yield ReasoningOutput("What is your flight number?", spoken=True, is_final=True)
+            return
         yield ReasoningOutput("Let me look that up.", spoken=False)
         status = await request.execute_tool_call(
-            "check_flight_status", {"flight_number": parse(last_user)}
+            "check_flight_status", {"flight_number": flight}
         )
         if status.is_error:
             yield ReasoningOutput("I could not check that flight.", spoken=True, is_final=True)
@@ -243,7 +256,7 @@ class FlightDeskBackend(ReasoningBackend):
         yield ReasoningOutput(f"Here is what I found: {status.text}", spoken=True, is_final=True)
 
     async def session_ended(self, session_id: str) -> None:
-        ...  # drop any per-session state
+        self.flights.pop(session_id, None)
 ```
 
 `run()` is an async generator: yield outputs as you learn things. Route every
