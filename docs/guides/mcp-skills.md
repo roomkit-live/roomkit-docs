@@ -101,7 +101,17 @@ An entry read again after a failed check is held to the same rules: a server tha
 
 ## Skills the listing does not hold
 
-A listing may be partial. An activation naming `<label>:<path>` that the registry does not hold, under a label it holds, asks the server with `skills/get`. A skill it returns is registered unlisted (activatable, absent from the manifest) and activated; an error answers that the server serves no such skill. This is how a skill a server's own instructions point to is reached.
+A listing may be partial or empty: it proves no skill missing. An activation naming `<label>:<path>` that the registry does not hold, under a label it holds, asks the server with `skills/get`. A skill it returns is registered unlisted (activatable, absent from the manifest) and activated; an error answers that the server serves no such skill.
+
+This is how a skill a server's own instructions point to is reached. The instructions name it by the URI of its `SKILL.md`; the model may activate it by the server's label, a colon and that URI, which the registry reads as `<label>:<path>`:
+
+```python
+await registry.load_skill("shop:skill://refunds/SKILL.md")   # loads shop:refunds
+```
+
+A reference read (`read_skill_reference`, `read_file`) takes the URI spelling too. A registry that registered a server keeps the skill tools on its channels even when the server lists no skill, and the served-skills preamble tells the model how to name a skill by its URI. A copy narrowed to some names (`registry.copy([...])`) asks for no skill it was not given, and a realtime session in `inline_full` mode activates no served skill: neither is told about URIs. A name that is no skill's (`shop:refunds/SKILL.md`, `shop:a/../refunds`, `shop:skill://refunds`) is refused without asking the server.
+
+An `ON_TOOL_CALL` hook reads the activation's name as the model wrote it, the URI spelling included. To keep a served skill from the model, gate it in the registry (`mark_unavailable`, a narrowed copy), which reads the skill's name whichever way the model spells it.
 
 ---
 
@@ -191,4 +201,10 @@ Not supported yet: `resources/directory/read` for dynamic skills, and keeping fe
 ```bash
 uv run python examples/mcp_skills.py
 ANTHROPIC_API_KEY=sk-... uv run python examples/mcp_skills.py --chat
+```
+
+[`examples/mcp_skill_by_uri.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_skill_by_uri.py) runs offline against a local server that lists no skill and names one by its URI in its instructions; a scripted model activates it by that URI:
+
+```bash
+uv run python examples/mcp_skill_by_uri.py
 ```
