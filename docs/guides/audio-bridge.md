@@ -101,8 +101,8 @@ participant sent, oldest first:
 
 Each mix leaves from a task on the event loop, up to 20 ms after the
 frames it carries, or 40 ms once a late frame left a window of slack. A
-backlog left by a stalled event loop is cut after half a second, in one
-skip. A room's mixing clock starts with its first frame and stops after
+larger backlog, such as a stalled event loop leaves, is cut back to that
+after half a second, in one skip. A room's mixing clock starts with its first frame and stops after
 5 s with no frame forwarded.
 
 ### MixerProvider
