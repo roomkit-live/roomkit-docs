@@ -105,13 +105,16 @@ A send Discord cannot take is a failed `ProviderResult`, never an exception:
 | `invalid_recipient`       | `to` is not a Discord id                                     |
 | `channel_not_found`       | the bot cannot read the channel (Discord answers 404 or 403) |
 | `channel_not_messageable` | the channel takes no message (a forum, a category)           |
+| `invalid_media`           | a `data:` URI that does not decode                           |
 | `empty_message`           | the event carries nothing to send                            |
 | Discord's error text      | Discord refused the channel read or the message otherwise    |
+| the error's text          | the request got no answer: a refused or lost connection, a timeout (`TimeoutError`) |
 
 ## Reactions
 
 Reactions are surfaced as lifecycle events through the source's `on_event`
-callback (they are **not** pushed through the message pipeline), and sent with
+callback (they are **not** pushed through the message pipeline; the bot's own
+reactions are dropped, as its own messages are), and sent with
 `provider.send_reaction(...)`:
 
 ```python
