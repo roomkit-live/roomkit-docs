@@ -92,8 +92,21 @@ dropped by default (`DiscordConfig.ignore_bots=True`). Metadata includes
 | `RichContent`  | an embed (`description` = `plain_text` or body)            |
 | `MediaContent` | http(s) URL in the message (auto-embedded); `data:` URIs are uploaded as a file |
 
-When `event.channel_data.thread_id` is set, the message is sent as a **reply**
-to that message id.
+When `event.channel_data.thread_id` is set to a Discord message id, the
+message is sent as a **reply** to that message; a thread that is not a Discord
+id (ASCII digits within 64 bits) is no reply, and the message is sent on its
+own.
+
+A send Discord cannot take is a failed `ProviderResult`, never an exception:
+
+| `error`                   | When                                                         |
+| ------------------------- | ------------------------------------------------------------ |
+| `discord_not_connected`   | the source's gateway is not connected                        |
+| `invalid_recipient`       | `to` is not a Discord id                                     |
+| `channel_not_found`       | the bot cannot read the channel (Discord answers 404 or 403) |
+| `channel_not_messageable` | the channel takes no message (a forum, a category)           |
+| `empty_message`           | the event carries nothing to send                            |
+| Discord's error text      | Discord refused the channel read or the message otherwise    |
 
 ## Reactions
 
@@ -111,6 +124,9 @@ source = DiscordGatewaySource(config, channel_id="discord-main", on_event=on_dis
 # outbound
 await provider.send_reaction(channel_id="123...", message_id="456...", emoji="🔥")
 ```
+
+`send_reaction` reads its two ids as `send` reads its recipient, and raises
+`ValueError` for one that is not a Discord id, before Discord is asked.
 
 ## Capabilities & limits
 
