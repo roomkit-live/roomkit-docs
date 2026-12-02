@@ -129,7 +129,9 @@ await provider.send_reaction(channel_id="123...", message_id="456...", emoji="ðŸ
 ```
 
 `send_reaction` reads its two ids as `send` reads its recipient, and raises
-`ValueError` for one that is not a Discord id, before Discord is asked.
+`ValueError` for one that is not a Discord id, before Discord is asked. A
+reaction to a channel the bot cannot find, or to one that takes no message (a
+forum, a category), is dropped.
 
 ## Capabilities & limits
 
