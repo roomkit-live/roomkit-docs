@@ -263,8 +263,11 @@ What each piece does:
   dispatched and no broadcast for that long → the agent reaps itself. The
   reaper runs on its own timer — deliberately not tied to any other loop —
   and the knob is deliberately *not* named like the per-turn timeouts.
+- **A source that ends.** A relay that closes with 1008 (the community is
+  deleted) ends its source; the agent then stops through the same graceful
+  path, its other sources included, rather than serve on without it.
 - **Finality.** `run()` is single-shot and returns a `BuzzAgentStopCause`
-  (`owner_shutdown` / `signal` / `inactivity`). Exit `0` on every
+  (`owner_shutdown` / `signal` / `inactivity` / `source_ended`). Exit `0` on every
   intentional path, and never deploy the process under `Restart=always`:
   restart-on-failure only, so a stop the owner meant stays stopped.
 
