@@ -111,6 +111,7 @@ source = BuzzRelaySource(config, "buzz-main",
                          relay_channel_id=CHANNEL, on_event=on_relay_event)
 ```
 
+A reaction's target is its last `e` tag, as NIP-25 and Block's relay read it.
 A kind-5 deletion is surfaced as `action: "remove"` with the retracted
 reaction's event id (Buzz retracts reactions by deleting the reaction event, so
 the emoji/target are not on the wire). The agent's own reactions are dropped
@@ -124,10 +125,21 @@ key. It returns a `ProviderResult` carrying the Nostr `event_id`. Because sends
 use the HTTP bridge, they succeed even while the inbound WebSocket is
 reconnecting.
 
+A send never raises; a failed one says why in `ProviderResult.error`:
+
+| Case | `error` |
+|------|---------|
+| The source has no client yet | `buzz_not_ready` |
+| No text to send | `empty_message` |
+| The relay does not accept the event | the relay's reason (`duplicate: …`), or `not_accepted` when it gives none (or answers no JSON object) |
+| The bridge answers an HTTP error | `HTTP bridge error <status> on <path>: <body>` |
+| The request fails (connection refused or reset, timeout) | the error's words, or its type's name when it has none (`ReadTimeout`) |
+
 To reply **in a thread**, set `channel_data.thread_id` to the thread-root
 Nostr event id (the `thread_id` the inbound parser produced, or the message's
 own `external_id` to start a thread under it) — the provider passes it as a
-NIP-10 `reply_to`. To react, call
+NIP-10 `reply_to`. A `thread_id` that is not a Nostr event id (64 hex digits)
+names no message to reply to: the message is sent on its own. To react, call
 `provider.send_reaction(target_event_id, emoji)`; retract with
 `provider.remove_reaction(reaction_event_id)` (the id a successful
 `send_reaction` returned).
@@ -269,7 +281,9 @@ is 65536 characters (the relay's content limit).
 
 Lifecycle details: a relay closing with code **1012** (graceful restart) is
 reconnected quietly at the initial backoff — replayed events are deduped by
-id. Presence is re-announced every 30 s (safe for both the 180 s and the older
+id. A close with code **1008** is Block's relay saying the community was
+deleted: the source ends in error (`community deleted (close 1008)`) instead of
+reconnecting. Presence is re-announced every 30 s (safe for both the 180 s and the older
 90 s relay TTLs), survives transient publish failures, and flips to
 `"offline"` on a deliberate stop instead of lapsing by TTL. `BuzzConfig.leave_on_stop` opts into a NIP-29 leave (kind
 9022) when the source stops — leave it off for private channels, where an
