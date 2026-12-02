@@ -89,6 +89,11 @@ The agent's own events are always dropped (no echo loop;
 `BuzzConfig.ignore_own=True`). Metadata includes `nostr_event_id`, `nostr_kind`,
 and `buzz_channel_id`.
 
+The relay is not trusted: every event it hands over is checked first, and one
+whose id or signature does not verify (or that does not parse as a Nostr event)
+is dropped with a warning, before it can be a message, a reaction or an owner
+command. Block's buzz-acp checks its events the same way.
+
 ### Reactions
 
 Reactions live **outside the message pipeline** — the same contract as the
