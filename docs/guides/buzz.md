@@ -282,15 +282,19 @@ entrypoint.
 `BuzzChannel` advertises text, with threading and reactions. Max message length
 is 65536 characters (the relay's content limit).
 
-Lifecycle details: a relay closing with code **1012** (graceful restart) is
-reconnected quietly at the initial backoff — replayed events are deduped by
-id. A close with code **1008** is Block's relay saying the community was
-deleted: the source ends in error (`community deleted (close 1008)`) instead of
-reconnecting. Presence is re-announced every 30 s (safe for both the 180 s and the older
-90 s relay TTLs), survives transient publish failures, and flips to
-`"offline"` on a deliberate stop instead of lapsing by TTL. `BuzzConfig.leave_on_stop` opts into a NIP-29 leave (kind
-9022) when the source stops — leave it off for private channels, where an
-admin granted the membership and self-join cannot get it back.
+Lifecycle details: the source reconnects with a backoff of 1 s doubling to
+30 s, which starts again from 1 s only after a connection that lasted 30 s: a
+relay that accepts the AUTH and then closes is not retried every second. A
+relay closing with code **1012** (graceful restart) is reconnected quietly at
+the initial backoff — replayed events are deduped by id. A close with code
+**1008** is Block's relay saying the community was deleted: the source ends in
+error (`community deleted (close 1008)`) instead of reconnecting. Presence is
+re-announced every 30 s (safe for both the 180 s and the older 90 s relay
+TTLs), survives transient publish failures, and flips to `"offline"` on a
+deliberate stop instead of lapsing by TTL. `BuzzConfig.leave_on_stop` opts into
+a NIP-29 leave (kind 9022) when the source stops — leave it off for private
+channels, where an admin granted the membership and self-join cannot get it
+back.
 
 Out of scope for now: rich content and media (imeta). Each source subscribes
 to a single relay channel.
