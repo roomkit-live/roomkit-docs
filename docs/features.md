@@ -3867,7 +3867,7 @@ outside the message pipeline — same contract as Discord) and sent with
 `provider.send_reaction()` / `remove_reaction()`. Graceful relay restarts
 (close code 1012) reconnect quietly, and `BuzzConfig.leave_on_stop` opts into a
 NIP-29 leave on shutdown. The agent's key must be a member of the community
-(claim an invite once via `buzzkit`). Max message length: 65536 characters.
+(claim an invite once via `buzzkit`). Max message length: 16384 characters.
 
 A RoomKit process can run as a **first-class Buzz agent**: presence (kind
 20001) heartbeats while serving and flips to `offline` on a deliberate stop;

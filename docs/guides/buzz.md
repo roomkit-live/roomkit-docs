@@ -280,7 +280,8 @@ entrypoint.
 ## Capabilities & limits
 
 `BuzzChannel` advertises text, with threading and reactions. Max message length
-is 65536 characters (the relay's content limit).
+is 16384 characters: the relay takes 65,536 bytes of UTF-8, and a character
+takes up to four, so any text the kit cuts to that length fits.
 
 Lifecycle details: the source reconnects with a backoff of 1 s doubling to
 30 s, which starts again from 1 s only after a connection that lasted 30 s: a
