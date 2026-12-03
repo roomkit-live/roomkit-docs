@@ -3881,7 +3881,7 @@ graceful exit path (`kit.close()`) for every stop cause.
 `BUZZ_RELAY_URL` / `BUZZ_AUTH_TAG` triplet, so the same script deploys under
 any launcher.
 
-Requires `pip install roomkit[buzz]` (buzzkit>=0.3.0). See the
+Requires `pip install roomkit[buzz]` (buzzkit>=0.3.2). See the
 [Buzz (Nostr) guide](guides/buzz.md).
 
 ### WhatsApp Channel
