@@ -3501,7 +3501,7 @@ authorship, identification or verification. See
 
 *SMS supports MMS for media attachments.
 *[1] AI channels support media when the provider has vision capability (`supports_vision=True`).*
-*Max length is the channel's default `max_length` capability, in Unicode code points (RFC §5.8); the framework truncates a longer text to it (RFC §6.6). WhatsApp Personal declares 4096, as WhatsApp does; `--` is no limit.*
+*Max length is the channel's default `max_length` capability, in Unicode code points (RFC §5.8); the framework truncates a longer text, or a system notice's body, to it (RFC §6.6). WhatsApp Personal declares 4096, as WhatsApp does; `--` is no limit.*
 
 ### WebSocket Channel
 

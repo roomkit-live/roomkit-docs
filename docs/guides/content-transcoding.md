@@ -38,7 +38,7 @@ The `DefaultContentTranscoder` applies intelligent fallbacks:
 | `TemplateContent` | `TEMPLATE` | `body` field or `[Template: {id}]` |
 | `EditContent` | `supports_edit` | One text, the edit's text form: `Correction: ` followed by the text form of `new_content`, whatever the target takes of it (a file, a composite keeping a file, a rich text) |
 | `DeleteContent` | `supports_delete` | `[Message deleted]` |
-| `SystemContent` | Always | Pass-through |
+| `SystemContent` | Always | Pass-through, its `body` cut to `max_length` as a text is |
 
 ## ChannelMediaType
 
@@ -101,13 +101,15 @@ message = CompositeContent(parts=[
 
 ## max_length Enforcement
 
-After transcoding, the `EventRouter` enforces `max_length` from channel capabilities, counted in Unicode code points. This is applied **after** transcoding, so a rich message that falls back to text is truncated if needed. It cuts a text, and each text part of a composite the channel keeps whole (a long caption beside a photo); other parts are left as they are. A cut text ends with `...` within the limit, except below four code points, where it is cut with no marker:
+After transcoding, the `EventRouter` enforces `max_length` from channel capabilities, counted in Unicode code points. This is applied **after** transcoding, so a rich message that falls back to text is truncated if needed. It cuts a text, a system notice's `body` (its `code` and `data` kept), and each such part of a composite the channel keeps whole (a long caption beside a photo); other parts are left as they are. A cut text ends with `...` within the limit, except below four code points, where it is cut with no marker:
 
 ```
 RichContent (500 chars body) → SMS (max_length=160) → TextContent: first 157 chars + "..."
 CompositeContent [TextContent (300 chars), MediaContent] → max_length=200, MEDIA supported
     → TextContent: first 197 chars + "...", MediaContent unchanged
 TextContent("Hello") → max_length=3 → "Hel"
+SystemContent(body="Maintenance at noon", code="maintenance") → max_length=8
+    → SystemContent(body="Maint...", code="maintenance")
 ```
 
 ## Custom Transcoder
