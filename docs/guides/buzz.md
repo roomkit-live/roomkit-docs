@@ -291,8 +291,12 @@ the initial backoff — replayed events are deduped by id. A close with code
 error (`community deleted (close 1008)`) instead of reconnecting. Presence is
 re-announced every 30 s (safe for both the 180 s and the older 90 s relay
 TTLs), survives transient publish failures, and flips to `"offline"` on a
-deliberate stop instead of lapsing by TTL. `BuzzConfig.leave_on_stop` opts into
-a NIP-29 leave (kind 9022) when the source stops — leave it off for private
+deliberate stop instead of lapsing by TTL. A stop that comes while the source
+connects ends it at once, the auto-join's answer not waited for, and the source
+reports no status after the stop; the connection is closed once the goodbye is
+said. A proxy the source cannot use (named by the proxy environment variables)
+is named in its error without the user and password written before its host. `BuzzConfig.leave_on_stop`
+opts into a NIP-29 leave (kind 9022) when the source stops — leave it off for private
 channels, where an admin granted the membership and self-join cannot get it
 back.
 
