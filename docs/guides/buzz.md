@@ -294,8 +294,13 @@ TTLs), survives transient publish failures, and flips to `"offline"` on a
 deliberate stop instead of lapsing by TTL. A stop that comes while the source
 connects ends it at once, the auto-join's answer not waited for, and the source
 reports no status after the stop; the connection is closed once the goodbye is
-said. A proxy the source cannot use (named by the proxy environment variables)
-is named in its error without the user and password written before its host. `BuzzConfig.leave_on_stop`
+said. A proxy the source cannot use (named by the proxy environment variables),
+a relay URL it refuses and a redirect it will not follow are named in its error
+without the user and password written before their host, and `repr(BuzzConfig)`
+shows the relay URL the same way. A relay URL may carry credentials
+(`wss://user:password@relay`), which websockets sends as Basic auth and logs,
+with the rest of the opening request, at DEBUG: keep the `websockets` logger
+above DEBUG where such a URL is used. `BuzzConfig.leave_on_stop`
 opts into a NIP-29 leave (kind 9022) when the source stops — leave it off for private
 channels, where an admin granted the membership and self-join cannot get it
 back.
