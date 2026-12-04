@@ -12,7 +12,7 @@ to end, on one API key (`MISTRAL_API_KEY`).
 | Voxtral Speech 3 | `voxtral-mini-tts-3` | `VoxtralTTSProvider` | Text-to-speech, streamed |
 
 Install with `pip install roomkit[mistral-voice]`. The providers speak Mistral's wire
-protocol over `websockets` and `httpx`, with no Mistral SDK: the SDK's realtime
+protocol over `websockets` and `httpx2`, with no Mistral SDK: the SDK's realtime
 client (3.0.0) cannot send turn detection.
 
 Voxtral 3 is served by Mistral's API only; its weights are not published. Mistral's
@@ -190,8 +190,8 @@ What the service refuses or fails raises a `ProviderError` subclass
 (`VoxtralSTTError`, `VoxtralTTSError`) carrying Mistral's `code` and `type`, and
 `retryable` for a rate limit, a server fault, a realtime connection that drops, or a
 speech render that ends before its end. An HTTP transport failure (connection
-refused, timeout) comes through as httpx's own exception, as with RoomKit's other
-HTTP providers. What the service answers:
+refused, timeout) comes through as httpx2's own exception (`httpx2.ConnectError`,
+`httpx2.ReadTimeout`), as with RoomKit's other HTTP providers. What the service answers:
 
 | Case | Answer |
 |------|--------|

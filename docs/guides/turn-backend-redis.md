@@ -329,7 +329,7 @@ the executor raised, and the executor reads what an owner-served tool or a
 host verb raised.
 
 ```python
-ERRORS = (QuotaExceededError, httpx.HTTPError)  # a class covers its subclasses
+ERRORS = (QuotaExceededError, httpx2.HTTPError)  # a class covers its subclasses
 
 # The room owner
 kit = RoomKit(store=store, turn_backend=backend, error_classes=ERRORS)

@@ -762,8 +762,8 @@ stt = MetaSTTProvider(
 | `timeout_s` | `60.0` | REST transcription timeout |
 | `handshake_timeout_s` | `10.0` | How long a stream waits for the service to accept its configuration |
 
-Install with `pip install roomkit[meta-stt]` (`websockets` for streams,
-`httpx` for `transcribe()`).
+Install with `pip install roomkit[meta-stt]` (`websockets` for streams;
+`transcribe()` runs on httpx2, in the core).
 
 ### Pick the mode from the channel
 
@@ -1754,7 +1754,7 @@ async for chunk in tts.synthesize_stream("Hello from Vui, hosted by Fluxions."):
 
 **Local or hosted**:
 
-| | Vui Nano (`roomkit[vui]`) | Fluxions (`roomkit[fluxions]`) |
+| | Vui Nano (`roomkit[vui]`) | Fluxions (no extra) |
 |---|---|---|
 | Runs on | Your CUDA GPU (about 3.4 GB), Python 3.12 | Fluxions' servers, any Python |
 | Conversation context | `AUDIO`: replies generated inside the dialogue, the user's voice included, cut to what was heard | `NONE`: each text on its own |
@@ -1776,7 +1776,7 @@ the server no longer knows the id it cached. A full id (or a cloned voice's
 - The local model speaks English; Fluxions documents no other language.
 - A cold start after an idle period can take up to about 30 s before the first
   audio; the read timeout is 60 s by default.
-- Errors come back as `httpx.HTTPStatusError`: 402 when the account is out of
+- Errors come back as `httpx2.HTTPStatusError`: 402 when the account is out of
   credit, 429 when requests are rate-limited, 502 or 503 when Fluxions is at
   capacity.
 - Fluxions keeps every render in the account's history; it documents no
@@ -1826,7 +1826,7 @@ async for chunk in tts.synthesize_stream("Hello from MAI Voice."):
 | `sample_rate` | `24000` | 8, 16, 22.05, 24, 44.1 or 48 kHz |
 | `timeout` / `connect_timeout` | `30.0` / `5.0` | Read and connect budgets, in seconds |
 
-Install with `pip install roomkit[azure-speech]` (`httpx`, no Azure SDK).
+It needs no extra: it runs on httpx2, in the core, with no Azure SDK.
 
 **Text is spoken, never read as markup**: the provider builds the SSML
 itself and escapes everything in it, so a `<break/>` or a `</voice>` in an
@@ -1905,8 +1905,8 @@ async for chunk in tts.synthesize_stream(
 | `base_url` / `ws_url` | Fish's | The REST API and the streaming-input socket (https/wss; plain on loopback only) |
 | `timeout` / `connect_timeout` | `60.0` / `5.0` | Read and connect budgets, in seconds |
 
-Install with `pip install roomkit[fish-audio]` (`httpx`, `websockets`,
-`msgpack`; no Fish SDK).
+Install with `pip install roomkit[fish-audio]` (`websockets`, `msgpack`; no
+Fish SDK; its REST calls run on httpx2, in the core).
 
 **An unknown model name is refused**: the API renders any name it does not
 know with `s2.1-pro`, bills it so and says nothing (measured by the balance).

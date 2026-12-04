@@ -232,10 +232,10 @@ Keep any shared cache in the callback or credential provider and refresh it befo
 credentials expire. Existing peers keep their own configuration.
 
 ```python
-import httpx
+import httpx2
 
 async def rtc_configuration():
-    async with httpx.AsyncClient(timeout=5.0) as client:
+    async with httpx2.AsyncClient(timeout=5.0) as client:
         response = await client.get("https://credentials.example/ice-servers")
         response.raise_for_status()
         return response.json()  # {"iceServers": [...]}

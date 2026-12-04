@@ -25,7 +25,7 @@ A provider whose module needs an optional dependency is listed by its
 package all the same. Its module loads the first time the name is used, so
 `import roomkit` never needs the extra; when the extra is missing, that first
 use raises the import error of the missing package, such as
-`ModuleNotFoundError: No module named 'httpx'`.
+`ModuleNotFoundError: No module named 'websockets'`.
 
 ## What is internal
 

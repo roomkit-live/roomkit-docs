@@ -385,11 +385,8 @@ source = SSESource(
 
 #### Installation
 
-SSESource requires `httpx` and `httpx-sse`:
-
-```bash
-pip install roomkit[sse]
-```
+SSESource needs no extra: it reads the stream with httpx2, in the core.
+`roomkit[sse]` is kept and installs nothing.
 
 ### WhatsAppPersonalSourceProvider
 

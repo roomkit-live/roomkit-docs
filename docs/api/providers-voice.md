@@ -236,7 +236,7 @@ Install with: `pip install roomkit[vui]` (Python 3.12, CUDA GPU).
 
 ::: roomkit.voice.tts.FluxionsTTSConfig
 
-Install with: `pip install roomkit[fluxions]`.
+It needs no extra: it runs on httpx2, in the core.
 
 ### Azure Speech TTS (MAI-Voice)
 
@@ -343,7 +343,7 @@ tts = GrokTTSProvider(GrokTTSConfig(
 ))
 ```
 
-Install with: `pip install httpx websockets`
+Install with: `pip install roomkit[websocket]` (the WebSocket streaming; REST runs on httpx2, in the core)
 
 ### Gemini TTS (Google)
 

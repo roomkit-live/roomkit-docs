@@ -130,13 +130,13 @@ Call an external safety classifier inside a hook for ML-powered content filterin
 ```python
 from __future__ import annotations
 
-import httpx
+import httpx2
 
 from roomkit import HookResult, HookTrigger, RoomContext, RoomEvent, RoomKit, TextContent
 
 
 kit = RoomKit()
-moderation_client = httpx.AsyncClient(base_url="https://api.openai.com/v1")
+moderation_client = httpx2.AsyncClient(base_url="https://api.openai.com/v1")
 
 
 @kit.hook(HookTrigger.BEFORE_BROADCAST, name="openai_moderation", priority=0, timeout=5.0)

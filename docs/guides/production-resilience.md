@@ -106,7 +106,7 @@ config = PolarGridConfig(
 first byte and between chunks. `connect_timeout` bounds the TCP connect
 alone: a host that no longer accepts connections is given up on in seconds,
 not after the read budget. Passing one float for both (what a bare
-`httpx.AsyncClient(timeout=240.0)` does) never trips on a dead host, because
+`httpx2.AsyncClient(timeout=240.0)` does) never trips on a dead host, because
 the kernel exhausts its SYN retries first — about two minutes per attempt,
 whatever the value.
 

@@ -4012,12 +4012,12 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | Provider | Features | Dependency |
 |----------|----------|------------|
 | `ElevenLabsTTSProvider` | Streaming synthesis on Eleven v4 / v4 Turbo and earlier models, streaming text input over WebSocket, expressive audio tags, request stitching, voice listing | `roomkit[elevenlabs]` |
-| `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `httpx`, `websockets` |
+| `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `roomkit[websocket]` (streaming) |
 | `GeminiTTSProvider` | Generative speech on `gemini-3.8-flash-tts` by default, natural-language style direction, inline audio tags, 30 voices, 80+ languages. About a second to first audio — for prompts and messages, not live turn-taking | `roomkit[gemini]` |
 | `SherpaOnnxTTSProvider` | Local VITS/Piper and Kokoro (`model_type="kokoro"`: 54 voices in nine languages, `lang` for espeak-ng), CPU or CUDA, streaming at the model's rate, multi-speaker. See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxttsprovider) | `roomkit[sherpa-onnx]` |
 | `VuiTTSProvider` | Vui Nano on a local CUDA GPU: replies generated inside the dialogue (`TTSContextLevel.AUDIO`), the user's voice included, cut to what was heard after a barge-in; preset or cloned voices; English | `roomkit[vui]` (Python 3.12) |
-| `FluxionsTTSProvider` | Vui hosted by fluxions.ai: no GPU, streamed 24 kHz PCM, the hosted voices and the account's cloned ones; each text on its own (no context); English | `roomkit[fluxions]` |
-| `AzureSpeechTTSProvider` | Azure Speech over REST: Microsoft's MAI-Voice-2.1 and MAI-Voice-2.1-Flash voices (23 languages, French as `fr-FR`, emotion styles) and Azure's neural voices (`fr-CA` included) through one provider, with a speaking style and rate; SSML built and escaped by the provider, PCM at 8–48 kHz; MAI-Voice in public preview | `roomkit[azure-speech]` |
+| `FluxionsTTSProvider` | Vui hosted by fluxions.ai: no GPU, streamed 24 kHz PCM, the hosted voices and the account's cloned ones; each text on its own (no context); English | none |
+| `AzureSpeechTTSProvider` | Azure Speech over REST: Microsoft's MAI-Voice-2.1 and MAI-Voice-2.1-Flash voices (23 languages, French as `fr-FR`, emotion styles) and Azure's neural voices (`fr-CA` included) through one provider, with a speaking style and rate; SSML built and escaped by the provider, PCM at 8–48 kHz; MAI-Voice in public preview | none |
 | `FishAudioTTSProvider` | Fish Audio's Drama 3 (default, preview) and S2 family over REST and a streaming-input socket: directions written in the text performed in expressive mode (`[calm]`, `[sigh]`, `<whisper>`), spoken as written otherwise; dialogue of up to four voices in one render; control tokens in a text neutralised, a text without words never sent; PCM at 8–44.1 kHz | `roomkit[fish-audio]` |
 | `PocketTTSProvider` | Kyutai / Gradium Pocket TTS, local, CPU or CUDA GPU, streaming, voice cloning; English, French, German, Portuguese, Italian, Spanish, Dutch (pocket-tts 3.3+). See the [Pocket TTS guide](guides/pocket-tts.md) | `roomkit[pocket-tts]` |
 | `PhononTTSProvider` | Gradium Phonon, local on the CPU through its Rust runtime (no torch): 31M and 40M models, streaming at ~10x real time on two threads, about a hundred catalog voices and Gradium Studio voice files; English, French, German, Spanish, Portuguese. See the [Phonon guide](guides/phonon.md) | `roomkit[phonon]` |
@@ -4089,7 +4089,7 @@ voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend,
                      tts_context=TTSContextConfig(include_audio=True, max_turns=20))
 ```
 
-A provider left at `NONE` is called exactly as before. ElevenLabs declares `SELF` and uses its previous responses for request stitching. Vui Nano (`roomkit[vui]`) declares `AUDIO` and generates each reply inside the dialogue, the user's voice included. Vui hosted by Fluxions (`roomkit[fluxions]`) stays at `NONE`: its API takes no context. See the [TTS Conversation Context guide](guides/tts-context.md).
+A provider left at `NONE` is called exactly as before. ElevenLabs declares `SELF` and uses its previous responses for request stitching. Vui Nano (`roomkit[vui]`) declares `AUDIO` and generates each reply inside the dialogue, the user's voice included. Vui hosted by Fluxions stays at `NONE`: its API takes no context. See the [TTS Conversation Context guide](guides/tts-context.md).
 
 #### Voice Hook Triggers
 
