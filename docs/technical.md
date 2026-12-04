@@ -7,7 +7,8 @@
 | **Language** | Python | >= 3.12 |
 | **Data Validation** | Pydantic | >= 2.9 |
 | **Skill frontmatter** | PyYAML | >= 6 |
-| **HTTP Client** | httpx | >= 0.27 (optional) |
+| **HTTP Client** | httpx2 | >= 2.17, < 3 |
+| **HTTP Client (messaging, Gemini, voice, SSE)** | httpx | >= 0.27 (optional) |
 | **AI - Anthropic** | anthropic SDK | >= 1.8, < 2 (optional) |
 | **AI - OpenAI** | openai SDK | >= 3, < 4 (optional) |
 | **AI - Gemini** | google-genai, with its `httpx` extra | >= 3.2, < 4 (optional) |
@@ -700,10 +701,11 @@ framework event carries `operation="regenerate"`.
 
 ### Optional Dependencies
 
-The core depends on `pydantic` alone. Everything else is an optional extra,
-loaded lazily: a provider imports its SDK when it is built, and names the extra
-to install when the SDK is missing. There are close to a hundred extras, so the
-list is not repeated here; `pyproject.toml` is the reference. The conventions:
+The core depends on `pydantic`, `pyyaml` (skill frontmatter) and `httpx2` (the
+HTTP client). Everything else is an optional extra, loaded lazily: a provider
+imports its SDK when it is built, and names the extra to install when the SDK
+is missing. There are close to a hundred extras, so the list is not repeated
+here; `pyproject.toml` is the reference. The conventions:
 
 - **One extra per vendor**, named for the vendor (`anthropic`, `gemini`,
   `deepgram`, `twilio`), or for the vendor and the surface when one vendor has
