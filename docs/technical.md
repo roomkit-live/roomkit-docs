@@ -194,6 +194,7 @@ class ChannelBinding(BaseModel):
 class ChannelCapabilities(BaseModel):
     media_types: list[ChannelMediaType]
     max_length: int | None
+    caption_max_length: int | None
     supports_threading: bool
     supports_reactions: bool
     supports_read_receipts: bool

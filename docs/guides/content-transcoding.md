@@ -101,7 +101,7 @@ message = CompositeContent(parts=[
 
 ## max_length Enforcement
 
-After transcoding, the `EventRouter` enforces `max_length` from channel capabilities, counted in Unicode code points. This is applied **after** transcoding, so a rich message that falls back to text is truncated if needed. It cuts these texts: a text's and a system notice's `body` (its `code` and `data` kept), a rich text's `body` and `plain_text` (its buttons, cards and quick replies kept; the body is cut with no regard for its markup, so an HTML body may end inside a tag), a media's `caption`, the new content of an edit the channel takes natively (by the same rules), and each such part of a composite the channel keeps whole. A template is never cut, alone, in a composite or in an edit: it is checked against the model approved for it. Nothing else is cut: a location the channel takes keeps its label and address whole. A cut text ends with `...` within the limit, except below four code points, where it is cut with no marker:
+After transcoding, the `EventRouter` enforces `max_length` from channel capabilities, counted in Unicode code points. This is applied **after** transcoding, so a rich message that falls back to text is truncated if needed. It cuts these texts: a text's and a system notice's `body` (its `code` and `data` kept), a rich text's `body` and `plain_text` (its buttons, cards and quick replies kept; the body is cut with no regard for its markup, so an HTML body may end inside a tag), a media's `caption` (to `caption_max_length` when the channel declares a smaller one, below), the new content of an edit the channel takes natively (by the same rules), and each such part of a composite the channel keeps whole. A template is never cut, alone, in a composite or in an edit: it is checked against the model approved for it. Nothing else is cut: a location the channel takes keeps its label and address whole. A cut text ends with `...` within the limit, except below four code points, where it is cut with no marker:
 
 ```
 RichContent (500 chars body) → SMS (max_length=160) → TextContent: first 157 chars + "..."
@@ -115,6 +115,27 @@ RichContent(body="**Thank you** for calling", plain_text="Thank you for calling"
 MediaContent(caption="Thank you for calling") → MEDIA, max_length=8 → caption "Thank..."
 EditContent(new_content=TextContent("Thank you for calling")) → supports_edit, max_length=8
     → EditContent(new_content=TextContent("Thank..."))
+```
+
+### Caption limit
+
+Some platforms take less of a caption than of a text: Telegram and WhatsApp take a text of 4096 characters and a caption of 1024, and refuse a longer caption. A channel declares that limit as `caption_max_length`, and a media's caption is cut to the smaller of `caption_max_length` and `max_length`, with the same marker, alone, as a composite's part or in a native edit's new content. Every other text keeps `max_length`. `None`, the default, leaves the caption to `max_length`. `TelegramChannel` and `WhatsAppChannel` declare 1024 (RFC §5.8, §6.6):
+
+```
+MediaContent(caption="Thank you for calling") → max_length=8, caption_max_length=6 → caption "Tha..."
+TextContent("Thank you for calling")         → max_length=8, caption_max_length=6 → "Thank..."
+MediaContent(caption="Thank you for calling") → max_length=8, caption_max_length=20 → caption "Thank..."
+MediaContent(caption="Thank you for calling") → caption_max_length=3 only → caption "Tha"; a text is not cut
+```
+
+```python
+from roomkit.models import ChannelCapabilities, ChannelMediaType
+
+capabilities = ChannelCapabilities(
+    media_types=[ChannelMediaType.TEXT, ChannelMediaType.MEDIA],
+    max_length=4096,
+    caption_max_length=1024,
+)
 ```
 
 ## Custom Transcoder

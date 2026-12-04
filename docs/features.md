@@ -3339,7 +3339,9 @@ ending with `...` (RFC §6.6): a text's and a system notice's body, a rich
 text's body (whatever its markup) and plain text, a media's caption, and the
 new content of an edit the channel takes natively, by the same rules, alone
 or as a composite's part. A template is never cut: it is checked against the
-model approved for it.
+model approved for it. A channel that takes less of a caption than of a text
+declares `caption_max_length`, and a caption is cut to the smaller of the two
+limits: Telegram and WhatsApp declare 1024.
 
 ### Identity Resolution
 
@@ -3502,12 +3504,14 @@ authorship, identification or verification. See
 | **Read receipts** | x | x | x | -- | x | x | x | -- | -- | -- | -- | -- | -- |
 | **Typing indicators** | x | -- | -- | -- | -- | -- | x | -- | -- | -- | -- | -- | -- |
 | **Max length** | -- | 1600 | 8000 | -- | 2000 | 28000 | 4096 | 4096 | 2000 | -- | -- | -- | -- |
+| **Caption max length** | -- | -- | -- | -- | -- | -- | 1024 | 1024 | -- | -- | -- | -- | -- |
 | **Bidirectional** | x | x | x | x | x | x | x | x | x | x | x | x | x |
 | **Category** | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Intelligence | Transport | Transport |
 
 *SMS supports MMS for media attachments.
 *[1] AI channels support media when the provider has vision capability (`supports_vision=True`).*
 *Max length is the channel's default `max_length` capability, in Unicode code points (RFC §5.8); the framework truncates to it a text's and a system notice's body, a rich text's body and plain text, a caption and a native edit's new content, never a template (RFC §6.6). WhatsApp Personal declares 4096, as WhatsApp does; `--` is no limit.*
+*Caption max length is `caption_max_length`: a media's caption is cut to the smaller of it and the max length; `--` leaves the caption to the max length.*
 
 ### WebSocket Channel
 
@@ -3773,7 +3777,8 @@ opens for a message replies to the chat it came from. Outbound Markdown is
 rendered into native Telegram entities (bold, code, links); set
 `rich_messages=True` to opt in to Bot API 10.1 Rich Messages (native tables and
 headings), with automatic fallback to entity formatting. Supports text, rich
-text, media, location, and reactions. Max message length: 4096 characters.
+text, media, location, and reactions. Max message length: 4096 characters; a
+media's caption: 1024 (`caption_max_length`).
 
 Inbound media — `photo`, `voice`, `audio`, `video_note`, `video`, `document` —
 parses with the caption as body (empty for a voice note) and the file reference
@@ -3909,7 +3914,7 @@ provider sends to `whatsapp:+1...` from `whatsapp:` + `from_number` (or the
 tells a WhatsApp message from an SMS. A message outside WhatsApp's 24-hour
 customer service window needs an approved template; Twilio refuses a free-form
 one, and the refusal comes back as a failed result. Max message length: 4096
-characters. A WhatsApp Cloud API (Meta) provider is not available yet;
+characters; a media's caption: 1024 (`caption_max_length`). A WhatsApp Cloud API (Meta) provider is not available yet;
 `WhatsAppPersonalChannel` covers a personal account. Example:
 `examples/twilio_whatsapp.py`.
 
