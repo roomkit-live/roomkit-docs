@@ -85,9 +85,10 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
 ## Connect vs Read Timeout
 
 Every HTTP provider config carries two timeouts, and its adapter hands the
-client a timeout built from both rather than a bare float (an `httpx.Timeout`,
-or the SDK's own `Timeout` where the SDK runs on httpx2: the `openai` SDK and
-Anthropic's):
+client a timeout built from both rather than a bare float (the `Timeout` of
+the package its client runs on: an `httpx2.Timeout`, an `httpx.Timeout` for a
+client still on httpx, or the SDK's own where the SDK runs on httpx2: the
+`openai` SDK and Anthropic's):
 
 ```python
 from __future__ import annotations

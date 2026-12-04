@@ -3921,7 +3921,7 @@ provider = WebhookHTTPProvider(HTTPProviderConfig(
 http = HTTPChannel("http-channel", provider=provider)
 ```
 
-Recipient ID read from `binding.metadata["recipient_id"]`. Includes `parse_http_webhook()` for inbound webhook parsing. A subclass sends another body or signs another way by overriding `build_payload(event, to, text)` and `build_headers(body)`, and reads its settings through `config`; `transport=` carries the POST (an outbound policy, a `MockTransport`).
+Recipient ID read from `binding.metadata["recipient_id"]`. Includes `parse_http_webhook()` for inbound webhook parsing. A subclass sends another body or signs another way by overriding `build_payload(event, to, text)` and `build_headers(body)`, and reads its settings through `config`; `transport=` carries the POST (an outbound policy, an `httpx2.MockTransport`): an `httpx2.AsyncBaseTransport`, the provider's client running on httpx2; one built on httpx raises `TypeError` when the provider is built.
 
 ### CLI Channel
 

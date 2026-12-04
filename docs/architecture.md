@@ -485,13 +485,13 @@ Voice providers use the same **lazy dependency loading** pattern as other provid
 
 | Provider | SDK | Channel | Features |
 |---|---|---|---|
-| VoiceMeUp | `httpx>=0.27` | SMS/MMS | Delivery, webhook ingestion, MMS aggregation |
-| Twilio | `twilio>=9.0` | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
-| Telnyx | `httpx>=0.27` | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
-| Sinch | `httpx>=0.27` | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
-| ElasticEmail | `httpx>=0.27` | Email | Email delivery |
-| SendGrid | -- | Email | Config scaffolded |
-| Facebook Messenger | `httpx>=0.27` | Messenger | Delivery and webhook parsing |
+| VoiceMeUp | `httpx2` (core) | SMS/MMS | Delivery, webhook ingestion, MMS aggregation |
+| Twilio | `httpx2` (core) | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
+| Telnyx | `httpx2` (core) | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
+| Sinch | `httpx2` (core) | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
+| ElasticEmail | `httpx2` (core) | Email | Email delivery |
+| SendGrid | `httpx2` (core) | Email | Email delivery |
+| Facebook Messenger | `httpx2` (core) | Messenger | Delivery and webhook parsing |
 
 All external providers use **lazy dependency loading** -- the SDK is only imported when the specific provider class is instantiated. This keeps the core library lightweight with only `pydantic`, `pyyaml` (skill frontmatter) and `httpx2` (the HTTP client) as hard dependencies.
 

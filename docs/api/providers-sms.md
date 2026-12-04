@@ -166,7 +166,7 @@ VoiceMeUp's CDN (`clients.voicemeup.com`) blocks certain services via `robots.tx
 **Recommended: Use a filtered BEFORE_BROADCAST hook** to automatically re-host media URLs only for inbound MMS:
 
 ```python
-import httpx
+import httpx2
 from urllib.parse import urlparse
 from roomkit import (
     ChannelType,
@@ -188,7 +188,7 @@ def needs_rehosting(url: str) -> bool:
 
 async def rehost_url(url: str) -> str:
     """Download media and upload to your storage."""
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx2.AsyncClient(timeout=30.0) as client:
         response = await client.get(url)
         response.raise_for_status()
         # Upload to S3, Cloudflare R2, or local storage

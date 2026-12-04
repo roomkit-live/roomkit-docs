@@ -8,7 +8,7 @@
 | **Data Validation** | Pydantic | >= 2.9 |
 | **Skill frontmatter** | PyYAML | >= 6 |
 | **HTTP Client** | httpx2 | >= 2.17, < 3 |
-| **HTTP Client (messaging, Gemini, voice, SSE)** | httpx | >= 0.27 (optional) |
+| **HTTP Client (Gemini, voice, SSE)** | httpx | >= 0.27 (optional) |
 | **AI - Anthropic** | anthropic SDK | >= 1.8, < 2 (optional) |
 | **AI - OpenAI** | openai SDK | >= 3, < 4 (optional) |
 | **AI - Gemini** | google-genai, with its `httpx` extra | >= 3.2, < 4 (optional) |
