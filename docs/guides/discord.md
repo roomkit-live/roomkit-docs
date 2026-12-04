@@ -91,6 +91,7 @@ dropped by default (`DiscordConfig.ignore_bots=True`). Metadata includes
 | `TextContent`  | plain message                                              |
 | `RichContent`  | an embed (`description` = `plain_text` or body)            |
 | `MediaContent` | http(s) URL in the message after its caption (auto-embedded); `data:` URIs are uploaded as a file, the caption as the text |
+| `CompositeContent` | each part a message of its own, in order, as that part alone is sent |
 
 Discord takes 2000 characters in a message's content. A media sent by its URL
 puts the caption, a newline and the URL there, so the caption is cut, ending
@@ -98,10 +99,16 @@ with `...`, to what the URL leaves of the 2000 characters, and left out where
 the URL leaves none. A URL that alone passes 2000 characters cannot be sent: the
 result is failed, with the error `media_url_too_long`, and Discord is not asked.
 
+A composite (a text and a picture, two pictures) is sent part by part, so each
+message keeps within the 2000 characters. The result names the first message,
+and a message Discord refuses ends the send with its failure, the parts before
+it already sent. A composite whose media is `invalid_media` or
+`media_url_too_long` fails before any of its parts is sent.
+
 When `event.channel_data.thread_id` is set to a Discord message id, the
-message is sent as a **reply** to that message; a thread that is not a Discord
-id (ASCII digits within 64 bits) is no reply, and the message is sent on its
-own.
+message (a composite's first) is sent as a **reply** to that message; a
+thread that is not a Discord id (ASCII digits within 64 bits) is no reply,
+and the message is sent on its own.
 
 A send Discord cannot take is a failed `ProviderResult`, never an exception:
 
