@@ -643,14 +643,13 @@ A handler declines a call by raising `UnservedToolCallError`, or with the earlie
 
 ## Streaming Tool Calls
 
-When `streaming=True` (default), tool calls are processed through the streaming tool loop:
+Every turn runs its tool calls through the streaming tool loop:
 
 ```python
 ai = AIChannel(
     "ai",
     provider=provider,
     tools=[my_tool],       # or tool_handler=handler for advanced use
-    streaming=True,        # Default — enables streaming tool loop
 )
 ```
 

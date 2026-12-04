@@ -116,7 +116,7 @@ voice = VoiceChannel(
     backend=LocalAudioBackend(),
     stt=DeepgramSTTProvider(...),
     tts=ElevenLabsTTSProvider(...),
-    pipeline_config=pipeline,
+    pipeline=pipeline,
 )
 
 kit.register_channel(voice)

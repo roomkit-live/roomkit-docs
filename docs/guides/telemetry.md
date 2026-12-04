@@ -193,7 +193,6 @@ executor's to `TurnExecutor(telemetry=...)`.
 executor = TurnExecutor(
     build_agent,
     hosts={"meteo"},
-    store=store,
     telemetry=OpenTelemetryProvider(tracer_provider=provider),
 )
 ```

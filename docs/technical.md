@@ -944,27 +944,28 @@ Each mixin declares the shared state it requires via class-level type annotation
 Instead of subclassing `Channel` for each transport type, a single `TransportChannel` class handles all transports via configuration:
 
 ```python
-def SMSChannel(channel_id, *, provider=None, from_number=None):
+def SMSChannel(channel_id, *, provider=None, from_number=None, default_country_code=None):
     return TransportChannel(
         channel_id,
         ChannelType.SMS,
         provider=provider,
         capabilities=SMS_CAPABILITIES,
-        recipient_key="phone_number",
+        country_code=default_country_code,
         defaults={"from_": from_number},
     )
 
-def RCSChannel(channel_id, *, provider=None):
+def RCSChannel(channel_id, *, provider=None, fallback=True, default_country_code=None):
     return TransportChannel(
         channel_id,
         ChannelType.RCS,
         provider=provider,
         capabilities=RCS_CAPABILITIES,
-        recipient_key="phone_number",
+        country_code=default_country_code,
+        defaults={"fallback": fallback},
     )
 ```
 
-The `recipient_key` determines which binding metadata field contains the delivery address. `defaults` with `None` values are resolved from binding metadata at delivery time.
+The channel type's addressing (`addressing_of`, or `addressing=` given) names the binding metadata field that holds the delivery address: `phone_number` for SMS and RCS. `defaults` with `None` values are resolved from binding metadata at delivery time.
 
 ### Discriminated Union Content
 

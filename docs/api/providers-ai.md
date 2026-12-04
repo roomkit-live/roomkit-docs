@@ -521,7 +521,7 @@ from roomkit.channels import AIChannel
 config = AzureAIConfig(
     azure_endpoint="https://your-resource.openai.azure.com/",
     api_key="your-api-key",
-    deployment="your-deployment-name",
+    model="your-deployment-name",
 )
 provider = AzureAIProvider(config)
 
