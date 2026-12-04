@@ -1010,13 +1010,12 @@ tts = ElevenLabsTTSProvider(
     config=ElevenLabsConfig(
         api_key="your-api-key",
         voice_id="21m00Tcm4TlvDq8ikWAM",    # Rachel
-        model_id="eleven_multilingual_v2",
+        model_id="eleven_v4_turbo",       # default for conversational speech
         stability=0.5,
         similarity_boost=0.75,
         style=0.0,
         use_speaker_boost=True,
         output_format="mp3_44100_128",
-        optimize_streaming_latency=3,         # 0-4, higher = faster; v2 / v2.5 models only
         use_context=True,                     # request stitching (see below)
     )
 )
@@ -1029,7 +1028,7 @@ for v in await tts.list_voices(language="fr"):
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `voice_id` | `"21m00Tcm4TlvDq8ikWAM"` | Voice ID (Rachel) |
-| `model_id` | `"eleven_multilingual_v2"` | TTS model |
+| `model_id` | `"eleven_v4_turbo"` | TTS model |
 | `stability` | `0.5` | Voice stability (0–1) |
 | `similarity_boost` | `0.75` | Voice similarity (0–1) |
 | `style` | `0.0` | Style exaggeration (0–1) |
@@ -1044,10 +1043,10 @@ exports the common ones as constants:
 
 | Constant | Model id | Use |
 |----------|----------|-----|
-| `MODEL_V4_TURBO` | `eleven_v4_turbo` | Voice agents: audio tags, 90+ languages, ~150 ms to first speech (ElevenLabs' figure) |
-| `MODEL_V4` | `eleven_v4` | Highest quality for pre-generated audio, 10,000 characters per request |
-| `MODEL_FLASH_V2_5` | `eleven_flash_v2_5` | Lowest latency (~75 ms), 32 languages, no audio tags |
-| `MODEL_MULTILINGUAL_V2` | `eleven_multilingual_v2` | The default |
+| `MODEL_V4_TURBO` | `eleven_v4_turbo` | Default for voice agents, with audio tags and support for over 90 languages |
+| `MODEL_V4` | `eleven_v4` | Expressive narration and pre-generated audio |
+| `MODEL_FLASH_V2_5` | `eleven_flash_v2_5` | Low-latency speech in 32 languages |
+| `MODEL_MULTILINGUAL_V2` | `eleven_multilingual_v2` | Previous RoomKit default, suitable for long-form narration |
 | `MODEL_V3` | `eleven_v3` | Previous expressive model, without request stitching |
 
 `MODEL_TURBO_V2_5` is kept for existing code; ElevenLabs deprecated it in favour
