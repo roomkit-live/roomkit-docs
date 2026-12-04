@@ -336,7 +336,8 @@ source = SSESource(
 | `parser` | `Callable` | JSON parser | Function to parse SSE events: `(event, data, id) -> InboundMessage` |
 | `headers` | `dict[str, str]` | `None` | HTTP headers (e.g., Authorization) |
 | `params` | `dict[str, str]` | `None` | Query parameters for the URL |
-| `timeout` | `float` | `30.0` | Connection timeout in seconds |
+| `timeout` | `float` | `30.0` | Write and pool timeout in seconds; reads are unbounded, so the stream survives quiet periods |
+| `connect_timeout` | `float` | `5.0` | Connect timeout in seconds |
 | `last_event_id` | `str` | `None` | Resume from this event ID (sent as `Last-Event-ID` header) |
 
 #### Resuming from Last Event ID
