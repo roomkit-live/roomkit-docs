@@ -96,8 +96,8 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
     - A Messenger refusal is also retried when Meta documents its Graph
       error code as a temporary failure or a rate limit (1, 2, 4, 17, 32,
       341, 368, 613, 80001, 80006), which Meta sends under a 400 as well.
-    - A Telegram answer of success the provider cannot read is final: the
-      message may have been delivered.
+    - A Telegram or Messenger answer of success the provider cannot read
+      is final: the message may have been delivered.
     - An event with nothing to send (`empty_message`) is final on every
       messaging provider, and so is a media, a recipient or a channel
       Discord cannot use, a media Messenger cannot send, and a Teams
