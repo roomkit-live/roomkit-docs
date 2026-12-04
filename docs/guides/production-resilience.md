@@ -88,19 +88,27 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
     provider says nothing (RFC §5.13).
 
     - A refusal with an HTTP status is retried on a 408, 409, 429 or 5xx,
-      and final on any other: the Twilio, Sinch, Telnyx, VoiceMeUp,
-      SendGrid, ElasticEmail, Telegram, Discord and webhook providers
-      declare it.
+      and final on any other: the Twilio, Sinch, Telnyx, SendGrid,
+      Telegram, Discord and webhook providers declare it. ElasticEmail and
+      VoiceMeUp declare it only for a refusal with an HTTP error status:
+      most of theirs come in a 200 answer, which declares nothing.
+    - A Telegram answer of success the provider cannot read is final: the
+      message may have been delivered.
     - An event with nothing to send (`empty_message`) is final on every
       messaging provider, and so is a media, a recipient or a channel
-      Discord cannot use.
+      Discord cannot use, a media Messenger cannot send, and a Teams
+      conversation the provider holds no reference for.
     - A failure with no answer (a timeout, a refused connection) declares
-      nothing, and is retried.
-    - A send that goes out as several messages (a long Telegram text, a
-      VoiceMeUp SMS in segments, a WhatsApp personal composite's media) is
-      final once one message went out, since a retry would send it again.
-      Its `provider_message_id` is the first message's id, and
-      `metadata["sent_message_ids"]` lists every id sent.
+      nothing, and is retried. So does any other refusal of Messenger,
+      Teams, Buzz and WhatsApp personal.
+    - A send that goes out as several messages is final once one message
+      went out, since a retry would send it again: a Telegram text around a
+      large code block, sent as a document between its texts; a VoiceMeUp
+      SMS in segments; a Messenger media and its caption, or a composite;
+      a Discord composite; a WhatsApp personal composite's media. Its `provider_message_id` is
+      the first message's id, and `metadata["sent_message_ids"]` lists
+      every id sent. (A Telegram text past 4096 characters reaches the
+      provider cut by the `TelegramChannel`, and goes out as one message.)
 
     `delivery_results[channel_id].error.retryable` reports what was decided.
 
