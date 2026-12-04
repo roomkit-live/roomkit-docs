@@ -3722,16 +3722,16 @@ email = EmailChannel("email-channel", provider=provider)
 
 The recipient email is read from `binding.metadata["email_address"]`. Available providers: ElasticEmail and SendGrid. Their `base_url` may point at another endpoint (a local fake under test) under the rule every messaging provider's API host follows: HTTPS, or plain HTTP to this machine only, since the API key rides every request.
 
-`SendGridProvider` sends an event as one email, a composite's parts in order, one line of the plain text and one block of the HTML each (RMK-2415):
+`SendGridProvider` and `ElasticEmailProvider` send an event as one email, a composite's parts in order, one line of the plain text and one block of the HTML each (RMK-2415):
 
 | Part | Plain text | HTML | Attached |
 |------|------------|------|----------|
 | `TextContent`, a system message, a template's body | Its text | A paragraph, escaped | — |
 | `RichContent` | — | Its body | — |
 | `MediaContent`, http(s) link | Its URL | `<img src>` for a picture, a link otherwise | — |
-| `MediaContent`, `data:` URI | Its caption or file name | `<img src="cid:image-1">` for a picture | Its bytes; a picture `inline` by `content_id` |
+| `MediaContent`, `data:` URI | Its caption or file name | SendGrid: `<img src="cid:image-1">` for a picture | Its bytes; at SendGrid a picture `inline` by `content_id` |
 
-RoomKit downloads nothing: a link stays a link. A caption goes before its media, and a file without a name is attached as `attachment.<subtype>`. A text alone is sent as plain text and a rich text alone as HTML. A reference (RFC §6.4) or a `data:` URI that does not decode is refused with `invalid_media`, and an event with nothing to send with `empty_message`, final, before any request.
+Elastic Email attaches a `data:` picture as any other file, shown in no body, since it documents no way to place an attached file in the HTML; a request that carries a file is sent as `multipart/form-data`. RoomKit downloads nothing: a link stays a link. A caption goes before its media, and a file without a name is attached as `attachment.<subtype>`. A text alone is sent as plain text and a rich text alone as HTML. A reference (RFC §6.4) or a `data:` URI that does not decode is refused with `invalid_media`, and an event with nothing to send with `empty_message`, final, before any request.
 
 ### Messenger Channel
 
