@@ -82,6 +82,28 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
     retry nothing either (`max_retries=0` on the OpenAI, Anthropic, Ollama
     and PolarGrid configs), so one try is one HTTP attempt.
 
+!!! tip "Transport providers"
+    A binding's `retry_policy` retries a delivery only when the provider's
+    failed result allows it: its `metadata["retryable"]`, `True` when the
+    provider says nothing (RFC §5.13).
+
+    - A refusal with an HTTP status is retried on a 408, 409, 429 or 5xx,
+      and final on any other: the Twilio, Sinch, Telnyx, VoiceMeUp,
+      SendGrid, ElasticEmail, Telegram, Discord and webhook providers
+      declare it.
+    - An event with nothing to send (`empty_message`) is final on every
+      messaging provider, and so is a media, a recipient or a channel
+      Discord cannot use.
+    - A failure with no answer (a timeout, a refused connection) declares
+      nothing, and is retried.
+    - A send that goes out as several messages (a long Telegram text, a
+      VoiceMeUp SMS in segments, a WhatsApp personal composite's media) is
+      final once one message went out, since a retry would send it again.
+      Its `provider_message_id` is the first message's id, and
+      `metadata["sent_message_ids"]` lists every id sent.
+
+    `delivery_results[channel_id].error.retryable` reports what was decided.
+
 ## Connect vs Read Timeout
 
 Every HTTP provider config carries two timeouts, and its adapter hands the
