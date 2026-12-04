@@ -249,6 +249,7 @@ source = WebSocketSource(
 | `origin` | `str` | `None` | Origin header value |
 | `reconnect` | `bool` | `False` | Connect again after an error or a closed connection, with exponential backoff |
 | `max_reconnect_backoff` | `float` | `30.0` | Longest wait between reconnect attempts in seconds, the first one included; above zero, or `ValueError` |
+| `rate_limit` | `RateLimit` | `None` | Drop messages past this rate before they are emitted |
 
 #### Bidirectional Communication
 
