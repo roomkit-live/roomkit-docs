@@ -60,6 +60,8 @@ await kit.attach_source("wa-personal", source, auto_restart=True)
 | `AudioContent` | `send_audio` | `ptt=True` for voice notes (audio/ogg) |
 | `VideoContent` | `send_video` | MP4 |
 | `LocationContent` | `send_location` | Lat/lng with optional label |
+| `RichContent` | `send_message` | Its plain text, else its body |
+| `CompositeContent` | One call per part | Each part in order, as that part alone is sent; a text is a message of its own, never a media's caption |
 
 Unsupported content types return `ProviderResult(success=False)`.
 
