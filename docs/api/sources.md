@@ -339,6 +339,9 @@ source = SSESource(
 | `timeout` | `float` | `30.0` | Write and pool timeout in seconds; reads are unbounded, so the stream survives quiet periods |
 | `connect_timeout` | `float` | `5.0` | Connect timeout in seconds |
 | `last_event_id` | `str` | `None` | Resume from this event ID (sent as `Last-Event-ID` header) |
+| `reconnect` | `bool` | `False` | Connect again after an error, with exponential backoff, and at once after a stream the server ended, sending `Last-Event-ID` to resume. An answer whose status is not 200, or whose content type is not `text/event-stream`, is an error (`httpx2.SSEError`) |
+| `max_reconnect_backoff` | `float` | `30.0` | Longest wait between reconnect attempts in seconds, the first one included; above zero, or `ValueError` |
+| `rate_limit` | `RateLimit` | `None` | Drop messages past this rate before they are emitted |
 
 #### Resuming from Last Event ID
 
