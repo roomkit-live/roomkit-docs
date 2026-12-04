@@ -86,7 +86,7 @@ what a failure means; a speak policy, for instance, lets the agent speak.
 | `OpenAIClassifier(api_key=None, *, model="gpt-6-luna", timeout=3.0, client=None)` | probabilities from OpenAI's Decisions API, often near 0 or 1; OpenAI advises calibrating thresholds on labelled data | ~150–450 ms for the whole call | `pip install roomkit[openai]`, `OPENAI_API_KEY` |
 | `GeminiClassifier(api_key=None, *, model="gemini-decision-1", timeout=3.0, client=None)` | calibrated, as Google documents them; a yes/no one stays within [0.01, 0.99] | ~250–450 ms for the whole call, network included | `pip install roomkit[gemini]`, a Gemini API key |
 | `SystemOneClassifier(base_url=None, *, model=None, api_key=None, timeout=10.0, client=None)` | the decision model's own, through any server with a System One API (below) | from ~50 ms on a local GPU to ~800 ms, by server and model | `pip install roomkit[typesafe]`, the server |
-| `LlamaCppClassifier(config, *, timeout=30.0)` | the decision model's own; RoomKit runs `llama-server` itself | ~50 ms per call on a GPU with d1 | `pip install roomkit[typesafe,llamacpp]` |
+| `LlamaCppClassifier(config, *, timeout=30.0)` | the decision model's own; RoomKit runs `llama-server` itself | ~50 ms per call on a GPU with d1 | `pip install roomkit[typesafe]` |
 | `LLMClassifier(provider, *, timeout=10.0, max_tokens=1000)` | 0 or 1: the model picks one answer per question | a generation (about 1 s on Claude Haiku 5.5) | an AI provider whose `supports_response_schema` is true |
 | `MockClassifier(answers=None, *, error=None)` | as scripted | none | — |
 

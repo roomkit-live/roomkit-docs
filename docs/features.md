@@ -57,7 +57,7 @@ Built-in patterns that you'd otherwise have to implement yourself:
 - **Circuit breakers** — Failing providers don't take down the whole room
 - **Rate limiting** — Per-channel token bucket with configurable limits
 - **Retry with backoff** — Exponential backoff for transient failures
-- **Connect timeout apart from read** — Every HTTP provider hands its client a timeout with `connect_timeout` (5 s) beside `timeout` (an `httpx.Timeout`, or the SDK's own `Timeout` where the SDK runs on httpx2: the `openai` SDK and Anthropic's), so a host that no longer accepts connections fails in seconds rather than after the read budget (see [Connect vs Read Timeout](guides/production-resilience.md#connect-vs-read-timeout))
+- **Connect timeout apart from read** — Every HTTP provider hands its client a timeout with `connect_timeout` (5 s) beside `timeout` (an `httpx2.Timeout`, an `httpx.Timeout` for a client still on httpx, or the SDK's own `Timeout` where the SDK runs on httpx2: the `openai` SDK and Anthropic's), so a host that no longer accepts connections fails in seconds rather than after the read budget (see [Connect vs Read Timeout](guides/production-resilience.md#connect-vs-read-timeout))
 - **Chain depth limiting** — Prevents AI-to-AI infinite loops
 - **Idempotency** — Duplicate detection inside the room lock
 
@@ -2085,11 +2085,10 @@ the address actually dialled. See `examples/openai_outbound_policy.py`.
 The image and vision clients take the same keyword: `OpenAIImageProvider`,
 `AzureImageProvider`, `XAIImageProvider`, `MetaImageProvider` and
 `OpenAIVisionProvider` inside the SDK's default client, `OpenRouterImageProvider`
-in its own `httpx.AsyncClient`, with an `httpx.AsyncBaseTransport`.
-`LiteLLMAIProvider.list_models()` and
+in its own `httpx2.AsyncClient`; an httpx transport raises `TypeError` there
+too. `LiteLLMAIProvider.list_models()` and
 `OpenRouterAIProvider.list_models()` go through the provider's transport too.
-An image attempt the policy refuses before it is sent (its client's
-`ConnectError`, `httpx2.ConnectError` or `httpx.ConnectError` on OpenRouter,
+An image attempt the policy refuses before it is sent (`httpx2.ConnectError`
 or a subclass) is `failed`; any other failure, or any failure once the SDK
 retried, is `unknown`: the vendor may have run and billed it (RFC §25.2).
 

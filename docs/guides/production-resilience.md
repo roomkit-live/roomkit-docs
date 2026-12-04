@@ -128,13 +128,13 @@ Outside `roomkit.providers`, the same pair sits on `GrokTTSConfig`,
   unbounded on purpose, so the stream survives idle periods between events;
   `connect_timeout` is what gives up on a dead host.
 - The Gemini providers (chat, Vertex, image, TTS, STT, vision) hand the SDK
-  their own httpx client (through `HttpOptions.httpx_async_client`) rather
+  their own httpx2 client (through `HttpOptions.httpx_async_client`) rather
   than a per-request timeout: google-genai flattens a per-request
-  `httpx.Timeout` to its largest value, which would hand the read budget
-  back to the connect. That client also keeps every SDK call on httpx when
+  `Timeout` to its largest value, which would hand the read budget
+  back to the connect. That client also keeps every SDK call on httpx2 when
   aiohttp is installed, and carries a request hook: the SDK's classic
   request path (streamed generation, model listing, the Files API) builds
-  its request with `timeout=None`, which httpx would read as no timeout at
+  its request with `timeout=None`, which httpx2 would read as no timeout at
   all, so the hook puts the client's budget back on a request that names
   none; only the Interactions API path leaves the client default in place.
   `GeminiConfig.timeout` (60 s) is therefore the budget between chunks of a

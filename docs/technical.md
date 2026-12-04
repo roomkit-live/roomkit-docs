@@ -8,10 +8,10 @@
 | **Data Validation** | Pydantic | >= 2.9 |
 | **Skill frontmatter** | PyYAML | >= 6 |
 | **HTTP Client** | httpx2 | >= 2.17, < 3 |
-| **HTTP Client (Gemini, voice, SSE)** | httpx | >= 0.27 (optional) |
+| **HTTP Client (voice, SSE)** | httpx | >= 0.27 (optional) |
 | **AI - Anthropic** | anthropic SDK | >= 1.8, < 2 (optional) |
 | **AI - OpenAI** | openai SDK | >= 3, < 4 (optional) |
-| **AI - Gemini** | google-genai, with its `httpx` extra | >= 3.2, < 4 (optional) |
+| **AI - Gemini** | google-genai | >= 3.2, < 4 (optional) |
 | **AI - Mistral** | mistralai | >= 2.0, < 4 (optional) |
 | **SMS - Twilio** | twilio | >= 9.0 (optional) |
 | **Phone Validation** | phonenumbers | >= 8.13 (optional) |
@@ -722,7 +722,7 @@ An excerpt, as it stands in `pyproject.toml`:
 httpx = ["httpx>=0.27"]
 anthropic = ["anthropic>=1.8,<2"]
 openai = ["openai>=3,<4"]
-gemini = ["google-genai[httpx]>=3.2,<4"]
+gemini = ["google-genai>=3.2,<4"]
 mistral = ["mistralai>=2.0,<4"]
 websocket = ["websockets>=14.2"]
 sse = ["httpx>=0.27", "httpx-sse>=0.4"]

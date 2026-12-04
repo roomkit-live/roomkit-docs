@@ -29,7 +29,7 @@ The second reason is narrower and just as decisive: `AIResponse.content` is a `s
 | `GeminiImageProvider` | Interactions API (`interactions.create`) | `gemini-nano-banana-2.1`, `gemini-3-pro-image`, `gemini-3.1-flash-image`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image` (deprecated) | `roomkit[gemini]` |
 | `XAIImageProvider` | `/v1/images/generations`, edits as JSON on `/v1/images/edits` | `grok-imagine-image-2.0`, `grok-imagine-image` | `roomkit[xai]` |
 | `MetaImageProvider` | Meta Model API `/v1/images/generations`, edits as JSON on `/v1/images/edits` | `muse-image-1.0` | `roomkit[meta]` |
-| `OpenRouterImageProvider` | OpenRouter Image API (`POST /api/v1/images`) | 40+ aggregated slugs — `google/gemini-3.1-flash-image`, `x-ai/grok-imagine-image-2.0`, `bytedance-seed/seedream-5-0-pro`, `black-forest-labs/flux.2-pro`, … | `roomkit[openrouter]` |
+| `OpenRouterImageProvider` | OpenRouter Image API (`POST /api/v1/images`) | 40+ aggregated slugs — `google/gemini-3.1-flash-image`, `x-ai/grok-imagine-image-2.0`, `bytedance-seed/seedream-5-0-pro`, `black-forest-labs/flux.2-pro`, … | none |
 | `AzureImageProvider` | Azure OpenAI images endpoint | your deployments (`gpt-image-*` behind user-chosen names) | `roomkit[azure]` |
 | `MockImageProvider` | — | `mock-image` | none — draws a real 1×1 PNG |
 
