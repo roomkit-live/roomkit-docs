@@ -855,8 +855,13 @@ When a source's `start()` raises:
    attached, in `list_sources()`, until `detach_source()` or the close.
 3. A failure while the kit closes is neither reported nor restarted.
 
-The source's health status (`ERROR`, `RECONNECTING`...) is the source's own:
-it sets it, and the kit does not change it.
+The source's health status (`ERROR`, `RECONNECTING`...) is the source's own,
+save after a failure: when `start()` raises, the kit sets `ERROR`, with the
+failure's text as `error`, unless the last status the source set in that run
+is `ERROR`, so that `list_sources()` and `source_health()` read `ERROR` from
+then on, `source_disconnected` handlers included, through the restart wait
+and once the source is given up, until its next run sets its own. A source
+on the bare `SourceProvider` interface keeps the status it states.
 
 ```python
 @kit.on("source_error")
