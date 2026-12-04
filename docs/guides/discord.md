@@ -112,6 +112,7 @@ A send Discord cannot take is a failed `ProviderResult`, never an exception:
 | `channel_not_found`       | the bot cannot read the channel (Discord answers 404 or 403) |
 | `channel_not_messageable` | the channel takes no message (a forum, a category)           |
 | `invalid_media`           | a `data:` URI that does not decode                           |
+| `media_url_too_long`      | a media's URL alone passes Discord's 2000 characters         |
 | `empty_message`           | the event carries nothing to send                            |
 | Discord's error text      | Discord refused the channel read or the message otherwise    |
 | the error's text          | the request got no answer: a refused or lost connection, a timeout (`TimeoutError`) |
