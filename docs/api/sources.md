@@ -49,7 +49,7 @@ source = WebSocketSource(url="wss://example.com/events")
 await kit.attach_source(
     channel_id="websocket-events",
     source=source,
-    auto_restart=True,           # Restart on failure (default: True)
+    auto_restart=True,           # Restart when start() raises (default: True)
     restart_delay=5.0,           # Initial delay between restarts (default: 5.0)
     max_restart_delay=300.0,     # Cap backoff at 5 minutes (default: 300.0)
     max_restart_attempts=10,     # Give up after 10 failures (default: None = unlimited)
@@ -61,7 +61,7 @@ await kit.attach_source(
 |-----------|------|---------|-------------|
 | `channel_id` | `str` | required | Channel ID for inbound messages |
 | `source` | `SourceProvider` | required | The source provider instance |
-| `auto_restart` | `bool` | `True` | Auto-restart on unexpected exit |
+| `auto_restart` | `bool` | `True` | Start the source again each time its `start()` raises. A `start()` that returns ends the source, which is never restarted |
 | `restart_delay` | `float` | `5.0` | Initial delay before first restart |
 | `max_restart_delay` | `float` | `300.0` | Maximum delay between restarts (caps exponential backoff) |
 | `max_restart_attempts` | `int \| None` | `None` | Max consecutive failures before giving up. `None` = unlimited |
@@ -109,7 +109,9 @@ await kit.detach_source("websocket-events")
 This will:
 1. Call `source.stop()` to signal shutdown
 2. Cancel the background task
-3. Emit a `source_detached` framework event
+3. Emit a `source_detached` framework event, then `source_disconnected`
+
+The kit's `close()` detaches every source the same way.
 
 ## Monitoring Health
 
@@ -152,6 +154,14 @@ Sources emit framework events for observability:
 async def on_attached(event):
     print(f"Source attached: {event.data['source_name']} to {event.channel_id}")
 
+@kit.on("source_connected")
+async def on_connected(event):
+    print(f"Source connected: {event.data['source_name']}")
+
+@kit.on("source_disconnected")
+async def on_disconnected(event):
+    print(f"Source disconnected: {event.data['source_name']}")
+
 @kit.on("source_detached")
 async def on_detached(event):
     print(f"Source detached: {event.data['source_name']} from {event.channel_id}")
@@ -170,10 +180,33 @@ async def on_exhausted(event):
 
 | Event | Data | Description |
 |-------|------|-------------|
-| `source_attached` | `source_name` | Source started successfully |
+| `source_attached` | `source_name` | Source attached to the channel; its `start()` begins |
+| `source_connected` | `source_name` | Source became `CONNECTED`, each time it does while attached |
+| `source_disconnected` | `source_name` | Source detached, or ended on its own after it connected |
 | `source_detached` | `source_name` | Source stopped and removed |
-| `source_error` | `source_name`, `error`, `attempt` | Source failed (will retry if `auto_restart=True`) |
+| `source_error` | `source_name`, `error`, `attempt` | Source's `start()` raised (started again if `auto_restart=True`) |
 | `source_exhausted` | `source_name`, `attempts`, `last_error` | Max restart attempts reached, source gave up |
+
+`source_attached` comes first. `source_connected` follows each time a source
+built on `BaseSourceProvider` sets its status to `CONNECTED`, once
+`source_attached` has reached every handler; a source written on the bare
+`SourceProvider` interface tells the kit no status, and is never announced
+connected.
+
+`source_disconnected` comes in two cases:
+
+- A detach, or the kit's close, emits it after `source_detached`, whatever
+  the source's status.
+- A source whose `start()` returns on its own (an `SSESource` without
+  `reconnect` whose stream the server ended, any source done with its work)
+  has ended: the kit lets it go, out of `list_sources()`, and emits
+  `source_disconnected` alone, after the announcement of its connection, and
+  only if one was announced.
+
+A connection lost while the source stays attached is announced by neither
+event: a source that reconnects by itself, or one whose `start()` raises
+and is started again (`source_error`), keeps its place. Read its status
+with `list_sources()` or `source_health()`.
 
 ## Built-in Sources
 
@@ -373,7 +406,13 @@ resumed_source = SSESource(
 await kit.attach_source("sse-events", resumed_source)
 ```
 
-When `auto_restart=True` (default), RoomKit automatically handles reconnection and uses the tracked `last_event_id` for seamless resumption.
+With `reconnect=True`, the source connects again by itself, after an error and
+after a stream the server ended, sending its tracked `last_event_id`. Without
+it, the kit's `auto_restart` (on by default) covers an error only: `start()`
+raises, the kit emits `source_error` and starts the same source again after
+its restart delay, which resumes from `last_event_id`. A stream the server ends
+cleanly makes `start()` return, the source's end: the kit lets it go, emits
+`source_disconnected`, and does not restart it.
 
 #### Authentication
 

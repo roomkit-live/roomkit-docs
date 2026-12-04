@@ -5201,8 +5201,12 @@ connected to another.
 
 **Channels and sources** — `channel_registered`, `channel_unregistered`
 (the registry itself changing), `channel_connected`, `channel_disconnected`
-(WebSocket), `source_connected` / `source_disconnected`, also emitted under
-their original names `source_attached` / `source_detached`
+(WebSocket); `source_attached` / `source_detached` (a source attached to or
+detached from its channel), `source_connected` (each time a source built on
+`BaseSourceProvider` becomes `CONNECTED` while attached),
+`source_disconnected` (after `source_detached`, and when a source's `start()`
+returns on its own once it was announced connected), `source_error`,
+`source_exhausted` (see [Event-Driven Sources](api/sources.md#framework-events))
 
 **Identity** — `identity_resolved`, `identity_timeout`
 
