@@ -181,17 +181,21 @@ async def on_exhausted(event):
 | Event | Data | Description |
 |-------|------|-------------|
 | `source_attached` | `source_name` | Source attached to the channel; its `start()` begins |
-| `source_connected` | `source_name` | Source became `CONNECTED`, each time it does while attached |
+| `source_connected` | `source_name` | Source's status became `CONNECTED` from another status, while attached |
 | `source_disconnected` | `source_name` | Source detached, or ended on its own after it connected |
 | `source_detached` | `source_name` | Source stopped and removed |
 | `source_error` | `source_name`, `error`, `attempt` | Source's `start()` raised (started again if `auto_restart=True`) |
 | `source_exhausted` | `source_name`, `attempts`, `last_error` | Max restart attempts reached, source gave up |
 
 `source_attached` comes first. `source_connected` follows each time a source
-built on `BaseSourceProvider` sets its status to `CONNECTED`, once
-`source_attached` has reached every handler; a source written on the bare
-`SourceProvider` interface tells the kit no status, and is never announced
-connected.
+built on `BaseSourceProvider` moves its status to `CONNECTED` from another
+status, once `source_attached` has reached every handler; a source written on
+the bare `SourceProvider` interface tells the kit no status, and is never
+announced connected. A source that connects again without leaving `CONNECTED`
+is not announced again: an `SSESource` with `reconnect=True` whose stream the
+server ends cleanly reconnects at once, its status `CONNECTED` throughout,
+while one whose connection failed passes through `ERROR` and `CONNECTING`, and
+its next connection is announced.
 
 `source_disconnected` comes in two cases:
 
@@ -203,10 +207,10 @@ connected.
   `source_disconnected` alone, after the announcement of its connection, and
   only if one was announced.
 
-A connection lost while the source stays attached is announced by neither
-event: a source that reconnects by itself, or one whose `start()` raises
-and is started again (`source_error`), keeps its place. Read its status
-with `list_sources()` or `source_health()`.
+The loss of a connection while the source stays attached is not announced:
+no `source_disconnected` comes, whether the source reconnects by itself or its
+`start()` raises and is started again (`source_error`); it keeps its place.
+Read its status with `list_sources()` or `source_health()`.
 
 ## Built-in Sources
 
@@ -819,11 +823,19 @@ async with RoomKit() as kit:
 
 ## Error Handling
 
-When a source fails:
+When a source's `start()` raises:
 
-1. If `auto_restart=True` (default), RoomKit waits `restart_delay` seconds and restarts
-2. A `source_error` framework event is emitted
-3. Health status changes to `ERROR` or `RECONNECTING`
+1. The kit emits `source_error`, with the failure's `attempt` number.
+2. With `auto_restart=True` (default), it waits its restart delay
+   (`restart_delay`, doubled at each failure up to `max_restart_delay`) and
+   calls `start()` again. Once `max_restart_attempts` failures are reached it
+   emits `source_exhausted` instead, and restarts no more. With
+   `auto_restart=False` it does not restart. Either way the source stays
+   attached, in `list_sources()`, until `detach_source()` or the close.
+3. A failure while the kit closes is neither reported nor restarted.
+
+The source's health status (`ERROR`, `RECONNECTING`...) is the source's own:
+it sets it, and the kit does not change it.
 
 ```python
 @kit.on("source_error")

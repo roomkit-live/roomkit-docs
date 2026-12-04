@@ -5203,7 +5203,7 @@ connected to another.
 (the registry itself changing), `channel_connected`, `channel_disconnected`
 (WebSocket); `source_attached` / `source_detached` (a source attached to or
 detached from its channel), `source_connected` (each time a source built on
-`BaseSourceProvider` becomes `CONNECTED` while attached),
+`BaseSourceProvider` becomes `CONNECTED` from another status while attached),
 `source_disconnected` (after `source_detached`, and when a source's `start()`
 returns on its own once it was announced connected), `source_error`,
 `source_exhausted` (see [Event-Driven Sources](api/sources.md#framework-events))
