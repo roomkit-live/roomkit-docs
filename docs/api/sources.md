@@ -64,7 +64,7 @@ await kit.attach_source(
 | `auto_restart` | `bool` | `True` | Start the source again each time its `start()` raises. A `start()` that returns ends the source, which is never restarted |
 | `restart_delay` | `float` | `5.0` | Initial delay before first restart |
 | `max_restart_delay` | `float` | `300.0` | Maximum delay between restarts (caps exponential backoff) |
-| `max_restart_attempts` | `int \| None` | `None` | Max consecutive failures before giving up. `None` = unlimited |
+| `max_restart_attempts` | `int \| None` | `None` | Max consecutive failures before giving up, counted from the source's last connection. `None` = unlimited |
 | `max_concurrent_emits` | `int \| None` | `10` | Max concurrent `emit()` calls (backpressure). `None` = unlimited |
 
 ### Exponential Backoff
@@ -76,7 +76,12 @@ When a source fails and `auto_restart=True`, RoomKit uses exponential backoff:
 3. Third failure: wait `restart_delay * 4` seconds
 4. ...and so on, capped at `max_restart_delay`
 
-After a successful start, the delay resets to the initial `restart_delay`.
+A failure after the source told it connected, since its last start, is a
+first one again: its `source_error` carries `attempt` 1, its wait is
+`restart_delay`, and the failures toward `max_restart_attempts` count from it.
+A source that connects between its failures is therefore never given up, however
+many it has over its life. A source written on the bare `SourceProvider`
+interface tells the kit no status: its failures count on.
 
 ### Backpressure Control
 
@@ -109,7 +114,14 @@ await kit.detach_source("websocket-events")
 This will:
 1. Call `source.stop()` to signal shutdown
 2. Cancel the background task
-3. Emit a `source_detached` framework event, then `source_disconnected`
+3. Tell the source's end once any news of it being told has reached every
+   handler: `source_disconnected` if the source was announced connected, then
+   `source_detached`
+
+`detach_source()` returns once the source is stopped, without waiting for that
+news, since a handler of it may need what the caller holds, a room's lock
+included: the end may follow the return. A detach cut, or whose `stop()`
+raised, still tells it.
 
 The kit's `close()` detaches every source the same way.
 
@@ -181,36 +193,38 @@ async def on_exhausted(event):
 | Event | Data | Description |
 |-------|------|-------------|
 | `source_attached` | `source_name` | Source attached to the channel; its `start()` begins |
-| `source_connected` | `source_name` | Source's status became `CONNECTED` from another status, while attached |
-| `source_disconnected` | `source_name` | Source detached, or ended on its own after it connected |
+| `source_connected` | `source_name` | Source told it connected, while attached |
+| `source_disconnected` | `source_name` | The connection announced is over: lost, `start()` raised or returned, or the source detached |
 | `source_detached` | `source_name` | Source stopped and removed |
 | `source_error` | `source_name`, `error`, `attempt` | Source's `start()` raised (started again if `auto_restart=True`) |
 | `source_exhausted` | `source_name`, `attempts`, `last_error` | Max restart attempts reached, source gave up |
 
 `source_attached` comes first. `source_connected` follows each time a source
-built on `BaseSourceProvider` moves its status to `CONNECTED` from another
-status, once `source_attached` has reached every handler; a source written on
-the bare `SourceProvider` interface tells the kit no status, and is never
-announced connected. A source that connects again without leaving `CONNECTED`
-is not announced again: an `SSESource` with `reconnect=True` whose stream the
-server ends cleanly reconnects at once, its status `CONNECTED` throughout,
-while one whose connection failed passes through `ERROR` and `CONNECTING`, and
-its next connection is announced.
+built on `BaseSourceProvider` tells it is `CONNECTED`, once `source_attached`
+has reached every handler, and `source_disconnected` once that connection is
+over:
 
-`source_disconnected` comes in two cases:
+- the source tells another status (`RECONNECTING`, `ERROR`, `CONNECTING`,
+  `STOPPED`): it lost its connection while it stays attached;
+- its `start()` raises: `source_disconnected` comes before `source_error`,
+  whether the source told `ERROR` first or not, and the restart's connection
+  is announced again;
+- its `start()` returns on its own (an `SSESource` without `reconnect` whose
+  stream the server ended, any source done with its work): the kit lets it go,
+  out of `list_sources()`;
+- a detach, or the kit's close: `source_disconnected` comes before
+  `source_detached`, both after the news being told
+  ([Detaching Sources](#detaching-sources)).
 
-- A detach, or the kit's close, emits it after `source_detached`, whatever
-  the source's status.
-- A source whose `start()` returns on its own (an `SSESource` without
-  `reconnect` whose stream the server ended, any source done with its work)
-  has ended: the kit lets it go, out of `list_sources()`, and emits
-  `source_disconnected` alone, after the announcement of its connection, and
-  only if one was announced.
-
-The loss of a connection while the source stays attached is not announced:
-no `source_disconnected` comes, whether the source reconnects by itself or its
-`start()` raises and is started again (`source_error`); it keeps its place.
-Read its status with `list_sources()` or `source_health()`.
+Every `source_connected` is followed by one `source_disconnected`, and only a
+connection announced is announced disconnected: a source that ends or is
+detached without having connected is announced neither, nor is a connection
+that a detach cuts short before its announcement. A source written on the bare
+`SourceProvider` interface tells the kit no status, and is announced neither
+connected nor disconnected: read its status with `list_sources()` or
+`source_health()`. An `SSESource` with `reconnect=True` whose stream the server
+ends cleanly reconnects at once, its status `CONNECTED` throughout: the kit is
+told no end.
 
 ## Built-in Sources
 
