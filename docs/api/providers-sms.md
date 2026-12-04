@@ -79,6 +79,39 @@ RoomKit supports MMS (Multimedia Messaging Service) through SMS providers. When 
 | Telnyx | Single webhook | `media_urls[]` array | Full MMS support |
 | VoiceMeUp | **Split webhooks** | See below | Requires aggregation |
 
+## Text Length
+
+`SMSChannel` cuts a text to 1600 characters, a GSM-7 text's limit. A vendor
+counts an SMS in the encoding of the text it sends: GSM-7 septets, a character
+of the extension table (`€`, `[`, `]`, `{`, `}`, `|`, `~`, `^`, `\`, form feed)
+taking two, or UTF-16 code units once the text holds one character outside
+GSM-7 (an emoji, `ê`). Twilio and Telnyx take less than 1600 of some texts:
+their provider cuts the text again, with RFC §6.6's `...`, to what its vendor
+takes.
+
+| Provider | GSM-7 text | Other text |
+|----------|------------|------------|
+| Twilio | 1600 septets | 1600 UTF-16 units |
+| Telnyx | 1530 septets | 670 UTF-16 units |
+| Sinch | the channel's 1600 | the channel's 1600 |
+| VoiceMeUp | the channel's 1600 | the channel's 1600 |
+
+A cut to the units' limit that keeps only GSM-7 characters goes out in septets,
+so the text is cut to the septets' limit instead, before its first character
+outside GSM-7: `"a" * 1000 + "ê"` reaches Telnyx as `"a" * 1000 + "..."`.
+Twilio's API refuses a body past 1600 characters (`21617`), and
+`TwilioSMSProvider` cuts an SMS in UCS-2 to 1600 units, as the API takes it; a
+carrier may still refuse a long UCS-2 SMS, which Twilio reports later
+(`30019`), once the send has succeeded. Telnyx refuses an
+SMS past the segments its destination takes (ten by default, up to 25 with some
+aggregators) unless its messaging profile turns on `auto_chunk_long_messages`,
+which splits it into several messages; `TelnyxSMSProvider` sees neither, and
+cuts to ten segments all the same.
+
+An MMS (a message with media) is no SMS: `TwilioSMSProvider` cuts its text to
+the 1600 characters Twilio takes, unsegmented, and `TelnyxSMSProvider` sends it
+as the channel cut it, Telnyx documenting no limit for it.
+
 ## Sinch
 
 ::: roomkit.providers.sinch.SinchSMSProvider

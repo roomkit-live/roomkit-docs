@@ -8,6 +8,12 @@
 
 ::: roomkit.providers.rcs.MockRCSProvider
 
+## Text Length
+
+`RCSChannel` cuts a text to 8000 characters. Twilio takes 1600 characters of a
+body and Telnyx 3072 of a text: `TwilioRCSProvider` and `TelnyxRCSProvider` cut
+a longer text to their vendor's limit, with RFC §6.6's `...`.
+
 ## Telnyx
 
 ::: roomkit.providers.telnyx.TelnyxRCSProvider

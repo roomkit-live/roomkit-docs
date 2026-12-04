@@ -3574,6 +3574,22 @@ sms = SMSChannel("sms-channel", provider=provider)
 
 The recipient phone number is read from `binding.metadata["phone_number"]` at delivery time.
 
+The channel's 1600 characters are a GSM-7 text's limit. A vendor counts an SMS
+in the encoding of the text it sends: GSM-7 septets, a character of the
+extension table (`€`, `[`, `]`, `{`, `}`, `|`, `~`, `^`, `\`, form feed) taking
+two, or UTF-16 code units once the text holds one character outside GSM-7 (an
+emoji, `ê`), an emoji taking two. Twilio and Telnyx take less than 1600 of some
+texts, so their provider cuts the text again, with the same `...` (RFC §6.6),
+to what its vendor takes: `TwilioSMSProvider` 1600 septets or 1600 units, as
+Twilio's API takes them, `TelnyxSMSProvider` 1530 septets or 670 units. A cut
+to the units' limit that keeps only GSM-7 characters goes out in septets, so
+the text is cut to the septets' limit instead. A carrier may still refuse a
+long UCS-2 SMS that Twilio's API took, which Twilio reports later (`30019`);
+Telnyx refuses an SMS past the segments its destination takes unless its
+messaging profile's `auto_chunk_long_messages` splits it. An MMS's text is cut
+to Twilio's 1600 characters, and goes to Telnyx as the channel cut it. Sinch and
+VoiceMeUp send the text as the channel cut it.
+
 **Available providers:**
 
 | Provider | Status | Features |
@@ -3686,6 +3702,10 @@ rcs = RCSChannel("rcs-channel", provider=provider)
 |----------|--------|----------|
 | Telnyx | Implemented | RCS send, capability check, SMS fallback, webhook parsing, ED25519 signature verification |
 | Twilio | Implemented | RCS send, SMS fallback, webhook parsing |
+
+The channel cuts a text to 8000 characters. Twilio takes 1600 characters of a
+body and Telnyx 3072 of a text: `TwilioRCSProvider` and `TelnyxRCSProvider` cut
+a longer text to their vendor's limit, with RFC §6.6's `...`.
 
 **RCS features:**
 - Rich text and buttons
@@ -3927,7 +3947,9 @@ provider sends to `whatsapp:+1...` from `whatsapp:` + `from_number` (or the
 tells a WhatsApp message from an SMS. A message outside WhatsApp's 24-hour
 customer service window needs an approved template; Twilio refuses a free-form
 one, and the refusal comes back as a failed result. Max message length: 4096
-characters; a media's caption: 1024 (`caption_max_length`). A WhatsApp Cloud API (Meta) provider is not available yet;
+characters; a media's caption: 1024 (`caption_max_length`). Twilio takes 1600
+characters of a body: `TwilioWhatsAppProvider` cuts a longer text to 1600, with
+RFC §6.6's `...`. A WhatsApp Cloud API (Meta) provider is not available yet;
 `WhatsAppPersonalChannel` covers a personal account. Example:
 `examples/twilio_whatsapp.py`.
 
