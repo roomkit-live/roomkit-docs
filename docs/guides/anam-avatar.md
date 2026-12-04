@@ -269,6 +269,17 @@ session = await bridge.connect(backend_session, participant_id="user-1")
 await bridge.disconnect(session.id)
 ```
 
+`await bridge.close()` ends the bridge: it disconnects every call,
+closes the provider and stops the avatar, after a start under way, even
+when a disconnect or the provider's close raises. The last error raised
+reaches the caller, the one before it as its `__context__`: the
+provider's, or the avatar's when its stop fails too. Under a timeout
+(`asyncio.wait_for(bridge.close(), 5.0)`) that ends it early, it still
+closes the provider and stops the avatar; a start under way stops the
+avatar itself when it ends, whether it succeeds, fails or is cancelled. A closed
+bridge connects no call: `connect()` raises `RuntimeError` after
+`close()`, and when the bridge closes before the call connected.
+
 ---
 
 ## SIP Integration
