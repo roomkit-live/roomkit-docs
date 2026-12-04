@@ -90,7 +90,13 @@ dropped by default (`DiscordConfig.ignore_bots=True`). Metadata includes
 | -------------- | ---------------------------------------------------------- |
 | `TextContent`  | plain message                                              |
 | `RichContent`  | an embed (`description` = `plain_text` or body)            |
-| `MediaContent` | http(s) URL in the message (auto-embedded); `data:` URIs are uploaded as a file |
+| `MediaContent` | http(s) URL in the message after its caption (auto-embedded); `data:` URIs are uploaded as a file, the caption as the text |
+
+Discord takes 2000 characters in a message's content. A media sent by its URL
+puts the caption, a newline and the URL there, so the caption is cut, ending
+with `...`, to what the URL leaves of the 2000 characters, and left out where
+the URL leaves none. A URL that alone passes 2000 characters cannot be sent: the
+result is failed, with the error `media_url_too_long`, and Discord is not asked.
 
 When `event.channel_data.thread_id` is set to a Discord message id, the
 message is sent as a **reply** to that message; a thread that is not a Discord
