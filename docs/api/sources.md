@@ -121,7 +121,18 @@ This will:
 `detach_source()` returns once the source is stopped, without waiting for that
 news, since a handler of it may need what the caller holds, a room's lock
 included: the end may follow the return. A detach cut, or whose `stop()`
-raised, still tells it.
+raised, still tells it. Whatever the source, the end also waits for its
+`source_attached` to reach every handler, unless the kit's `close()` is called
+from one of them.
+
+A source attached to the same channel while that end is still being told is
+announced after it, so the channel reads `source_detached` before the new
+`source_attached`; `attach_source()` returns without waiting for it. Called
+from a `source_connected`, `source_disconnected` or `source_detached` handler
+of the source before it, which that end waits for, `attach_source()` announces
+the new source at once. When the kit's `close()` is called from a handler of the
+source before it, the new source is announced during the close, without waiting
+for that end.
 
 The kit's `close()` detaches every source the same way.
 
