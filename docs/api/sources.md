@@ -247,6 +247,8 @@ source = WebSocketSource(
 | `close_timeout` | `float` | `10.0` | Close handshake timeout |
 | `max_size` | `int` | 1 MB | Maximum message size (bytes) |
 | `origin` | `str` | `None` | Origin header value |
+| `reconnect` | `bool` | `False` | Connect again after an error or a closed connection, with exponential backoff |
+| `max_reconnect_backoff` | `float` | `30.0` | Longest wait between reconnect attempts in seconds, the first one included; above zero, or `ValueError` |
 
 #### Bidirectional Communication
 
