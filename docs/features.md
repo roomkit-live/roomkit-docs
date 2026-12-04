@@ -5236,11 +5236,11 @@ connected to another.
 
 **Channels and sources** — `channel_registered`, `channel_unregistered`
 (the registry itself changing), `channel_connected`, `channel_disconnected`
-(WebSocket); `source_attached` / `source_detached` (a source attached to or
-detached from its channel), `source_connected` (each time a source built on
-`BaseSourceProvider` tells it connected while attached), `source_disconnected`
-(once, when that connection is over: lost, a `start()` that raised or returned,
-a detach), `source_error`, `source_exhausted` (see
+(WebSocket); `source_attached` / `source_detached` (a source attached to its
+channel; detached from it, or ended on its own), `source_connected` (each time
+a source built on `BaseSourceProvider` tells it connected while attached),
+`source_disconnected` (once, when that connection is over: lost, a `start()`
+that raised or returned, a detach), `source_error`, `source_exhausted` (see
 [Event-Driven Sources](api/sources.md#framework-events))
 
 **Identity** — `identity_resolved`, `identity_timeout`

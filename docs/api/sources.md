@@ -195,7 +195,7 @@ async def on_exhausted(event):
 | `source_attached` | `source_name` | Source attached to the channel; its `start()` begins |
 | `source_connected` | `source_name` | Source told it connected, while attached |
 | `source_disconnected` | `source_name` | The connection announced is over: lost, `start()` raised or returned, or the source detached |
-| `source_detached` | `source_name` | Source stopped and removed |
+| `source_detached` | `source_name` | Source removed: detached, or its `start()` returned on its own |
 | `source_error` | `source_name`, `error`, `attempt` | Source's `start()` raised (started again if `auto_restart=True`) |
 | `source_exhausted` | `source_name`, `attempts`, `last_error` | Max restart attempts reached, source gave up |
 
@@ -211,7 +211,8 @@ over:
   is announced again;
 - its `start()` returns on its own (an `SSESource` without `reconnect` whose
   stream the server ended, any source done with its work): the kit lets it go,
-  out of `list_sources()`;
+  out of `list_sources()`, and emits `source_detached` after it, as it does
+  for a source that never connected;
 - a detach, or the kit's close: `source_disconnected` comes before
   `source_detached`, both after the news being told
   ([Detaching Sources](#detaching-sources)).
@@ -430,7 +431,7 @@ it, the kit's `auto_restart` (on by default) covers an error only: `start()`
 raises, the kit emits `source_error` and starts the same source again after
 its restart delay, which resumes from `last_event_id`. A stream the server ends
 cleanly makes `start()` return, the source's end: the kit lets it go, emits
-`source_disconnected`, and does not restart it.
+`source_disconnected`, then `source_detached`, and does not restart it.
 
 #### Authentication
 
