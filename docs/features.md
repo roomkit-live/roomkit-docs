@@ -3503,7 +3503,7 @@ authorship, identification or verification. See
 | **Reactions** | x | -- | x | -- | -- | x | x | -- | x | -- | -- | -- | -- |
 | **Read receipts** | x | x | x | -- | x | x | x | -- | -- | -- | -- | -- | -- |
 | **Typing indicators** | x | -- | -- | -- | -- | -- | x | -- | -- | -- | -- | -- | -- |
-| **Max length** | -- | 1600 | 8000 | -- | 2000 | 28000 | 4096 | 4096 | 2000 | -- | -- | -- | -- |
+| **Max length** | -- | 1600 | 8000 | -- | 2000 | 20000 | 4096 | 4096 | 2000 | -- | -- | -- | -- |
 | **Caption max length** | -- | -- | -- | -- | -- | -- | 1024 | 1024 | -- | -- | -- | -- | -- |
 | **Bidirectional** | x | x | x | x | x | x | x | x | x | x | x | x | x |
 | **Category** | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Transport | Intelligence | Transport | Transport |
@@ -3754,7 +3754,7 @@ provider = BotFrameworkTeamsProvider(TeamsConfig(
 teams = TeamsChannel("teams-channel", provider=provider)
 ```
 
-Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stored conversation references for proactive messaging. Supports rich text, threading, reactions, and read receipts. Max message length: 28,000 characters. Includes `parse_teams_webhook()` for inbound Activity parsing with automatic `<at>` mention stripping in group chats, `bot_mentioned` metadata detection, `is_bot_added()` for installation events, `parse_teams_activity()` for lifecycle event handling, and `create_channel_conversation()` for proactive channel messaging.
+Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stored conversation references for proactive messaging. Supports rich text, threading, reactions, and read receipts. Max message length: 20,000 characters (code points): Teams measures a message in UTF-16, and at four bytes a character at most, 20,000 fit its 80 KB. Includes `parse_teams_webhook()` for inbound Activity parsing with automatic `<at>` mention stripping in group chats, `bot_mentioned` metadata detection, `is_bot_added()` for installation events, `parse_teams_activity()` for lifecycle event handling, and `create_channel_conversation()` for proactive channel messaging.
 
 ### Telegram Channel
 

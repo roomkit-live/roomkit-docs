@@ -268,7 +268,7 @@ The `service_url` and `channel_id` are available from a prior `conversationUpdat
 | Threading | Yes |
 | Reactions | Yes |
 | Read receipts | Yes |
-| Max message length | 28,000 characters |
+| Max message length | 20,000 characters (code points; Teams measures UTF-16, 80 KB) |
 | Media attachments | Not yet |
 | Adaptive Cards | Not yet |
 
