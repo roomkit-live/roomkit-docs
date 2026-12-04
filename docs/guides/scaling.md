@@ -84,7 +84,11 @@ work for that room waits `delivery_gap_timeout` (default 30 s,
 is bounded to exactly what the crashed worker had committed-but-undelivered —
 the same window as a crash under the previous under-lock delivery — but it is
 now observable, and the room never wedges. Subscribe to `delivery_skipped`
-if you want to alert on it or re-send from your own records.
+if you want to alert on it or re-send from your own records. A `close()`
+that cuts a delivery set past its grace leaves the same hole: that room's
+next delivery, in another process over the same store, waits
+`delivery_gap_timeout` (30 s by default), logs the index as declared lost
+and emits `delivery_skipped`.
 
 Callers still observe their own delivery: `process_inbound` / `send_event`
 return once their event's delivery set *and* every AI reentry pass it
