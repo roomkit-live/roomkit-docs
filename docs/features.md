@@ -3334,6 +3334,13 @@ and Telegram audio and video natively.
 
 If a content type cannot be transcoded for the target, the delivery to that channel is skipped with a `transcoding_failed` warning.
 
+A channel's `max_length` then cuts these texts, in Unicode code points,
+ending with `...` (RFC §6.6): a text's and a system notice's body, a rich
+text's body (whatever its markup) and plain text, a media's caption, and the
+new content of an edit the channel takes natively, by the same rules, alone
+or as a composite's part. A template is never cut: it is checked against the
+model approved for it.
+
 ### Identity Resolution
 
 Pluggable identity pipeline for identifying inbound message senders:
@@ -3500,7 +3507,7 @@ authorship, identification or verification. See
 
 *SMS supports MMS for media attachments.
 *[1] AI channels support media when the provider has vision capability (`supports_vision=True`).*
-*Max length is the channel's default `max_length` capability, in Unicode code points (RFC §5.8); the framework truncates a longer text, or a system notice's body, to it (RFC §6.6). WhatsApp Personal declares 4096, as WhatsApp does; `--` is no limit.*
+*Max length is the channel's default `max_length` capability, in Unicode code points (RFC §5.8); the framework truncates to it a text's and a system notice's body, a rich text's body and plain text, a caption and a native edit's new content, never a template (RFC §6.6). WhatsApp Personal declares 4096, as WhatsApp does; `--` is no limit.*
 
 ### WebSocket Channel
 

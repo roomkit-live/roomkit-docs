@@ -101,7 +101,7 @@ message = CompositeContent(parts=[
 
 ## max_length Enforcement
 
-After transcoding, the `EventRouter` enforces `max_length` from channel capabilities, counted in Unicode code points. This is applied **after** transcoding, so a rich message that falls back to text is truncated if needed. It cuts a text, a system notice's `body` (its `code` and `data` kept), and each such part of a composite the channel keeps whole (a long caption beside a photo); other parts are left as they are. A cut text ends with `...` within the limit, except below four code points, where it is cut with no marker:
+After transcoding, the `EventRouter` enforces `max_length` from channel capabilities, counted in Unicode code points. This is applied **after** transcoding, so a rich message that falls back to text is truncated if needed. It cuts these texts: a text's and a system notice's `body` (its `code` and `data` kept), a rich text's `body` and `plain_text` (its buttons, cards and quick replies kept; the body is cut with no regard for its markup, so an HTML body may end inside a tag), a media's `caption`, the new content of an edit the channel takes natively (by the same rules), and each such part of a composite the channel keeps whole. A template is never cut, alone, in a composite or in an edit: it is checked against the model approved for it. Nothing else is cut: a location the channel takes keeps its label and address whole. A cut text ends with `...` within the limit, except below four code points, where it is cut with no marker:
 
 ```
 RichContent (500 chars body) → SMS (max_length=160) → TextContent: first 157 chars + "..."
@@ -110,6 +110,11 @@ CompositeContent [TextContent (300 chars), MediaContent] → max_length=200, MED
 TextContent("Hello") → max_length=3 → "Hel"
 SystemContent(body="Maintenance at noon", code="maintenance") → max_length=8
     → SystemContent(body="Maint...", code="maintenance")
+RichContent(body="**Thank you** for calling", plain_text="Thank you for calling") → RICH, max_length=8
+    → RichContent(body="**Tha...", plain_text="Thank...")
+MediaContent(caption="Thank you for calling") → MEDIA, max_length=8 → caption "Thank..."
+EditContent(new_content=TextContent("Thank you for calling")) → supports_edit, max_length=8
+    → EditContent(new_content=TextContent("Thank..."))
 ```
 
 ## Custom Transcoder
