@@ -111,8 +111,11 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
       SMS in segments; a Messenger media and its caption, or a composite;
       a Discord composite; a WhatsApp personal composite's media. Its `provider_message_id` is
       the first message's id, and `metadata["sent_message_ids"]` lists
-      every id sent. (A Telegram text past 4096 characters reaches the
-      provider cut by the `TelegramChannel`, and goes out as one message.)
+      every id sent. A success of these providers answers the same way,
+      one message or many: the first message's id, and every id in
+      `metadata["sent_message_ids"]`. (A Telegram text past 4096
+      characters reaches the provider cut by the `TelegramChannel`, and
+      goes out as one message.)
 
     `delivery_results[channel_id].error.retryable` reports what was decided.
 
