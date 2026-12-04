@@ -40,6 +40,12 @@ The `DefaultContentTranscoder` applies intelligent fallbacks:
 | `DeleteContent` | `supports_delete` | `[Message deleted]` |
 | `SystemContent` | Always | Pass-through, its `body` cut to `max_length` as a text is |
 
+Of the channels RoomKit ships, `WebSocketChannel` takes edits and deletes
+natively. `TelegramChannel`, `TeamsChannel`, `WhatsAppChannel`,
+`WhatsAppPersonalChannel` and `MessengerChannel` declare neither, as their
+providers send neither: an edit reaches them as `Correction: …` and a delete
+as `[Message deleted]`, each a new message.
+
 ## ChannelMediaType
 
 Channels declare which content types they support:
@@ -67,8 +73,6 @@ sms_caps = ChannelCapabilities(
 whatsapp_caps = ChannelCapabilities(
     media_types=[ChannelMediaType.TEXT, ChannelMediaType.RICH, ChannelMediaType.MEDIA,
                  ChannelMediaType.LOCATION, ChannelMediaType.TEMPLATE],
-    supports_edit=True,
-    supports_delete=True,
     supports_rich_text=True,
     supports_buttons=True,
     supports_quick_replies=True,
@@ -185,6 +189,6 @@ await kit.attach_channel("room-1", "ws")
 | `LocationContent` | `latitude`, `longitude`, `label`, `address` | WhatsApp, Telegram, Messenger |
 | `CompositeContent` | `parts[]` (max depth=5) | Varies per part |
 | `TemplateContent` | `template_id`, `language`, `parameters`, `body` | WhatsApp, RCS |
-| `EditContent` | `target_event_id`, `new_content` | WhatsApp, Telegram, WebSocket |
-| `DeleteContent` | `target_event_id`, `delete_type`, `reason` | WhatsApp, Telegram, WebSocket |
+| `EditContent` | `target_event_id`, `new_content` | WebSocket natively; elsewhere its text, `Correction: …` |
+| `DeleteContent` | `target_event_id`, `delete_type`, `reason` | WebSocket natively; elsewhere `[Message deleted]` |
 | `SystemContent` | `body`, `code`, `data` | All (internal) |
