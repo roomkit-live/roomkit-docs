@@ -12,8 +12,11 @@ it falls back to sending the raw text unformatted.
 
 Set `rich_messages=True` on `TelegramConfig` to opt in to **Bot API 10.1 Rich
 Messages** — native tables and headings — for text sends. Each send tries the
-Rich Message path first and falls back to entity formatting on any failure (and
-never re-sends content that already reached the chat):
+Rich Message path first and falls back to entity formatting when Telegram
+refuses the first Rich Message. It never re-sends content that may have reached
+the chat: a first Rich Message that timed out, lost its connection or got an
+answer the provider cannot read ends the send with that failure, as a later
+one's failure does:
 
 ```python
 from roomkit.providers.telegram import TelegramConfig
