@@ -17,16 +17,23 @@ OPEN (fast-fail)
   ▼
 HALF_OPEN (testing)
   ├─ the probe delivery succeeds → CLOSED
-  └─ it fails → OPEN
+  ├─ it fails → OPEN
+  └─ it is refused as final → HALF_OPEN, the next delivery probes
 ```
 
 | State | Behavior |
 |-------|----------|
 | **CLOSED** | Normal operation. A failed delivery, once its binding's retries are spent, increments the counter; a success resets it |
 | **OPEN** | Deliveries to the channel are skipped without calling the provider |
-| **HALF_OPEN** | One probe delivery goes through. Success closes the breaker, failure reopens it |
+| **HALF_OPEN** | One probe delivery goes through. Success closes the breaker, a failure that counts reopens it, and a final refusal gives the probe back: the breaker stays half-open and the next delivery is its probe |
 
-A delivery refused for having no recipient does not count as a failure. The
+A failure that says nothing about the provider neither counts nor resets the
+counter, so that one room's bad address cannot suspend the channel for every
+other room: a delivery refused for having no recipient, and a refusal its
+provider declares final (`retryable=False` in its result's metadata, a number
+the carrier refuses). A failure that may be retried, a timeout or a 5xx,
+counts. The cost: a provider that marks a revoked credential (401, 403) final
+never opens the breaker, so each delivery is tried and refused. The
 thresholds are fixed; each transition is a framework event:
 
 ```python
