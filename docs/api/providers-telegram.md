@@ -29,6 +29,32 @@ config = TelegramConfig(
 )
 ```
 
+## Outbound media
+
+A `MediaContent` goes out by `sendPhoto` when its `mime_type` is an image's,
+else by `sendDocument`, with its caption; a `VideoContent` by `sendVideo`, an
+`AudioContent` by `sendAudio`. A `CompositeContent` sends its parts in order,
+each as it is sent alone.
+
+A media linked by an http(s) URL is fetched by Telegram. A `data:` URI is no
+URL Telegram fetches: its bytes are uploaded with the message
+(`multipart/form-data`) as the file of the method's field (`photo`,
+`document`, `video`, `audio`), under the media's `filename` or
+`attachment.<subtype>`, typed as the URI says, else as the media's
+`mime_type`:
+
+```python
+from roomkit.models import MediaContent
+
+picture = MediaContent(url="data:image/png;base64,iVBORw0KGgo...", mime_type="image/png")
+await kit.send_event("room-1", "app", picture)   # sendPhoto, photo=attachment.png
+```
+
+A media Telegram cannot be sent fails the event with `invalid_media`, final,
+before any message, a composite's parts before it unsent: a reference
+(RFC §6.4), a `data:` URI that does not decode, and a media type holding a
+control character.
+
 ## Two parsing layers
 
 `parse_telegram_message(msg)` reads a Telegram `message` object into its parts

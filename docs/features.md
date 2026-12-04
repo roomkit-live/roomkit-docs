@@ -3778,7 +3778,9 @@ rendered into native Telegram entities (bold, code, links); set
 `rich_messages=True` to opt in to Bot API 10.1 Rich Messages (native tables and
 headings), falling back to entity formatting when Telegram refuses the first
 one. Supports text, rich text, media, location, and reactions. Max message
-length: 4096 characters; a media's caption: 1024 (`caption_max_length`).
+length: 4096 characters; a media's caption: 1024 (`caption_max_length`). A
+media linked by an http(s) URL is fetched by Telegram; a `data:` URI's bytes
+are uploaded with the message.
 
 Inbound media — `photo`, `voice`, `audio`, `video_note`, `video`, `document` —
 parses with the caption as body (empty for a voice note) and the file reference
