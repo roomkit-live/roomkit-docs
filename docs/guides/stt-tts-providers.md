@@ -71,6 +71,7 @@ class TranscriptionResult:
     words: list[dict[str, Any]] = []
     is_speech_start: bool = False
     segments: list[SpeakerSegment] = []   # who said what (RFC §12.2.3)
+    is_speech_end: bool = False
 
     @property
     def speaker(self) -> str | None: ...  # the label all segments share
@@ -269,7 +270,11 @@ stt = DeepgramSTTProvider(
 | `redact` | `[]` | Redaction rules (e.g., `["pci", "ssn"]`) |
 | `detect_entities` | `False` | Detect named entities |
 
-**Streaming events**: `SpeechStarted`, `Results` (partial + final), `UtteranceEnd`
+Deepgram reports confirmed words and pauses independently. In a direct
+`transcribe_stream` consumer, collect the text of each `is_final` segment.
+When Deepgram sets `speech_final`, the result has `is_speech_end=True`. That
+result can contain the last words or an empty boundary after a previous segment.
+The collected text is one utterance. [Deepgram endpointing](https://developers.deepgram.com/docs/understand-endpointing-interim-results)
 
 **Batch mode**: HTTP POST to `/listen` endpoint.
 
