@@ -269,6 +269,15 @@ session = await bridge.connect(backend_session, participant_id="user-1")
 await bridge.disconnect(session.id)
 ```
 
+One session id holds one call: the provider keys a session by its id.
+`connect()` of a session id whose call is connected or still connecting
+raises `RuntimeError` (`… is in use by a call connected or connecting;
+refused, not reconciled`), as the SIP backend refuses an INVITE for a
+session id in use: nothing is connected, and the call keeps its
+connection. Once that call has ended (hung up, `disconnect()`), a
+`connect()` of its id connects, after the provider's disconnect of the
+ended call has ended.
+
 `await bridge.close()` ends the bridge: it disconnects every call,
 closes the provider and stops the avatar, after a start under way, even
 when a disconnect or the provider's close raises. The last error raised
