@@ -89,9 +89,13 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
 
     - A refusal with an HTTP status is retried on a 408, 409, 429 or 5xx,
       and final on any other: the Twilio, Sinch, Telnyx, SendGrid,
-      Telegram, Discord and webhook providers declare it. ElasticEmail and
-      VoiceMeUp declare it only for a refusal with an HTTP error status:
-      most of theirs come in a 200 answer, which declares nothing.
+      Telegram, Discord, Messenger and webhook providers declare it.
+      ElasticEmail and VoiceMeUp declare it only for a refusal with an HTTP
+      error status: most of theirs come in a 200 answer, which declares
+      nothing.
+    - A Messenger refusal is also retried when Meta documents its Graph
+      error code as a temporary failure or a rate limit (1, 2, 4, 17, 32,
+      341, 368, 613, 80001, 80006), which Meta sends under a 400 as well.
     - A Telegram answer of success the provider cannot read is final: the
       message may have been delivered.
     - An event with nothing to send (`empty_message`) is final on every
@@ -99,8 +103,8 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
       Discord cannot use, a media Messenger cannot send, and a Teams
       conversation the provider holds no reference for.
     - A failure with no answer (a timeout, a refused connection) declares
-      nothing, and is retried. So does any other refusal of Messenger,
-      Teams, Buzz and WhatsApp personal.
+      nothing, and is retried. So does any other refusal of Teams, Buzz and
+      WhatsApp personal.
     - A send that goes out as several messages is final once one message
       went out, since a retry would send it again: a Telegram text around a
       large code block, sent as a document between its texts; a VoiceMeUp
