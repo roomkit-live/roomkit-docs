@@ -224,8 +224,8 @@ that a detach cuts short before its announcement. A source written on the bare
 `SourceProvider` interface tells the kit no status, and is announced neither
 connected nor disconnected: read its status with `list_sources()` or
 `source_health()`. An `SSESource` with `reconnect=True` whose stream the server
-ends cleanly reconnects at once, its status `CONNECTED` throughout: the kit is
-told no end.
+ends is `RECONNECTING` until it connects again: the end of each stream is
+announced.
 
 ## Built-in Sources
 
@@ -394,8 +394,8 @@ source = SSESource(
 | `timeout` | `float` | `30.0` | Write and pool timeout in seconds; reads are unbounded, so the stream survives quiet periods |
 | `connect_timeout` | `float` | `5.0` | Connect timeout in seconds |
 | `last_event_id` | `str` | `None` | Resume from this event ID (sent as `Last-Event-ID` header) |
-| `reconnect` | `bool` | `False` | Connect again after an error, with exponential backoff, and at once after a stream the server ended, sending `Last-Event-ID` to resume. An answer whose status is not 200, or whose content type is not `text/event-stream`, is an error (`httpx2.SSEError`) |
-| `max_reconnect_backoff` | `float` | `30.0` | Longest wait between reconnect attempts in seconds, the first one included; above zero, or `ValueError` |
+| `reconnect` | `bool` | `False` | Connect again after an error, with exponential backoff, and after a stream the server ended, once the stream's `retry:` delay has passed, or the backoff if it sent none; an event starts the backoff over. `Last-Event-ID` is sent to resume. An answer whose status is not 200, or whose content type is not `text/event-stream`, is an error (`httpx2.SSEError`) |
+| `max_reconnect_backoff` | `float` | `30.0` | Longest backoff between reconnect attempts in seconds, the first one included; a stream's `retry:` is waited as sent, no shorter than the first backoff. Above zero, or `ValueError` |
 | `rate_limit` | `RateLimit` | `None` | Drop messages past this rate before they are emitted |
 
 #### Resuming from Last Event ID
@@ -426,9 +426,15 @@ await kit.attach_source("sse-events", resumed_source)
 ```
 
 With `reconnect=True`, the source connects again by itself, after an error and
-after a stream the server ended, sending its tracked `last_event_id`. Without
-it, the kit's `auto_restart` (on by default) covers an error only: `start()`
-raises, the kit emits `source_error` and starts the same source again after
+after a stream the server ended, sending its tracked `last_event_id`. After a
+stream that ended, it waits first, as a browser's `EventSource` does: the
+stream's `retry:` once one was sent, else its backoff, which only an event
+starts over; a server that ends each stream at once is not asked again in a
+tight loop. A `retry:` shorter than the first backoff (a second, or
+`max_reconnect_backoff` if lower) waits the first backoff, so `retry: 0`
+does not bring the tight loop back. Its status is `RECONNECTING` while it
+waits. Without it, the kit's `auto_restart` (on by default) covers an error
+only: `start()` raises, the kit emits `source_error` and starts the same source again after
 its restart delay, which resumes from `last_event_id`. A stream the server ends
 cleanly makes `start()` return, the source's end: the kit lets it go, emits
 `source_disconnected`, then `source_detached`, and does not restart it.
