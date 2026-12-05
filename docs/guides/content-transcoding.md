@@ -67,6 +67,14 @@ when the platform can make it:
 | Edit | the message was a text sent as one message, and the new content is a text | `editMessageText` | `updateActivity` | `edit_message` |
 | Delete | its delivery left at least one id, a send that failed part way through included | `deleteMessage`, `deleteMessages` | `deleteActivity` | `revoke_message` |
 
+A change whose try timed out may have been made. When it is tried again, by
+the delivery's retry or by botbuilder's client, and the platform answers that
+it is already made, the change succeeds: Telegram's `message is not modified`
+for an edit and `message to delete not found` for a delete of one message,
+Teams' 404 `ActivityNotFoundInConversation` for a delete. Without a timeout
+before it, the same answer is the refusal it says. WhatsApp answers no such
+thing: its server cannot read an edit or a revoke, which it relays again.
+
 Any other change reaches the channel as its text form: an edit of a message
 sent as several, of a picture, or to a picture, and a change of a message
 whose delivery kept no id (sent before the channel kept them, through another
