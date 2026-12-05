@@ -178,5 +178,23 @@ is stripped of its query string before it reaches a log line or a framework
 event — a token in the query string is a common way to authenticate a
 WebSocket or SSE endpoint, and `name` travels further than the connection does.
 
+What a person said and what an agent wrote never reach a log record above
+DEBUG, and DEBUG records carry it only when content logging is on:
+transcripts, discarded echoes, the words of a barge-in, a model's answer, a
+query or a phone number. An INFO or WARNING record about them gives their
+length, or a call's id, so a shared log sink receives no conversation. The
+text goes to a DEBUG record, redacted unless content logging is on. To see it
+on a local run, set `ROOMKIT_LOG_CONTENT=1` (or call
+`set_content_logging(True)`) and enable DEBUG on the logger concerned:
+
+```python
+import logging
+
+logging.getLogger("roomkit.voice").setLevel(logging.DEBUG)
+# A realtime channel: logging.getLogger("roomkit.channels.realtime_voice")
+```
+
 Two things stay verbatim and are worth treating as sensitive: `raw_payload` on
-events, and protocol traces when you enable them.
+events, and protocol traces when you enable them. Two explicit opt-ins also
+show content in the logs: `ROOMKIT_GEMINI_DEBUG`, and the `ConsoleToolAuditor`
+display of tool results.
