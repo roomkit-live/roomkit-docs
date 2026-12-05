@@ -28,9 +28,10 @@ Configure via `RecordingConfig.channels`:
 
 | Mode | Output | Description |
 |---|---|---|
-| `MIXED` (default) | Single mono `.wav` | Inbound + outbound averaged into one channel. |
+| `MIXED` (default) | Single mono `.wav` | Inbound and outbound summed into one channel, clamped to the sample range. |
 | `SEPARATE` | Two files: `*_inbound.wav`, `*_outbound.wav` | Each direction in its own file. Best for comparing mic vs speaker audio side by side. |
 | `STEREO` | Single stereo `.wav` | Inbound on the left channel, outbound on the right. Open in any audio editor and solo L/R to inspect each direction. |
+| `ALL` | Three files: `*_inbound.wav`, `*_outbound.wav`, `*_mixed.wav` | Each direction in its own file, and the two summed as in `MIXED`. |
 
 ```python
 from roomkit.voice.pipeline.recorder import RecordingChannelMode, RecordingConfig
@@ -147,13 +148,36 @@ Two properties worth designing around:
 
 ## How mixing works
 
-For `MIXED` and `STEREO` modes, inbound and outbound audio is buffered in memory during the session. On `stop()`:
+The taps run on the realtime frame path, so they only queue each frame. The recorder's writer thread, shared by all its recordings, does all the disk work. A full queue drops a frame rather than slow the call down, and the drops are counted and logged.
 
-- The shorter buffer is padded with silence to match the longer one.
-- **MIXED**: samples are averaged `(inbound + outbound) / 2` into a mono signal.
-- **STEREO**: samples are interleaved as left (inbound) / right (outbound).
+- **SEPARATE**: each direction is written to its own `.wav` file as its frames arrive.
+- **MIXED**, **STEREO** and **ALL**: each direction is spooled to a raw PCM file on disk as its frames arrive, so memory stays flat however long the call runs.
 
-For `SEPARATE` mode, audio is written directly to disk via `wave.Wave_write` — no buffering needed.
+`stop()` waits behind the session's frames still queued, so the files it reports are complete. It waits up to 10 seconds: past that (a wedged disk), it returns a result without files rather than block. For the spooled modes it then reads the two spool files back, deletes them, and:
+
+- **MIXED**: pads the shorter direction with silence to the length of the longer one, then sums the two sample by sample, clamped to the sample range, into a mono signal;
+- **STEREO**: pads the shorter direction the same way, then interleaves them, inbound on the left and outbound on the right;
+- **ALL**: writes each direction to its own file at its own length, and their sum, padded as in `MIXED`, to `*_mixed.wav`.
+
+`duration_seconds` is the length of the longer direction, its silences included.
+
+### Pauses and alignment
+
+Both directions share one timeline. Each frame is placed on it where it starts playing, which each direction reads from its tap in its own way:
+
+- **An inbound frame** is tapped once it has been captured: it started its own duration before its tap.
+- **An outbound frame** (a TTS chunk, a speech-to-speech provider's audio) is tapped as it is synthesized or received, before it plays: it starts at its tap, or when the audio written before it ends, if that is later.
+
+The recording starts where its first frame starts, whichever direction it came from. Then, per direction:
+
+- **A direction starting later starts after silence.** If the agent's first answer starts playing 1 s into the call, its track starts with 1 s of silence, so it lines up with the caller's audio of that moment, in every mode.
+- **A pause is written as silence.** When a frame starts more than 30 ms after the point its direction's audio already reaches, the difference is written as silence before it. Under 30 ms is taken as jitter, and no silence is written: a 20 ms inbound frame tapped 45 ms after that point starts 25 ms after it.
+- **Audio written ahead of real time is not followed by extra silence.** A burst of inbound frames after a network stall, or a synthesis that runs ahead of its playback, reaches past the time of its last tap. The next frame is measured from where that audio ends, not from the last tap.
+
+The tap times come from the machine's clock, and the audio's own pace can drift from it:
+
+- **A source slower than the clock adds no silence.** Each frame starts a little late, within the 30 ms, and the timeline follows it.
+- **A source faster than the clock builds a lead**, which is kept without a bound. A later pause shorter than that lead is written as no silence: 0.5% fast over 10 minutes is a 3 s lead. A bound would cut a synthesis that is legitimately ahead of its playback instead.
 
 ## Pipeline position
 
