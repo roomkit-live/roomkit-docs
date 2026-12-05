@@ -1049,6 +1049,13 @@ the provider's `send()` natively, those ids in the change's
 
 Any other change, or a change of a message whose delivery kept no id (sent
 before, through another channel, or never sent), reaches it as its text form.
+The ids are recorded before the room's next delivery on a store whose
+`ConversationStore.records_delivery_results_alone` is true (`InMemoryStore`,
+`SQLiteStore`, `PostgresStore`); on any other store, under the room lock once
+the delivery is over, and a change made right behind the message then takes
+its text form. A store of your own whose `record_delivery_results` writes the
+map in one write says so; one that reads the event and rewrites it leaves it
+false.
 
 ```python
 from roomkit import EventType, TextContent
@@ -8049,16 +8056,28 @@ What every store keeps alike (RFC §10.3, §14.1, §14.3):
   machine's local time. An `EventFilter`'s `after_time` and `before_time` are
   read so too.
 - A room's, a participant's, a binding's, a task's, an observation's and an
-  identity's `metadata`, a binding's capabilities' `custom`, and the keys
-  `patch_room_metadata()` merges, are written in the same JSON form as an
-  event's free members, refused the same way (`a room's metadata holds a
-  value of type bytes, which has no JSON form`).
+  identity's `metadata`, a binding's capabilities' `custom`, the keys
+  `patch_room_metadata()` merges, and a room's private state
+  (`set_private_state()`), are written in the same JSON form as an event's
+  free members, refused the same way (`a room's metadata holds a value of
+  type bytes, which has no JSON form`).
 - A voice delivery's outcome is stored without its `inbound` result, which
   is the caller's and outside the record's form. A value the database's driver still refuses in an event's write
   (Postgres: a lone surrogate in a text, a NUL in a JSON text) raises
   `ValueError` naming the column where the driver names one and the SQLSTATE,
   never the value: `an event's source_provider holds a value the database
-  refuses (22000)`.
+  refuses (22000)`. So does one in any other write, delete or read of the
+  store, the read of an identity by a sender's address and of an event by
+  a provider's message id included, naming its record: a room, a room's
+  private state, a participant, a binding, an event, an identity, a
+  verification, a verification request, a task, an observation, a read
+  marker or a voice delivery (`a participant's display_name holds a value
+  the database refuses (22000)`, `an identity's address holds a value the
+  database refuses (22000)`). SQLite refuses a lone surrogate in any of
+  them the same way, naming the record and, for want of a SQLSTATE, the
+  error's class: `a room holds a value the database refuses
+  (UnicodeEncodeError)`, or `(PydanticSerializationError)` where it sits in
+  a record's JSON.
 - `update_room_if(room, *, status, paused_at, last_activity_at)` writes the
   room as `update_room()` does only if the stored room still holds that
   status, `paused_at` and `last_activity_at`, else writes nothing and returns

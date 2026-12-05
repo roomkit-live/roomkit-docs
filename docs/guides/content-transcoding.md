@@ -72,8 +72,12 @@ sent as several, of a picture, or to a picture, and a change of a message
 whose delivery kept no id (sent before the channel kept them, through another
 channel, or never sent). The ids are read when the change's delivery runs, so
 a change made while its message is still being sent waits for that delivery
-and names its ids. A channel that changes by the event's id, as
-`WebSocketChannel`, is handed every change natively, without ids.
+and names its ids, on a store whose `records_delivery_results_alone` is true
+(`InMemoryStore`, `SQLiteStore`, `PostgresStore`). On any other store the ids
+are recorded under the room lock once that delivery is over, and a change made
+right behind the message takes its text form. A channel that changes by the
+event's id, as `WebSocketChannel`, is handed every change natively, without
+ids.
 
 ## ChannelMediaType
 
