@@ -1808,6 +1808,24 @@ composite levels (assembled with `model_copy`, which skips validation) is
 unusable too: nothing of it is applied or collected, and it blocks a
 fail-closed hook (RFC §5.3).
 
+A result whose replacement, or an event it injects, holds a member of a type
+the member does not take fails the hook as if building it had raised (RFC
+§5.4): a `hook_error` naming the member, what it takes and the type it got,
+never the value (`channel data's key "thread_id" is its member's, which takes
+a text or null, not a number`). Nothing of it is applied, the event goes on as
+it came, and a fail-closed hook blocks it (`hook_error:<name>`). Such a member
+is one an assignment set after the model was built, which pydantic does not
+check (`changed.channel_data.thread_id = 5`), or channel data that is no
+`ChannelData`; every store write refuses it too, with that `ValueError`.
+
+An event changed **in place** is not checked at the hook. A `BEFORE_BROADCAST`
+hook is handed the pipeline's own event: one that sets a member of it to a
+type the member does not take, and returns `allow`, fails nothing in the hook
+chain. The store's write refuses the event and `process_inbound` raises that
+`ValueError`: nothing is stored or delivered, no index is taken, and the
+room's next message goes through. Change an event through a copy returned
+with `HookResult.modify()` (`event.model_copy(update=...)`).
+
 A `BEFORE_BROADCAST` replacement changes what the event says and whom it
 asks, never which event it is. It may change `content`, `addressed_to`,
 `visibility` (still narrowed by the source binding at commit),
