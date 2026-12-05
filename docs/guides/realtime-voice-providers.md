@@ -207,6 +207,18 @@ that startup — transport, provider, a malformed negotiated sample rate, or the
 client-ready notification — tears the whole session back down instead of leaving
 a connection nobody owns.
 
+A connection the provider reports lost ends the session. The provider frees the
+session id and ends the session before it tells its `on_error` callbacks, which
+the channel maps onto the `ON_ERROR` hook, and the channel then tears the
+session down, the participant's transport and its room's routing with it,
+without waiting for those callbacks. A callback that calls `renegotiate()` on the session and
+connects it to the provider again keeps it, and the participant's transport,
+only when it does so at once, before it awaits anything; once it has awaited
+something (a fresh token, say), the channel has already ended the session, and
+the new provider connection serves no one. A participant who comes back after
+that is a new session (RFC §12.2), started with `start_session()` on the
+connection it comes back on.
+
 ---
 
 ## Tool Search with fixed declarations
