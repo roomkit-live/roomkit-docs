@@ -54,7 +54,7 @@ config = InterruptionConfig(
 | `flush_partial_tts` | `True` | Discard audio already handed to the backend. `False` lets the current utterance finish while the user's speech is processed alongside it |
 | `keep_partial_transcript` | `True` | Record what the room actually heard as an internal event when the bot is cut off |
 | `backchannel_detector` | `None` | Required for SEMANTIC strategy |
-| `transcript_wait_ms` | `1000` | SEMANTIC: how long transcribed speech may run without words before it is judged on duration alone |
+| `transcript_wait_ms` | `1000` | How much sustained speech a streaming STT is transcribing may last without words before it is judged on its duration alone: under SEMANTIC, whose wait is `max(min_speech_ms, transcript_wait_ms)`, and, while the echo guard is open, under any strategy for a run of loud audio in continuous mode |
 | `echo_guard_ms` | `6000` | While a session has played less response audio than this, speech made only of the response's own words is its echo: it neither interrupts nor becomes a turn ([Echo guard](#echo-guard-echo_guard_ms)). `0` turns it off |
 
 ### What an interruption leaves behind
@@ -102,6 +102,8 @@ voice = VoiceChannel(
 ### CONFIRMED
 
 Waits until the user has been speaking for at least `min_speech_ms` before confirming the interruption. Filters out brief noise and accidental sounds.
+
+The speech is measured on the audio heard from its onset, not on the time since: a VAD segment lasts the audio of its frames, and so does a run of loud frames in continuous mode. When the event loop stalls, the frames said meanwhile arrive at once, and the stall counts as no speech. `transcript_wait_ms` is counted the same way.
 
 The evaluation happens twice. At speech onset no duration has accumulated yet,
 so the first look can only say "not yet" — the segment is held as possible echo
