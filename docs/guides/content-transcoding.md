@@ -75,7 +75,7 @@ a change made while its message is still being sent waits for that delivery
 and names its ids, on a store whose `records_delivery_results_alone` is true
 (`InMemoryStore`, `SQLiteStore`, `PostgresStore`). On any other store the ids
 are recorded under the room lock once that delivery is over, and a change made
-right behind the message takes its text form. A channel that changes by the
+right behind the message may take its text form. A channel that changes by the
 event's id, as `WebSocketChannel`, is handed every change natively, without
 ids.
 
