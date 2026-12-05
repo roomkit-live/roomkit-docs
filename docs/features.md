@@ -1412,6 +1412,8 @@ await kit.process_inbound(InboundMessage(
 
 **What a channel is handed of a deleted event.** A soft-deleted event stays in every history a channel is handed (RFC §7.5 rule 8), its content withheld: an empty text in place of what was said and no `source.raw_payload`, its id, index, type, source with the provider's message id, thread, metadata (`metadata.deleted`) and `channel_data` kept, so the delete that follows names an event the reader holds and a channel that deletes natively still finds the provider's references. An edit of a deleted event has its new content withheld alike: the delete's commit marks each edit of its target `metadata.deleted` in the same transaction, so the edit is withheld even where the history no longer holds the message; a DELETE row alone (one the host's `commit_event()` stored) hides nothing. It holds for `visible_events()`, the AI context and its memory, ACP catch-up, delegation and discussion briefings, a discussion's dispatch turn, a rebuilt tool memory, cut records, the media an application keeps beside a message, and the contexts a channel parses a message with and is delivered with. The stored record keeps its content, and so do the contexts hooks receive: the store and the hooks are the host's.
 
+**A platform's own message.** A platform changes a message by the id it gave it (RFC §5.13, §6.6). A channel whose capabilities set `changes_by_provider_message_id` (`TelegramChannel`, `TeamsChannel` and `WhatsAppPersonalChannel` with a provider that changes a message so) keeps the platform's ids of each delivery on the event's `delivery_results`, a success included (`provider_message_id`, or `metadata["sent_message_ids"]` for a message sent as several), and is handed a change natively with them in `target_provider_message_ids`: an edit of a text sent as one message to a text, a delete of every message sent. Any other change, or one of a message whose delivery kept no id, reaches it as its text form. See [Content Transcoding](guides/content-transcoding.md#edits-and-deletes-by-the-platforms-id).
+
 **The host's own calls.** `kit.update_event()` rewrites an event's content, source or metadata wholesale, with no `edited` mark (a host that soft-deletes a message this way, writing `metadata.deleted`, marks none of its edits, and an edit a history holds without its message stays readable: delete through the pipeline or `kit.delete_event()`, or mark the edits too), but for the record of its author (`metadata["author"]`), which the room fixed at the commit: the update keeps it, and writes none on an event committed with none, whatever the metadata it is given holds, so `update_event(..., metadata={})` clears every key but that record; `kit.delete_event(room_id, event_id, cascade_replies=True)` is a hard delete of the event, its thread replies unless told not to, and the edits and deletes of every event it removes (an edit holds the corrected text), in one transaction, their idempotency keys released. It returns the removed ids and fires `ON_EVENT_DELETED` once per removed event, each as it was stored. Neither runs the checks above: the host owns their authorization. Both take `organization_id=` (RFC §17.2): another organization's room is a missing one, `None` or `[]` with nothing written, its due timers included.
 
 ### Response Tracking
@@ -3803,7 +3805,7 @@ provider = BotFrameworkTeamsProvider(TeamsConfig(
 teams = TeamsChannel("teams-channel", provider=provider)
 ```
 
-Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stored conversation references for proactive messaging. Supports rich text, threading, reactions, and read receipts. Max message length: 20,000 characters (code points): Teams measures a message in UTF-16, and at four bytes a character at most, 20,000 fit its 80 KB. Includes `parse_teams_webhook()` for inbound Activity parsing with automatic `<at>` mention stripping in group chats, `bot_mentioned` metadata detection, `is_bot_added()` for installation events, `parse_teams_activity()` for lifecycle event handling, and `create_channel_conversation()` for proactive channel messaging.
+Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stored conversation references for proactive messaging. Supports rich text, threading, reactions, and read receipts. Max message length: 20,000 characters (code points): Teams measures a message in UTF-16, and at four bytes a character at most, 20,000 fit its 80 KB. Includes `parse_teams_webhook()` for inbound Activity parsing with automatic `<at>` mention stripping in group chats, `bot_mentioned` metadata detection, `is_bot_added()` for installation events, `parse_teams_activity()` for lifecycle event handling, and `create_channel_conversation()` for proactive channel messaging. An edit or a delete of a message it sent goes out as `updateActivity` or `deleteActivity`, by the activity id its delivery kept (`changes_by_provider_message_id`, see [Edits and Deletes](#edits-and-deletes)).
 
 ### Telegram Channel
 
@@ -3829,7 +3831,10 @@ headings), falling back to entity formatting when Telegram refuses the first
 one. Supports text, rich text, media, location, and reactions. Max message
 length: 4096 characters; a media's caption: 1024 (`caption_max_length`). A
 media linked by an http(s) URL is fetched by Telegram; a `data:` URI's bytes
-are uploaded with the message.
+are uploaded with the message. An edit of a message it sent goes out as
+`editMessageText` and a delete as `deleteMessage` (`deleteMessages` for a
+message sent as several), by the ids its delivery kept
+(`changes_by_provider_message_id`, see [Edits and Deletes](#edits-and-deletes)).
 
 Inbound media — `photo`, `voice`, `audio`, `video_note`, `video`, `document` —
 parses with the caption as body (empty for a voice note) and the file reference
@@ -3970,6 +3975,10 @@ characters of a body: `TwilioWhatsAppProvider` cuts a longer text to 1600, with
 RFC §6.6's `...`. A WhatsApp Cloud API (Meta) provider is not available yet;
 `WhatsAppPersonalChannel` covers a personal account. Example:
 `examples/twilio_whatsapp.py`.
+
+`WhatsAppPersonalProvider` edits a message it sent with neonize's
+`edit_message` and deletes it for everyone with `revoke_message`, by the ids
+its delivery kept (see [Edits and Deletes](#edits-and-deletes)).
 
 ### HTTP Webhook Channel
 

@@ -41,10 +41,39 @@ The `DefaultContentTranscoder` applies intelligent fallbacks:
 | `SystemContent` | Always | Pass-through, its `body` cut to `max_length` as a text is |
 
 Of the channels RoomKit ships, `WebSocketChannel` takes edits and deletes
-natively. `TelegramChannel`, `TeamsChannel`, `WhatsAppChannel`,
-`WhatsAppPersonalChannel` and `MessengerChannel` declare neither, as their
-providers send neither: an edit reaches them as `Correction: …` and a delete
-as `[Message deleted]`, each a new message.
+natively, by the event's id. `WhatsAppChannel` and `MessengerChannel` declare
+neither, as their providers send neither: an edit reaches them as
+`Correction: …` and a delete as `[Message deleted]`, each a new message.
+
+### Edits and deletes by the platform's id
+
+A platform changes a message by the id it gave it, not by RoomKit's event id
+(RFC §5.13, §6.6). `TelegramChannel`, `TeamsChannel` and
+`WhatsAppPersonalChannel` declare `supports_edit`, `supports_delete` and
+`changes_by_provider_message_id` when their provider's
+`changes_by_provider_message_id` is true: `TelegramBotProvider`,
+`BotFrameworkTeamsProvider` and `WhatsAppPersonalProvider`; the mocks declare
+neither change.
+
+Such a channel's delivery of a message keeps the platform's ids on the
+event's `delivery_results`, a success included: the provider's
+`provider_message_id`, or every id of a message sent as several in its
+result's `metadata["sent_message_ids"]`. A change of the message reaches the
+provider's `send()` natively, those ids in its `target_provider_message_ids`,
+when the platform can make it:
+
+| Change | Native when | Telegram | Teams | WhatsApp Personal |
+|--------|-------------|----------|-------|-------------------|
+| Edit | the message was a text sent as one message, and the new content is a text | `editMessageText` | `updateActivity` | `edit_message` |
+| Delete | its delivery left at least one id, a send that failed part way through included | `deleteMessage`, `deleteMessages` | `deleteActivity` | `revoke_message` |
+
+Any other change reaches the channel as its text form: an edit of a message
+sent as several, of a picture, or to a picture, and a change of a message
+whose delivery kept no id (sent before the channel kept them, through another
+channel, or never sent). The ids are read when the change's delivery runs, so
+a change made while its message is still being sent waits for that delivery
+and names its ids. A channel that changes by the event's id, as
+`WebSocketChannel`, is handed every change natively, without ids.
 
 ## ChannelMediaType
 
