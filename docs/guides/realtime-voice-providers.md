@@ -1038,6 +1038,12 @@ inline.
 
 ---
 
+## NVIDIA PersonaPlex
+
+PersonaPlex's voice is narrowband, nearly all its energy below 3.4 kHz: a property of the model, which NVIDIA's own web interface shares, not of the transport, which carries 24 kHz end to end.
+
+---
+
 ## ElevenLabs Conversational AI
 
 Server-orchestrated speech-to-speech using ElevenLabs agents. STT, LLM, TTS, VAD, and turn-taking are all handled server-side — the provider sends and receives audio, and bridges the agent's client tool calls into RoomKit's tool path. A call keeps the service's id: the SDK folds it into the call's parameters, where a parameter the model writes under `tool_call_id` would replace it, so the provider keeps the model's parameters apart and the id stands; a `tool_call_id` the model wrote reaches your handler as an argument, judged against the tool's schema as any.
