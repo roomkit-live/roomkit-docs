@@ -130,8 +130,8 @@ metadata: only the model's reading changes.
 
 Per turn, the newest four images authors sent go to a model that sees, history
 and input together, inline, linked or referenced alike. Each goes after its
-caption, in the message of the person who sent it, before the images the
-channel's tools returned (which ride the turn's input on their own bound).
+caption in the message of the person who sent it. Tool results have their own
+image history.
 
 ```python
 agent = AIChannel("assistant", provider=provider, max_author_images=2)    # the two newest
@@ -144,6 +144,19 @@ image is sent under the type it was read as: `image/jpg` goes as `image/jpeg`),
 with data, up to 5 MB. Shrink larger photos before you store them, or in the
 resolver. A link's or a `data:` URI's scheme is stored in lower case
 (`HTTP://…` as `http://…`), the spelling every transport tests.
+
+## Keeping tool screenshots in history
+
+By default, a channel keeps the two newest eligible tool images in memory.
+For a vision model that caches its prompt, set `replay_stored_tool_images=True`
+on `AIChannel`. The channel can then read older images from tool results in
+the current history window, including after a restart. Each image returns to
+its original position in the tool result, so receiving a third screenshot
+preserves the earlier part of the prompt.
+
+This requires the history store to retain the inline image. Eligible results
+carry a PNG, JPEG, GIF or WebP data URI of up to 2,000,000 characters. A
+stored link or a text placeholder supplies no pixels.
 
 ## What takes an image's place
 
