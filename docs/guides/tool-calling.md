@@ -789,18 +789,16 @@ no configuration needed:
   round apart (`current_turn_footprint().replayed`): `BudgetAwareMemory`,
   `CompactingMemory` and `SummarizingMemory` charge it to the event it reads
   with, and keep or cut a turn whole, its rounds with it.
-- **Images tools returned** — for a model that sees, the two latest images the
-  agent's own tool calls in the room returned (a drawing, a screenshot) ride
-  each later turn's input, after the notes, each after the call that returned
-  it and framed as data, never instructions: a replayed result says what it
-  showed, never what it looks like. They go in the turn's input, never an
-  assistant's message, which providers refuse an image in. Only an image every
-  vision provider takes is kept: inline (a `data:` URI; a link may expire or be
-  out of the vendor's reach), PNG, JPEG, GIF or WebP, up to 2 MB, from a live
-  result. A turn the provider refuses (an error not retried) replays none
-  after it. Return an image sized for the model to read (about 768 px on its
-  long side is plenty): each costs a thousand tokens and more on every turn,
-  counted before the history gets its share. Bounded by the latest *images*.
+- **Images tools returned** — A vision model can refer back to the two latest
+  images its tools returned in the room. While a call is in history, its image
+  stays in its original tool result. Follow-up messages can extend the same
+  cached prompt. If the memory drops that call, its image accompanies the new
+  input after the turn notes, labelled with the call that produced it.
+  RoomKit keeps inline PNG, JPEG, GIF and WebP images up to 2,000,000 data-URI
+  characters in memory. It budgets for each retained image once per request.
+  A restart clears them, as does a provider refusal attributed to the
+  request's content. A newer image can displace an older one and change the
+  cached prefix.
 - **Sticky re-exposure** — the distinct tool names called recently are
   re-revealed each turn, so a tool used once stays callable even while Tool
   Search hides the rest of the catalogue. Bounded by recent distinct *tools* —
