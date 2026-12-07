@@ -171,6 +171,15 @@ it, raise `max_tokens`, lower `reasoning_effort`, or set
   replays them first since a response does not say where they came;
   `thinking_parts_of(response)` reads them off any provider's response.
 
+Claude Opus 5.5, Fable 5.2, Fable 5.1, Mythos 5.1, Sonnet 5.5 and Haiku 5.5 bind
+a block to the system prompt, the tools and the messages before it, and may
+answer 400 to a request that replays it after one of them changed, as when an
+`AFTER_TOOL_ROUND` hook withdraws a tool. On Anthropic's own endpoint, the
+provider asks for such a block to be dropped: the turn goes on without that
+reasoning. Nothing is asked behind another `base_url`, since a gateway may refuse
+the beta it takes, nor of Sonnet 5.5 and Haiku 5.5 with reasoning off, which take
+no such option: there, keep the tools and the history as they are during a turn.
+
 `reasoning_effort` rides `output_config.effort` as the turn spells it, with or
 without tools: Anthropic's levels are `low`, `medium`, `high`, `xhigh` and
 `max`, and a level the model does not take answers 400. Claude Sonnet 4.5 and
