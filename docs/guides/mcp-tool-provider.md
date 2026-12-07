@@ -324,7 +324,9 @@ async with MCPToolProvider.from_command("board-server", client_extensions=MCP_AP
 `client_extensions` declares the extensions the host handles, in the client's
 capabilities: a server reads whether MCP Apps is declared before it offers its
 tools with a view. The provider sends the declaration and does nothing else
-for it, so declare only what the host handles. An identifier that is not
+for it, so declare only what the host handles. The provider declares
+`io.modelcontextprotocol/tasks` itself, and
+[handles it](#a-tool-call-that-runs-as-a-task). An identifier that is not
 `<prefix>/<name>` (SEP-2133: dot-separated labels, a `/`, a name), or settings
 that are no JSON object with text keys, raise `ValueError` at construction.
 
@@ -375,16 +377,17 @@ async with MCPToolProvider.from_url(ORDERS_URL, label="orders", question_handler
   sent, and the call fails naming the field, never its value. For a page,
   `accept()` carries no content and tells the server that the person agreed to
   open it: answer once they are done there, where the host can know, since the
-  server does not have long after it (Time).
+  server may not wait long after it (Time).
 - **Where it runs.** In the call's own task: `current_tool_call()` says in which
   room and for whom, and a cancelled turn cancels the question. What it raises
   fails the call. The questions of one call come one at a time; calls the model
   makes in parallel ask at the same time.
-- **Time.** A call's `timeout` bounds the server, not the person. The channel's
-  bounds cover both: raise `tool_timeouts` and `tool_loop_timeout_seconds` for a
-  tool that asks. They do not give the server more time: after each answer it
-  has `timeout` (30 seconds in an agent's call), and one that keeps asking to be
-  called again meanwhile uses up its ten times in about two seconds.
+- **Time.** The channel's bounds cover the server and the person: raise
+  `tool_timeouts` and `tool_loop_timeout_seconds` for a tool that asks. The
+  `timeout` of a host's own call (`call_tool_result`, `read_resource`) bounds
+  the server alone, which has the whole of it again after each answer. A server
+  that keeps asking to be called again uses up its ten times in about two
+  seconds, whatever the bound.
 - **Without a handler**, the client declares to the server that it answers
   nothing. A server that asks all the same fails the call (`RuntimeError`), and
   so does one that asks for anything else (a sampling, the roots) or still asks
@@ -397,6 +400,41 @@ async with MCPToolProvider.from_url(ORDERS_URL, label="orders", question_handler
 On a connection of an earlier revision nothing is declared, and no question is
 answered. A runnable version:
 [`examples/mcp_question_handler.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_question_handler.py).
+
+### A tool call that runs as a task
+
+A server of MCP 2026-07-28 may answer a tool call with a task (the MCP Tasks
+extension): the work goes on at the server, and the client asks where it stands
+until it has the result. The provider declares the extension and follows the
+task by itself: the agent's call lasts as long as the task, and the model reads
+the tool's result only. What the host sets is how long it may last:
+
+```python
+agent = AIChannel(
+    "analyst",
+    provider=provider,
+    tools=[mcp],
+    tool_timeouts={"write_report": 1800},   # the task's time: 30 s by default
+    tool_loop_timeout_seconds=2400,         # the turn's tools: 300 s by default
+)
+```
+
+- **Time.** An agent's call of an MCP tool, run as a task or not, has the
+  channel's bound and no other. A host's own call (`call_tool`,
+  `call_tool_result`) has its `timeout`, 30 seconds by default, which covers the
+  task.
+- **A call that ends first** has the server told to cancel the task
+  (`tasks/cancel`): the bound is over, the turn is cancelled, the provider
+  closes, a question is not answered. The server may then stop the work.
+- **Questions.** What a task asks on its way goes to `question_handler=`, as what
+  a server asks before its result.
+- **Failures.** A task that failed raises the server's error (`MCPError`), one
+  the server cancelled a `RuntimeError`; the tool loop then tells the model the
+  call failed.
+
+The turn waits for the task: there is no task in the background, and none is
+found again after a restart. A runnable version:
+[`examples/mcp_tasks.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_tasks.py).
 
 ### Result serialization
 
