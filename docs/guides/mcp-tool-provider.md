@@ -184,6 +184,7 @@ A runnable version with a local model and a small notes server: [`examples/mcp_s
 | `protocol` | `"auto"` | How the connection agrees on the MCP revision: `"auto"` probes `server/discover` (2026-07-28) and falls back to the `initialize` handshake; `"legacy"` goes straight to the handshake, for a server that fails on the probe |
 | `propagate_trace_context` | `False` | Carry the trace context of the kit's current span (`traceparent`, `tracestate`, `baggage`), as the kit's telemetry provider names it, on each request |
 | `client_extensions` | `None` | The MCP extensions the client declares to the server, by identifier, with their settings: `{"io.modelcontextprotocol/ui": {"mimeTypes": ["text/html;profile=mcp-app"]}}` for a host that renders MCP Apps |
+| `question_handler` | `None` | Answers what a server asks before it gives a result, a form or a page to open: see [Questions a server asks](#questions-a-server-asks-question_handler) |
 
 ### Methods
 
@@ -336,6 +337,66 @@ left out by `tool_filter`, has no known visibility: the host refuses it. Like `c
 has: `tool_filter` shapes what discovery offers the model, not what the host
 may call, so the host authorizes a frame's call itself. A runnable version:
 [`examples/mcp_apps_host.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_apps_host.py).
+
+### Questions a server asks: `question_handler=`
+
+A server of MCP 2026-07-28 may need something the model cannot give before it
+answers a tool call or a resource read: a choice, a confirmation, a page to
+sign in on. `question_handler=` (on the constructor, `from_url` and
+`from_command`) answers it:
+
+```python
+async def ask(question: MCPQuestion) -> MCPAnswer:
+    if question.url is not None:
+        # Returns once the person is done on the page, False if they refuse it.
+        done = await ui.open_page(question.server, question.message, question.url)
+        return MCPAnswer.accept() if done else MCPAnswer.decline()
+    filled = await ui.show_form(question.server, question.message, question.schema)
+    return MCPAnswer.accept(filled) if filled is not None else MCPAnswer.cancel()
+
+async with MCPToolProvider.from_url(ORDERS_URL, label="orders", question_handler=ask) as mcp:
+    agent = AIChannel(
+        "support",
+        provider=provider,
+        tools=[mcp],
+        tool_timeouts={"cancel_order": 600},   # a person answers: 30 s by default
+        tool_loop_timeout_seconds=900,         # the turn's tools: 300 s by default
+    )
+```
+
+- **What is asked.** A form (`schema`, a JSON Schema whose fields are texts,
+  numbers, booleans and choices) or a page to open (`url`, `http` or `https`),
+  with the server's `message`, who asks (`server`: the `label`, or else the
+  URL's host or the command) and for what (`tool` or `resource`). The words are
+  the server's: show them as such. Show a URL whole, have the person agree
+  before opening it, and never fetch it.
+- **The answer.** `MCPAnswer.accept(content)`, `decline()` or `cancel()`. An
+  accepted form is checked against its schema first: one that breaks it is not
+  sent, and the call fails naming the field, never its value. For a page,
+  `accept()` carries no content and tells the server that the person agreed to
+  open it: answer once they are done there, where the host can know, since the
+  server does not have long after it (Time).
+- **Where it runs.** In the call's own task: `current_tool_call()` says in which
+  room and for whom, and a cancelled turn cancels the question. What it raises
+  fails the call. The questions of one call come one at a time; calls the model
+  makes in parallel ask at the same time.
+- **Time.** A call's `timeout` bounds the server, not the person. The channel's
+  bounds cover both: raise `tool_timeouts` and `tool_loop_timeout_seconds` for a
+  tool that asks. They do not give the server more time: after each answer it
+  has `timeout` (30 seconds in an agent's call), and one that keeps asking to be
+  called again meanwhile uses up its ten times in about two seconds.
+- **Without a handler**, the client declares to the server that it answers
+  nothing. A server that asks all the same fails the call (`RuntimeError`), and
+  so does one that asks for anything else (a sampling, the roots) or still asks
+  after ten answers. A server that only asks to be called again with its state
+  (`requestState`) is, up to ten times within `timeout`, with or without a
+  handler.
+- **`request()`** asks nobody: what a server asks before it answers one
+  (`prompts/get`, say) comes back as its result, for the host to read.
+
+On a connection of an earlier revision nothing is declared, and no question is
+answered. A runnable version:
+[`examples/mcp_question_handler.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_question_handler.py).
 
 ### Result serialization
 

@@ -8,6 +8,10 @@ Tool system for AI function calling. See the [Tool Calling & Policies guide](../
 
 ::: roomkit.tools.MCPToolProvider
 
+::: roomkit.tools.MCPQuestion
+
+::: roomkit.tools.MCPAnswer
+
 ::: roomkit.tools.compose_tool_handlers
 
 ## Per-Call Context
