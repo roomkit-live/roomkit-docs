@@ -805,7 +805,7 @@ no configuration needed:
   the conversation's working set — since this is the part that costs full tool
   schemas.
 
-On a provider that can hold a tool declared but unseen (Anthropic, `AIProvider.supports_deferred_tools`), the hidden catalogue is declared that way (`defer_loading`) from the first round, and `find_tools` makes its matches callable by reference: the tool list does not change within the turn, so the provider's prompt cache holds across the reveal (RFC §6.4). A skill's gated tools are held the same way until `activate_skill` opens them. A hidden tool the model calls by its name, without a search, is made visible by that call's result, a failure included, so the model can correct its arguments. The declaration holds from one turn to the next as well: the tools a room's first turn showed stay the ones shown, and a tool an earlier turn opened (revealed, used, unlocked) stays held. Its reference rode a tool result the next turn's history does not replay, so the turn starts with a short exchange of its own, placed after the history and before the input: a `find_tools` call (or, without Tool Search, an `activate_skill` call for each active skill that gates one) whose result references the tools it reopens. The exchange is the turn's context only, never stored, delivered or counted as a call, a standalone instruction neither reads nor keeps the room's declaration, a provider a router hands the generation to that cannot hold tools gets them declared instead of the exchange, and the history stays in the cache where a new tool list would rewrite it all. Anthropic behind a `base_url` (a proxy or a gateway) holds nothing, since what it forwards to may not accept the form, and a provider a router hands the generation to that cannot hold a tool receives the tools the turn made callable, declared plainly.
+On a provider that can hold a tool declared but unseen (Anthropic, `AIProvider.supports_deferred_tools`), the hidden catalogue is declared that way (`defer_loading`) from the first round, and `find_tools` makes its matches callable by reference: the tool list does not change within the turn, so the provider's prompt cache holds across the reveal (RFC §6.4). A skill's gated tools are held the same way until `activate_skill` opens them. A hidden tool the model calls by its name, without a search, is made visible by that call's result once the tool answered it, a failure included, or when the arguments do not fit its schema, so the model can correct its call; any other refused call shows nothing. The declaration holds from one turn to the next as well: the tools a room's first turn showed stay the ones shown, and a tool an earlier turn opened (revealed, used, unlocked) stays held. Its reference rode a tool result the next turn's history does not replay, so the turn starts with a short exchange of its own, placed after the history and before the input: a `find_tools` call (or, without Tool Search, an `activate_skill` call for each active skill that gates one) whose result references the tools it reopens. The exchange is the turn's context only, never stored, delivered or counted as a call, a standalone instruction neither reads nor keeps the room's declaration, a provider a router hands the generation to that cannot hold tools gets them declared instead of the exchange, and the history stays in the cache where a new tool list would rewrite it all. Anthropic behind a `base_url` (a proxy or a gateway) holds nothing, since what it forwards to may not accept the form, and a provider a router hands the generation to that cannot hold a tool receives the tools the turn made callable, declared plainly.
 
 Tool Search never hides a tool orchestration injected: a handoff
 (`handoff_conversation`), a delegation (`delegate_task`, a supervisor's tools)
@@ -831,11 +831,12 @@ nothing reveals nothing, so what an earlier search revealed stays.
 A hidden tool the model calls by its exact name, skipping `find_tools`, is
 recovered for that call, and stays revealed only once the tool answered it
 (served, failed, or its result withheld by an `ON_TOOL_CALL` hook), as the
-sticky re-exposure above keeps any tool used. A call refused before the tool
-ran (a `BEFORE_TOOL_USE` block, the handler's `ToolRefusedError`, arguments
-that do not fit its schema), or one nothing served, reveals nothing, neither
-for the next round nor for the next turns, and leaves every other reveal of
-its round as it was.
+sticky re-exposure above keeps any tool used. Arguments that do not fit its
+schema reveal it for the rest of the turn, so the model can correct them, and
+not for the next turns. Any other refusal (a `BEFORE_TOOL_USE` block, the
+handler's `ToolRefusedError`), or a call nothing served, reveals nothing,
+neither for the next round nor for the next turns, and leaves every other
+reveal of its round as it was.
 
 The record is scoped per room and kept in memory; after a process restart it is
 rebuilt once per room from the channel's own persisted tool-call events, so a
