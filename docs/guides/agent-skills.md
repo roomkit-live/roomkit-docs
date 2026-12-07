@@ -588,3 +588,14 @@ skills/
 ```
 
 See the [agent_skills.py example](https://github.com/roomkit-live/roomkit/blob/main/examples/agent_skills.py) for a complete runnable demo.
+
+## Keeping a local model's conversation cache warm
+
+On a text AI channel, set `capability_prompt=""` to identify the skill and MCP
+section for providers that support incremental system updates. You can also
+put application-owned catalogue guidance in this string. Keep operator and
+agent instructions in `system_prompt`. RoomKit still sends the complete
+canonical request, including all active rules and the currently allowed tools.
+A compatible provider can append a catalogue change after earlier messages.
+Changing operator instructions, compacting history or editing a previous
+message can still require rebuilding the cache.
