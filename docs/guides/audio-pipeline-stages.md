@@ -308,6 +308,23 @@ agc = SimpleAGCProvider(AGCConfig(target_level_dbfs=-12.0))
 pipeline = AudioPipelineConfig(agc=agc)
 ```
 
+In Rust, set `agc_config` on the voice channel's pipeline to select the same
+reference controller. Supply `agc` to use an external provider instead.
+
+```rust
+use roomkit::voice::pipeline::{AgcConfig, AudioPipelineConfig};
+
+let pipeline = AudioPipelineConfig {
+    agc_config: Some(AgcConfig { target_level_dbfs: -12.0, ..Default::default() }),
+    ..Default::default()
+};
+```
+
+In the Rust `voice_channel` example, set `VOICE_AGC=simple` or, with the
+`webrtc-agc` feature, `VOICE_AGC=webrtc` for the local-audio provider's WebRTC AGC2.
+Set `DEBUG_TAPS_DIR` to record the same microphone input before gain
+(`01_raw`), after gain (`03_post_agc`), and after optional denoising (`04_post_denoiser`).
+
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `target_level_dbfs` | `-3.0` | Target output level in dBFS |
