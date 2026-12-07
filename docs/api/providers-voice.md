@@ -22,6 +22,8 @@
 
 ::: roomkit.voice.stt.STTProvider
 
+::: roomkit.voice.stt.DiarizationSession
+
 ::: roomkit.voice.stt.MockSTTProvider
 
 ::: roomkit.voice.STTLanguageLock
