@@ -4464,6 +4464,11 @@ Key properties:
 - **Frames are pre-AEC.** Echo cancellation is per-session and applied
   downstream, so a detector should detach for the duration of a call.
 
+`WakeWordListener` waits for a phrase on such a source, and
+`SherpaOnnxWakeWordDetector.kroko_fr(["salut marcel"])` recognizes French
+phrases chosen at run time, locally and with no training
+(`examples/wake_word.py`).
+
 `MockCaptureSource` drives the whole path with no device. See the
 [Shared Microphone Capture guide](guides/shared-mic-capture.md) and
 `examples/shared_mic_capture.py`.

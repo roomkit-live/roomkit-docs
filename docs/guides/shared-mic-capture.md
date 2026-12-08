@@ -134,29 +134,99 @@ boundary to split them on, and inventing one would need word-level timestamps
 the detector does not have. Providers handle the address form well. Treat it as
 intended rather than filtering it.
 
-## Detecting the wake word
+## Waiting for a wake phrase
 
-Detection is the application's job, not RoomKit's — the source is agnostic
-about what decides. One caveat is worth recording, because it costs a day to
-rediscover.
+`WakeWordListener` does all of the above for a wake word: it subscribes to the
+source, runs a detector on a thread of its own, works out the mark from the
+moment the phrase began, and detaches before the call.
 
-**Transcribing the segment and searching the text for the trigger does not
-work.** Measured on Whisper: constrained to French, foreign trigger words are
-Frenchified — "hey jarvis" comes out "et j'arvisse", "ok kit" becomes "ok
-quitte", a homophone that cannot be told apart from the word for *leave*.
-Unconstrained, the model is sequence-to-sequence and interprets the segment
-globally, picking one language for it: "hey jarvis tu fais quoi de beau" comes
-back as "And I'll see what you do." — the trigger phrase is simply gone from
-the text.
+```python
+from roomkit.voice import LocalMicSource, SherpaOnnxWakeWordDetector, WakeWordListener
 
-What works is an **acoustic fingerprint**, with no transcription at all: run
-the VAD segment through the Whisper *encoder* alone (the tiny int8 encoder is
-12 MB; the 97 MB decoder is never loaded), compare the embedding against
-enrolled prototypes with cosine DTW, and threshold on a calibrated score.
-Measured over 11 positives and 8 negatives, leave-one-out: 82% recall at 100%
-precision, roughly 20 ms per segment, independent of language and spelling.
-Log-mel features must use the Slaney scale — HTK puts Whisper out of
-distribution and it returns noise.
+mic = LocalMicSource(sample_rate=24000)
+mic.start()
+detector = SherpaOnnxWakeWordDetector.kroko_fr(["salut marcel"])
+listener = WakeWordListener(mic, detector)
+
+while True:
+    wake = await listener.listen()
+    session = await channel.start_session(
+        room_id, participant_id, connection=None,
+        metadata=wake.session_metadata(),
+    )
+    ...  # until the session ends
+```
+
+Each `listen()` starts with fresh state. Cancel it to stop listening. It raises
+`RuntimeError` if the source is closed, and what the detector raised if it
+failed. `pre_roll_ms` (500 by default) is the audio kept before the phrase.
+
+### French phrases chosen at run time
+
+`SherpaOnnxWakeWordDetector.kroko_fr` takes any French phrase, with no model to
+train and no voice to record:
+
+```bash
+pip install roomkit[sherpa-onnx]
+python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
+```
+
+The model's weights are for noncommercial use. It transcribes the microphone
+on the CPU (about 6 % of one core) and compares how the words *sound* with how
+each phrase sounds, so "Dit Syrie" is heard as "dis siri".
+
+Choose a phrase of two words or more that nobody says by accident.
+`SherpaOnnxWakeWordDetector.validate_phrase(text)` checks one as it is typed,
+without loading the model: it raises `ValueError` for a phrase that is too
+short or holds anything but words.
+
+Measured with the default settings:
+
+| Recordings | Result |
+|---|---|
+| 264 of the phrase itself (11 phrases, synthetic voices) | 232 heard |
+| 264 of a near phrase ("salut martial" for "salut marcel") | 9 accepted |
+| 2.4 hours of real French speech, all 11 phrases at once | 3 false wakes, all on the single word "ordinateur" |
+
+If a phrase is missed, raise `SherpaOnnxWakeWordConfig(max_distance=...)` above
+0.125; near phrases then wake it more often.
+
+### A detector of your own
+
+For another language or engine, subclass `WakeWordDetector`:
+
+```python
+from roomkit.voice import AudioFrame, WakeWordDetection, WakeWordDetector
+
+
+class MyDetector(WakeWordDetector):
+    @property
+    def name(self) -> str:
+        return "mine"
+
+    def process(self, frame: AudioFrame, stream: str) -> WakeWordDetection | None:
+        ...  # WakeWordDetection(phrase, elapsed_ms) once the phrase is complete
+
+    def reset(self, stream: str) -> None:
+        ...  # forget the stream
+```
+
+`elapsed_ms` is the audio from the start of the phrase to the end of this frame:
+the listener places the mark with it.
+
+**Searching a Whisper transcript for the phrase does not work.** Constrained to
+French, Whisper Frenchifies foreign words: "hey jarvis" comes out "et
+j'arvisse", "ok kit" becomes "ok quitte". Unconstrained, it picks one language
+for the whole segment: "hey jarvis tu fais quoi de beau" comes back as "And I'll
+see what you do.", without the phrase.
+
+For a phrase in any language that the user records a few times, an **acoustic
+fingerprint** works with no transcription: run the VAD segment through the
+Whisper *encoder* alone (the tiny int8 encoder is 12 MB), compare the embedding
+with the recordings by cosine DTW, and threshold on a calibrated score. Measured
+over 11 positives and 8 negatives, leave-one-out: 82% recall at 100% precision,
+roughly 20 ms per segment. Log-mel features must use the Slaney scale: HTK puts
+Whisper out of distribution and it returns noise.
 
 ## Testing
 
@@ -178,8 +248,9 @@ await channel.start_session(room_id, "user", None,
 
 ## Example
 
-`examples/shared_mic_capture.py` runs the full path against Gemini Live. Its
-trigger is deliberately trivial — the first speech segment opens a session — so
-that it demonstrates the capture primitive without dragging in a detection
-stack. Say a whole sentence in one breath: the assistant answers the question
-instead of asking you to repeat it.
+`examples/wake_word.py` waits for a phrase you type, opens a Gemini Live call
+and listens again once you have said goodbye. Say the phrase and the request in
+one breath: the assistant answers the request.
+
+`examples/shared_mic_capture.py` shows the source, the mark and the replay
+without a detector: the first speech segment opens a session.

@@ -51,6 +51,20 @@ for a complete runnable script.
 
 ::: roomkit.voice.capture.MockCaptureSource
 
+## Wake words
+
+::: roomkit.voice.wake.WakeWordListener
+
+::: roomkit.voice.wake.WakeWord
+
+::: roomkit.voice.wake.WakeWordDetector
+
+::: roomkit.voice.wake.WakeWordDetection
+
+::: roomkit.voice.wake.SherpaOnnxWakeWordDetector
+
+::: roomkit.voice.wake.SherpaOnnxWakeWordConfig
+
 ## The subscriber contract
 
 Fan-out is synchronous on the capture thread — that is what keeps echo
