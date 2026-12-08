@@ -116,6 +116,8 @@ Install with: `pip install roomkit[realtime-openai]`
 
 ::: roomkit.providers.openai.IntegratorReasoning
 
+::: roomkit.providers.openai.LiveDelegationPolicy
+
 ### xAI Grok Realtime
 
 ```python

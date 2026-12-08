@@ -709,6 +709,57 @@ See the [Reasoning Delegation guide](reasoning-delegation.md) for the
 integrator mode. `ON_REALTIME_DELEGATION` fires for both modes with the
 delegation id and its target (`"hosted"` or `"integrator"`).
 
+### Tell the live model what its backend can do
+
+The live model never sees the backend's tools. It only knows what its
+instructions say: told nothing, it can answer "I'm putting it on" without
+delegating anything. `LiveDelegationPolicy` adds that section after the system
+prompt, in both delegation modes:
+
+```python
+from __future__ import annotations
+
+from roomkit.providers.openai import (
+    HostedReasoning,
+    LiveDelegationPolicy,
+    OpenAILiveProvider,
+)
+
+provider = OpenAILiveProvider(
+    api_key="sk-...",
+    delegation=HostedReasoning(model="gpt-5.6-terra"),
+    delegation_policy=LiveDelegationPolicy(
+        delegate_when=["The user asks about an order, even to check a detail."],
+        do_not_delegate_when=["The user asks for our opening hours: 9 to 5."],
+        guidance="Say one short sentence while the work runs.",
+    ),
+)
+```
+
+| Field | What it does |
+|---|---|
+| `backend_tools` | Your own lines in place of the list made from the session's tools |
+| `delegate_when` | Requests to hand over, added to the built-in ones |
+| `do_not_delegate_when` | Requests the live model answers itself |
+| `guidance` | How to behave around the delegated work, added last |
+
+With no argument, the policy lists the session's tools, each with the first
+sentence of its description. When `reconfigure()` changes the prompt or the
+tools, the new section is appended. `LiveDelegationPolicy().render(tools)`
+returns the text, to read or log it.
+
+Prefer `backend_tools` to the list as soon as a session has more than a few
+tools, one line per group ("Music: find and play anything, pause, skip"): the
+live model hands over more of the requests. Name in `delegate_when` a request
+that does not sound like one, such as a goodbye when the backend has the tool
+that hangs up. The backend needs its own instruction to call it, in
+`HostedReasoning(instructions=...)`. `backend_tools` is required when
+[Tool Search](#tool-search-with-fixed-declarations) hides the catalogue: the list would otherwise
+name only the search tools.
+
+Keep the system prompt to who the assistant is and how it sounds. Without a
+policy, RoomKit sends your system prompt alone.
+
 ### provider_config keys
 
 `codec` (`pcm`, `pcmu`, `pcma`) and `history` (a list of `{"role", "text"}`
