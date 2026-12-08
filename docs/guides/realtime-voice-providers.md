@@ -1775,8 +1775,11 @@ await channel.reconfigure_session(
 )
 
 # End session
-await channel.end_session(session.id)
+await channel.end_session(session)
 ```
+
+To end a session after a silence, at a longest duration, or when the model hangs
+up, see [Ending a Call](voice-session-ending.md).
 
 **State machine**: `CONNECTING → ACTIVE → ENDED`
 

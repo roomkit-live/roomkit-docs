@@ -12,6 +12,10 @@
 
 ::: roomkit.voice.VoiceSessionState
 
+::: roomkit.voice.SessionEnding
+
+::: roomkit.voice.SessionEndReason
+
 ::: roomkit.voice.AudioChunk
 
 ::: roomkit.voice.TranscriptionResult
