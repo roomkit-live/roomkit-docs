@@ -95,6 +95,7 @@ Voice isn't bolted on -- it's a full `Channel` implementation with:
 - Task status — every delegation is followed on `kit.status_bus` (`pending`, then `completed` or `failed`), and `TaskStatusTool` (`task_status`) lets an agent check its room's tasks while it keeps talking, and `CancelTaskTool` (`cancel_task`) lets it stop one the person no longer wants (`kit.cancel_task()` for a host); a result's hand-back names its task (`task_id`, `agent_id`, `task_status` in its metadata); a task that did not complete says why, by one code of a closed list (`max_rounds`, `timeout`, `cancelled`, `error`...) in its hand-back, `ON_TASK_COMPLETED`, the status bus and `task_status`, never by a provider's message — see [Why a task did not complete](guides/agent-delegation.md#why-a-task-did-not-complete); a worker's tool says how far its task got with `post_task_progress()`, and every AI channel's turn carries the room's tasks and their progress in its notes, so the agent answers "how far is it?" without a tool call — see [Following tasks](guides/agent-delegation.md#following-tasks)
 - `setup_realtime_vision()` — inject video/screen vision into voice sessions with dedup
 - `inject_image()` — put a picture in the model's own context (Gemini Live, OpenAI Realtime)
+- A tool's screenshot reaches the model whole: a handler's result of text and images goes to GPT-Live's hosted backend, OpenAI Realtime on `gpt-realtime-2.1` and Gemini Live 3.8 as images, and to any other provider as text with `[image]` marks (`supports_tool_result_images`, `submit_tool_parts`). See [a tool that returns an image](guides/realtime-voice-providers.md#a-tool-that-returns-an-image).
 - Task delivery via `inject_text()`: a delegation's result reaches the model of a notified channel that hosts one (RealtimeVoiceChannel, RealtimeAudioVideoChannel, a ConferenceChannel with a realtime model plugged in) with the `system` intent, under any delivery strategy
 - Gemini schema cleaning — tool schemas auto-stripped of unsupported fields (`$schema`, `additionalProperties`, `default`, `title`). `Optional[X]` and other typed `anyOf` / `oneOf` fold to one branch, an `allOf` gathers the fields of all its branches; a union (`oneOf`, `anyOf`, `allOf`) that only narrows an object ("give `url` or `path`") leaves the object whole, with the fields its branches add, and `required` names only the properties that survive. A type JSON Schema leaves implied (`properties` or `items` on an untyped node) is written out, and an array without `items` gets `items: {}`, as `list[Any]` does. An `enum` of numbers or booleans (`Literal[1, 2, 3]`), which Gemini cannot hold, is listed in the parameter's description instead, the parameter keeping its type (or taking the one its values share), and a `null` member makes it `nullable`; a declaration the SDK still refuses raises a `ProviderError` naming the tool
 - Gemini streaming STT on `gemini-3.5-transcribe-live` — a dedicated recogniser over the Live API, with interim and final transcripts, automatic language detection across 85+ locales and custom-vocabulary biasing. The batch `GeminiSTTProvider` stays the one for finished recordings, where seeing the whole file buys speaker turns and timestamps in one pass. See [STT providers](guides/stt-tts-providers.md#gemini-transcribe-cloud-api-streaming).
@@ -113,12 +114,13 @@ Voice isn't bolted on -- it's a full `Channel` implementation with:
 
 #### Images in the Conversation
 
-Two different things carry a picture into a voice session, and the choice matters:
+Three different things carry a picture into a voice session, and the choice matters:
 
 | | What travels | When to use it |
 |---|---|---|
 | `inject_image()` | The image itself, in the model's own context | The model should look at the picture and reason about it directly |
 | `setup_realtime_vision()` | A vision model's *text* description, via `inject_text(silent=True)` | Continuous screen or camera feeds, where a described frame is enough and dedup matters |
+| A tool's result of text and images | The image itself, as the call's answer, where the provider's model reads it | The model asked to look, and a tool takes the picture ([details](guides/realtime-voice-providers.md#a-tool-that-returns-an-image)) |
 
 ```python
 await channel.inject_image(

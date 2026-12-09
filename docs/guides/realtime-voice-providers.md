@@ -83,9 +83,9 @@ channel = RealtimeVoiceChannel(
 | `output_sample_rate` | `24000` | Provider → client sample rate |
 | `transport_sample_rate` | `None` | Transport rate; auto-resamples if mismatched |
 | `emit_transcription_events` | `True` | Create RoomEvents from transcriptions |
-| `tool_handler` | `None` | `async (name: str, args: dict) -> str` — optional when Tool objects are passed via `tools` |
+| `tool_handler` | `None` | `async (name: str, args: dict) -> str` (or text and images, [below](#a-tool-that-returns-an-image)) — optional when Tool objects are passed via `tools` |
 | `mute_on_tool_call` | `False` | Mute mic while a tool runs: it stays muted until the last call in flight ends |
-| `tool_result_max_length` | `16384` | Max chars of a tool result the model reads: a handler's, a refusal, a Tool Search result, a skill reference. An activated skill's instructions and a complete schema read with `list_tools(name=...)` are never cut |
+| `tool_result_max_length` | `16384` | Max chars of a tool result the model reads: a handler's, a refusal, a Tool Search result, a skill reference. An activated skill's instructions and a complete schema read with `list_tools(name=...)` are never cut, nor the images of a result |
 
 Every tool call, whatever door it came through (the provider's function call, a
 call recovered from speech, a reasoning backend's call), is served the same way:
@@ -218,6 +218,44 @@ something (a fresh token, say), the channel has already ended the session, and
 the new provider connection serves no one. A participant who comes back after
 that is a new session (RFC §12.2), started with `start_session()` on the
 connection it comes back on.
+
+### A tool that returns an image
+
+A handler may return text and images (`list[AITextPart | AIImagePart]`), as a
+text agent's does: a screenshot, say, with a line on what it shows. Whether the
+model sees the image depends on the provider:
+
+| Provider | What the model reads |
+|---|---|
+| OpenAI GPT-Live with `HostedReasoning` | The image, in the backend's function output |
+| OpenAI Realtime on `gpt-realtime-2.1` or `gpt-realtime-2.1-mini` | The text as the function output, then the image in a message, before it answers |
+| Gemini Live on the 3.8 models | The image, as a part of the function response |
+| Any other | The text, each image an `[image]` mark |
+
+A provider says which with `supports_tool_result_images`. `tool_result_max_length`
+bounds the text only: the images are kept. `ON_TOOL_CALL` hooks receive what the
+model receives, the parts or the text with its marks. OpenAI Realtime reads PNG
+and JPEG images only, and OpenAI Realtime and Gemini Live take `data:` URIs only;
+any other image reaches the model as its mark, and a warning is logged.
+
+```python
+import base64
+
+from roomkit.providers.ai import AIImagePart, AITextPart
+
+
+async def handle_tool(name: str, arguments: dict) -> list[AITextPart | AIImagePart]:
+    png = base64.b64encode(capture_screen()).decode("ascii")
+    return [
+        AITextPart(text="The screen, captured now."),
+        AIImagePart(url=f"data:image/png;base64,{png}", mime_type="image/png"),
+    ]
+```
+
+A provider of your own declares `supports_tool_result_images` and implements
+`submit_tool_parts(session, call_id, parts)`, which must put each image in front
+of the model before it answers the call. Without them, its `submit_tool_result`
+receives the text with its marks.
 
 ---
 
