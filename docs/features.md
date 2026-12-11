@@ -4475,6 +4475,35 @@ phrases chosen at run time, locally and with no training
 [Shared Microphone Capture guide](guides/shared-mic-capture.md) and
 `examples/shared_mic_capture.py`.
 
+#### Audio Focus (Lowering the Other Applications)
+
+A local session shares the speakers with every other application on the
+machine: the person talks over the music, and the agent is heard under it.
+`AudioFocus` lowers them while a session lasts and brings them back when it
+ends, the transient audio focus a phone gives a call:
+
+```python
+from roomkit.voice import AudioFocus
+from roomkit.voice.backends import LocalAudioBackend
+
+focus = AudioFocus(MyDucking())                  # your platform's DuckingProvider
+transport = LocalAudioBackend(audio_focus=focus) # each session holds it
+
+await focus.request("wake-word")                 # lowered as the phrase ends
+```
+
+Key properties:
+
+- **Holders are counted.** The first request lowers, the last abandon restores,
+  so a wake word and the session it opens hand over without the sound coming
+  back in between.
+- **A failure is the provider's.** A refused lowering fails no session:
+  `request()` returns `False` and `focus.error` says why.
+- **The provider guarantees the rest**: never the agent's own voice, the others
+  back when the process ends, nothing changed when it cannot lower them.
+
+See the [Audio Focus guide](guides/audio-focus.md).
+
 ---
 
 ### Voice test bench

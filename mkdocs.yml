@@ -100,6 +100,7 @@ nav:
           - SIP Voice Backend: guides/sip-backend.md
           - WebTransport Backend: guides/webtransport-backend.md
           - Shared Microphone Capture: guides/shared-mic-capture.md
+          - Audio Focus: guides/audio-focus.md
           - Audio Bridging: guides/audio-bridge.md
       - Video:
           - Overview: guides/video-overview.md
