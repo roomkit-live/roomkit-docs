@@ -79,6 +79,8 @@ PBX/SIP Trunk                    SIPVoiceBackend
 | `plc` | `bool` | `True` | Replace confirmed-lost packets with concealment PCM, keeping the inbound stream temporally continuous. Effective only with `skip_audio_gaps`. |
 | `playout` | `bool` | `False` | Deliver inbound audio on a steady clock through an adaptive jitter buffer (depth tracks measured jitter). `jitter_prefetch` only applies when this is off. |
 | `playout_max_delay_ms` | `int` | `200` | Upper bound on the adaptive playout depth — the most latency it may add to absorb jitter. |
+| `pacer_prebuffer_ms` | `float` | `80` | How much outbound PCM to collect locally before paced playback. Also bounds the initial wait in milliseconds. |
+| `pacer_jitter_headroom_ms` | `float` | `60` | How far to lead wall time while sending RTP. |
 | `rtp_inactivity_timeout` | `float` | `30.0` | Seconds of RTP silence before forcing session disconnect (0 to disable). |
 
 ## X-header routing
@@ -284,6 +286,21 @@ await backend.disconnect(session)
 # SIP BYE is sent, RTP session is closed, session state → ENDED
 ```
 
+For an agent saying goodbye on a Realtime channel, `wait_idle` returns
+when the response has reached the transport. Keep the SIP leg open until
+the paced audio has drained, with one timeout covering both waits.
+
+```python
+try:
+    async with asyncio.timeout(2):
+        await channel.wait_idle(session.room_id)
+        await backend.wait_playback(session)  # the SIP VoiceSession
+except TimeoutError:
+    pass
+finally:
+    await backend.disconnect(session)
+```
+
 ### Network expiry
 
 The SIP backend also ends sessions that never establish inbound RTP
@@ -360,6 +377,20 @@ The backend allocates RTP ports sequentially in pairs (RTP + RTCP) starting at `
 
 For production, ensure your firewall allows UDP traffic on the configured port range.
 
+## Outbound pacing
+
+For a live model delivering about 100 ms of audio at a time, try
+`pacer_prebuffer_ms=220` and `pacer_jitter_headroom_ms=20`. This leaves
+room for a late chunk and adds some startup latency. The SIP backend
+paces the initial audio in 20 ms frames, including short replies that
+end during prefill. The local buffer absorbs variation in model output.
+The headroom controls how much audio is sent ahead to the peer.
+
+The final SIP statistics count `gaps` between inbound audio callbacks
+more than 40 ms apart. These can reflect network or local scheduling
+delays. Check receiver reports for packet loss and the outbound pacer
+for underruns separately.
+
 ## Jitter buffer tuning
 
 The SIP backend uses a packet-level jitter buffer in the RTP bridge to smooth out network timing variations. The defaults are tuned for low-latency voice AI (start playout immediately, tolerate small jitter), but you can adjust them for different network conditions:
@@ -419,10 +450,13 @@ backend = SIPVoiceBackend(
 )
 ```
 
-Diagnostics: the periodic per-session stats line (DEBUG) and the final stats
-line on hangup (INFO) both include `concealed=N` — the number of lost packets
-replaced by concealment. See `examples/voice_sip_packet_loss.py` for a
-runnable demo.
+Both the periodic statistics (DEBUG) and final statistics (INFO) include
+`concealed=N`, the number of inbound frames replaced by concealment.
+With adaptive playout a packet can arrive too late for playback and still
+count as received. At hangup, compare `late_dropped` with `rtp_lost`
+(inbound sequence loss) when available. The `RR` fields describe the
+opposite direction, as reported by the peer. See
+`examples/voice_sip_packet_loss.py` for a runnable demo.
 
 Requires `aiortp >= 0.5.0` and `aiosipua >= 0.4.2` (0.5.0 also accounts for
 RFC 4733 telephone-events in loss detection, so DTMF digits are never
@@ -490,7 +524,10 @@ answer is supported: transport audio uses the channel's bounded input buffer
 until the provider is ready. Started events are published only once both sides
 are connected. Provider callbacks (including tools and greeting audio) wait
 until the transport, binding and authorization context are ready, then replay
-in arrival order. The startup journal is bounded to 2 MiB of audio and 500
+in arrival order. Full-duplex streams skip leading silent audio while
+waiting for the transport so the listener does not hear the ring duration
+again as silence. Pauses within a greeting remain intact.
+The startup journal is bounded to 2 MiB of audio and 500
 events; overflow fails the join instead of emitting a clipped greeting. A fatal
 provider error also aborts the pending join immediately. Cancellation discards
 the journal before any queued tool can execute.
@@ -506,3 +543,21 @@ participants or tenants.
 
 A runnable example using mock peers is
 [`examples/realtime_deferred_connection.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_deferred_connection.py).
+
+## Blind transfer of an outbound call
+
+Resolve and authorize the destination in the application before sending a
+REFER on a connected outbound leg. The peer dials the new destination.
+Keep the original call open while waiting for the final NOTIFY.
+
+```python
+code = await backend.blind_transfer(session, "sip:desk@example.org", timeout=30)
+if code is not None and 200 <= code < 300:
+    await backend.disconnect(session)
+```
+
+A busy destination can return 486. Check the original session before resuming.
+A timeout or a lost dialog returns `None` because the transfer outcome is
+unknown. Each dialog allows a single attempt, since the progress notification
+identifies only the dialog. Requires a transport with REFER support such as
+aiosipua 0.7.1.

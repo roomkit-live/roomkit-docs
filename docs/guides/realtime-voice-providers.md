@@ -705,6 +705,9 @@ Install with `pip install roomkit[realtime-openai]` (the `websockets` extra).
   events. The provider groups transcript deltas per speaker and closes a turn
   after `turn_gap_ms` of quiet; that is when the final transcription and
   `on_response_end` fire. Partial transcriptions carry deltas for both roles.
+  When a channel closes during a user turn, GPT-Live publishes the input
+  already received as a final transcription. Await `channel.end_session(session)`
+  before reading the final transcript, including after a remote SIP hangup.
 - **A pipeline VAD is observation only.** Its events still reach
   `ON_SPEECH_START` / `ON_SPEECH_END`, but they never interrupt the model, and
   `InterruptionConfig` has no effect.
