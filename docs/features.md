@@ -1273,7 +1273,7 @@ kit in one shutdown that every caller shares (RFC §12.10.4). Its contract:
      kit opened), a read raises `KitClosedError`, not the store's
      `RuntimeError`. Work a read starts (a source's health check) is no read.
    - The teardown calls (`cancel_delivery`, `cancel_task`,
-     `disconnect_websocket`, `disconnect_voice`, `disconnect_video`, `leave`,
+     `disconnect_websocket`, `disconnect_voice`, `leave`,
      `unsubscribe_room`, `unsubscribe_websocket`) return doing nothing: the
      close tears down what they would.
 2. **What has not started is cut at once.** A delivery queued in a room's lane
