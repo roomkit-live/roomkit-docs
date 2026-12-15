@@ -557,7 +557,9 @@ if code is not None and 200 <= code < 300:
 ```
 
 A busy destination can return 486. Check the original session before resuming.
-A timeout or a lost dialog returns `None` because the transfer outcome is
-unknown. Each dialog allows a single attempt, since the progress notification
+A timeout or a lost dialog returns `None`. A peer that refuses the REFER
+itself (403, 405, 501...) also returns `None`, and only after the whole
+`timeout`: the SIP stack does not report a REFER's final response. So `None`
+never means the transfer may have happened; only a 2xx confirms it. Each dialog allows a single attempt, since the progress notification
 identifies only the dialog. Requires a transport with REFER support such as
 aiosipua 0.7.1.

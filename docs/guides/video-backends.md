@@ -239,7 +239,7 @@ sessions = backend.video.list_sessions("room-1")
 
 `AudioVideoChannel` subscribes to both: it fires `ON_SESSION_STARTED` for every call and `ON_VIDEO_SESSION_STARTED` / `ON_VIDEO_SESSION_ENDED` once per call with video.
 
-The video methods that used to sit on the backend itself (`get_video_session()`, `list_video_sessions()`, `on_video_received()`, `add_video_tap()`, `send_video()`, `send_video_sync()`, `request_keyframe()`, `set_video_passthrough()`, `video_capabilities`) still work and emit a `DeprecationWarning`; use `backend.video` instead.
+The video methods that used to sit on the backend itself (`get_video_session()`, `list_video_sessions()`, `on_video_received()`, `add_video_tap()`, `send_video()`, `send_video_sync()`, `request_keyframe()`, `set_video_passthrough()`, `video_capabilities`) were removed in 0.123.0: call them on `backend.video`, where `get_video_session()`, `list_video_sessions()` and `video_capabilities` are `get_session()`, `list_sessions()` and `capabilities`.
 
 ## RTP vs SIP video backend
 
