@@ -43,7 +43,7 @@ The complete agent, with a local LLM through llama.cpp and RNNoise, is
 | `zipformer-en-kroko-2025-08-06` | `SherpaOnnxSTTConfig` | 57 MB | Streaming STT, English, Kroko |
 | `zipformer-fr-kroko-2025-08-06` | `SherpaOnnxSTTConfig` | 57 MB | Streaming STT, French, Kroko (1.5 s tail padding) |
 | `nemotron-3.5-asr-streaming-0.6b-560ms-int8` | `SherpaOnnxSTTConfig` | 475 MB | Streaming STT, multilingual, Nemotron 3.5; detects the language, `stream_language="fr"` fixes it |
-| `parakeet-tdt-0.6b-v3-int8` | `SherpaOnnxSTTConfig` | 487 MB | Offline STT, 25 European languages, Parakeet TDT v3 |
+| `parakeet-tdt-0.6b-v3-int8` | `SherpaOnnxSTTConfig` | 488 MB | Offline STT, 25 European languages, Parakeet TDT v3 |
 | `whisper-tiny.en-int8` | `SherpaOnnxSTTConfig` | 104 MB | Offline STT, English, Whisper tiny.en |
 | `whisper-base-int8` | `SherpaOnnxSTTConfig` | 161 MB | Offline STT, multilingual, Whisper base; detects the language, `language="fr"` fixes it |
 | `moonshine-tiny-en-2026-02-27` | `SherpaOnnxSTTConfig` | 30 MB | Offline STT, English, Moonshine v2 tiny; about 0.05 s per sentence on a CPU |
@@ -66,11 +66,15 @@ ends, behind a VAD; the streaming ones write partials as the person speaks.
 Each entry was run once before it went in: the French Piper voice, for
 instance, is transcribed word for word by Parakeet and Kroko.
 
-`python -m roomkit.local_models list` prints the same table and marks the
-models already downloaded; `--kind sherpa-onnx-tts` narrows it to one config.
+`python -m roomkit.local_models list` compares the hashes recorded at download
+time with your installed RoomKit catalog. It works offline. A `*` marks
+a current download and a `!` marks a model that needs an update. The command
+below the table updates just those models. Use `--kind sherpa-onnx-tts` to
+limit the list to speech synthesis.
+
 From Python, `list_local_models()` returns them as `LocalModel`s (name,
-kind, description, size, files, voices), and `is_downloaded()` says which are
-there:
+kind, description, size, files, voices). `is_downloaded()` returns `True`
+only for current downloads.
 
 ```python
 from roomkit.local_models import SHERPA_ONNX_TTS, is_downloaded, list_local_models
@@ -84,9 +88,16 @@ for model in list_local_models(SHERPA_ONNX_TTS):
 `download` fetches each file, checks it against its pinned SHA-256 and extracts
 the archives, in a staging directory renamed into place only when complete: an
 interrupted download leaves nothing half-written, and a file that does not
-match is refused. A model already there is skipped, so the command is safe to
-re-run. When RoomKit pins newer files for a model, the old copy reads as not
-downloaded and the next `download` replaces it.
+match is refused. The command skips current copies and replaces outdated ones
+after verifying the new files.
+
+If a download fails with a SHA-256 mismatch, check for a RoomKit update.
+Publishers sometimes replace an archive under the same name. After upgrading
+RoomKit, retry the download. For Kokoro, run the following command.
+
+```bash
+python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0
+```
 
 Models live in `$ROOMKIT_MODELS_DIR` when it is set, else in
 `~/.cache/roomkit/models` (`$XDG_CACHE_HOME/roomkit/models`). Every command and
@@ -117,12 +128,12 @@ and wins over the model's settings:
 SherpaOnnxSTTConfig.from_local_model("zipformer-en-2023-06-26", provider="cuda", num_threads=4)
 ```
 
-It never touches the network. A model that is not downloaded raises
-`ModelNotDownloadedError`, whose message is the command that downloads it:
+It works offline. A missing or outdated model raises `ModelNotDownloadedError`.
+The message includes the command to download the files.
 
 ```
-Local model 'ten-vad' is not downloaded in /home/me/.cache/roomkit/models.
-Download it once, while online: python -m roomkit.local_models download ten-vad
+Local model 'ten-vad' is not downloaded in /home/me/.cache/roomkit/models. Run this command while online.
+python -m roomkit.local_models download ten-vad
 ```
 
 A name that does not exist, or a model for another config (`ten-vad` given to
