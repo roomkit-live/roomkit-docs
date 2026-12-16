@@ -477,7 +477,12 @@ stt = SherpaOnnxSTTProvider(
 | `whisper` | No | Yes | Whisper-family models |
 | `moonshine` | No | Yes | Moonshine v2 (`encoder_model.ort`, `decoder_model_merged.ort`): small and fast English models |
 
-When streaming is not supported, VoiceChannel uses VAD to segment speech and calls `transcribe()` on each complete utterance.
+With a local VAD, `VoiceChannel` retains the native stream on streaming
+transducers. For offline models, the default `stt_mode="auto"` uses
+[provisional text from growing audio](stt-tts-providers.md#live-previews-with-a-batch-stt-provider).
+Each new preview replaces the preceding one. Only the recognition of the
+complete utterance reaches the room. Use `stt_mode="batch"` for one call
+per utterance or manual batch mode for dictation.
 
 ---
 
@@ -565,7 +570,9 @@ By hand, `model_type="kitten"` takes the same files as Kokoro (`model`, `voices`
 
 [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) is a 600M-parameter FastConformer-TDT model with excellent accuracy (6.34% average WER). It supports **25 European languages** with automatic language detection, punctuation, and capitalization.
 
-> **Note:** Parakeet TDT is an **offline model** — it does not support streaming. In the voice pipeline, VAD segments speech into utterances, then each utterance is transcribed in a single batch call. Latency depends on utterance length and hardware.
+> Parakeet TDT is an **offline model**. RoomKit can obtain previews by
+> repeating inference during speech. Use `stt_mode="batch"` to conserve CPU
+> or handle turns longer than the adapter's default 30-second limit.
 
 ### Download the model
 

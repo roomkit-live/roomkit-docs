@@ -61,8 +61,11 @@ The complete agent, with a local LLM through llama.cpp and RNNoise, is
 | `smart-turn-v3.2-cpu` | `SmartTurnConfig` | 9 MB | Smart Turn v3.2, CPU build (int8) |
 | `smart-turn-v3.2-gpu` | `SmartTurnConfig` | 32 MB | Smart Turn v3.2, fp32 build for `provider="cuda"` |
 
-The offline STT models (Parakeet, Whisper, Moonshine) transcribe each utterance once it
-ends, behind a VAD; the streaming ones write partials as the person speaks.
+With a local VAD, `VoiceChannel` automatically obtains
+[live previews](stt-tts-providers.md#live-previews-with-a-batch-stt-provider)
+from offline Sherpa-ONNX models (Parakeet, Whisper, Moonshine) and confirms
+the whole utterance at speech end. Set `stt_mode="batch"` for just the
+final pass. Streaming transducers use their native stream by default.
 Each entry was run once before it went in: the French Piper voice, for
 instance, is transcribed word for word by Parakeet and Kroko.
 

@@ -24,6 +24,15 @@
 
 ## STT (Speech-to-Text)
 
+See [recognition modes and live previews](../guides/stt-tts-providers.md#live-previews-with-a-batch-stt-provider)
+for the default selection rules and when to override them.
+
+::: roomkit.voice.stt.STTMode
+
+::: roomkit.voice.stt.StreamingSTTAdapter
+
+::: roomkit.voice.stt.StreamingSTTConfig
+
 ::: roomkit.voice.stt.STTProvider
 
 ::: roomkit.voice.stt.DiarizationSession

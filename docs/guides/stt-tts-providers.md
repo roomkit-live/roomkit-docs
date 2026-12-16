@@ -19,6 +19,10 @@ class STTProvider(ABC):
     def supports_streaming(self) -> bool: ...
 
     @property
+    def supports_batch_previews(self) -> bool: ...
+        """Whether auto mode may call transcribe repeatedly on growing audio."""
+
+    @property
     def requires_stream_end(self) -> bool: ...
         """Whether the provider needs input to end before confirming a turn."""
 
@@ -392,14 +396,53 @@ Runnable: `examples/voice_deepgram_language_lock.py`.
 
 ## Live previews with a batch STT provider
 
-`StreamingSTTAdapter` wraps a recognizer that accepts a complete PCM
-`AudioChunk` in `transcribe()`. It implements the same `STTProvider` interface
-as a streaming recognizer. Use a local voice activity detector (VAD) so each
-utterance has a clear end.
+Pass your recognizer and a local voice activity detector (VAD) to
+`VoiceChannel`. The channel selects how to recognize each utterance at
+construction. For instance, Sherpa-ONNX Whisper and MLX Audio Cohere
+Transcribe can show live text with the default settings.
 
 ```python
 from roomkit import VoiceChannel
 from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit.voice.stt import STTMode
+
+voice = VoiceChannel(
+    "voice", backend=backend, stt=recognizer,
+    pipeline=AudioPipelineConfig(vad=vad),
+    stt_mode=STTMode.AUTO,
+)
+```
+
+| Python `stt_mode` | Rust `VoiceChannelOptions.stt_mode` | With a local VAD |
+| --- | --- | --- |
+| `"auto"` (default) | `SttMode::Auto` | Prefer the supplied stream. Adapt eligible batch providers that declare `supports_batch_previews`. Otherwise transcribe once at speech end. |
+| `"batch"` | `SttMode::Batch` | Transcribe the complete utterance once, even if the provider also supports streaming. |
+| `"native"` | `SttMode::Native` | Require a usable stream from the supplied provider. |
+| `"adapted"` | `SttMode::Adapted` | Allow repeated passes on a plain batch recognizer even if it hasn't opted in. |
+
+The Python enum accepts the same four values. Rust exports `SttMode` from
+`roomkit::voice`. The choice belongs to the channel. The `streaming` setting
+controls reply delivery independently.
+
+Provider authors can return `True` from the `supports_batch_previews`
+property in Python or `true` from the corresponding trait method in Rust
+when `transcribe` accepts PCM16 prefixes and repeated inference is appropriate.
+The default is false. Check costs and data handling before requesting
+`adapted` on a remote service. Each additional call can incur a charge.
+
+Automatic previews need a local VAD. Continuous input keeps the supplied
+stream. Manual dictation (`batch_mode=True`) accepts only `auto` and `batch`
+and transcribes on `flush_stt()`. Session-based speaker attribution keeps
+the passage recognizer. The channel rejects incompatible forced modes,
+including `adapted` for a streaming or speaker-labelling recognizer and
+`batch` without a local VAD or manual flush.
+
+### Customizing previews
+
+To change the interval or duration limit, wrap a batch provider
+explicitly. The channel uses an existing adapter as supplied.
+
+```python
 from roomkit.voice.stt import StreamingSTTAdapter, StreamingSTTConfig
 
 stt = StreamingSTTAdapter(
@@ -412,7 +455,8 @@ voice = VoiceChannel(
 ```
 
 By default, the recognizer reads the growing recording after each 600 ms
-of new audio. A slow pass skips intermediate updates and catches up on the
+of new audio. This interval is independent of the VAD silence threshold.
+A slow pass skips intermediate updates and catches up on the
 latest audio. This works well for short commands. Longer utterances cost
 more because each pass processes the recording from the beginning.
 
