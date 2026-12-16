@@ -1103,9 +1103,13 @@ receives text. A direct `say()` call always supplies its text in one operation.
 ### Enabling sentence synthesis in a provider
 
 The Python Phonon, Pocket, Sherpa-ONNX, Qwen3 and NeuTTS providers allow
-separate requests. Vui keeps a whole turn of dialogue together. A provider
-such as the native Rust Phonon implementation that already accepts streaming
-text keeps its own stream.
+separate requests. The Rust Phonon, Pocket TTS, Sherpa-ONNX and llama.cpp
+providers opt into the same adapter. Their standalone
+`synthesize_stream_input` methods still accept raw token fragments. The
+channel gives them complete, approved sentences through `synthesize_stream`.
+
+Gradium and ElevenLabs keep their native text streams when enabled and
+supported by the model. Vui keeps a whole turn of dialogue together.
 
 An engine implementing `synthesize_stream(text, ...)` can opt in with one
 property. In Rust, return `true` from `TtsProvider::supports_sentence_synthesis`.
