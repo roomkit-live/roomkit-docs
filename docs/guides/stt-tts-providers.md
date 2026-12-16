@@ -19,6 +19,10 @@ class STTProvider(ABC):
     def supports_streaming(self) -> bool: ...
 
     @property
+    def requires_stream_end(self) -> bool: ...
+        """Whether the provider needs input to end before confirming a turn."""
+
+    @property
     def supports_language_override(self) -> bool: ...
         """Whether transcribe/transcribe_stream honour a per-call language."""
 
@@ -383,6 +387,62 @@ Where the change lands:
 - **Batch mode** — the next `flush_stt()`.
 
 Runnable: `examples/voice_deepgram_language_lock.py`.
+
+---
+
+## Live previews with a batch STT provider
+
+`StreamingSTTAdapter` wraps a recognizer that accepts a complete PCM
+`AudioChunk` in `transcribe()`. It implements the same `STTProvider` interface
+as a streaming recognizer. Use a local voice activity detector (VAD) so each
+utterance has a clear end.
+
+```python
+from roomkit import VoiceChannel
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit.voice.stt import StreamingSTTAdapter, StreamingSTTConfig
+
+stt = StreamingSTTAdapter(
+    batch_stt,
+    config=StreamingSTTConfig(interval_ms=600, max_segment_ms=30_000),
+)
+voice = VoiceChannel(
+    "voice", backend=backend, stt=stt, pipeline=AudioPipelineConfig(vad=vad)
+)
+```
+
+By default, the recognizer reads the growing recording after each 600 ms
+of new audio. A slow pass skips intermediate updates and catches up on the
+latest audio. This works well for short commands. Longer utterances cost
+more because each pass processes the recording from the beginning.
+
+For a more expensive final model, supply a separate streaming recognizer
+with `StreamingSTTAdapter(batch_stt, preview=streaming_stt)`. It receives
+each new stretch of audio once and sets its own update cadence. Even its
+finals are previews. A failed preview leaves the full recording available
+to the batch recognizer.
+
+Show `ON_PARTIAL_TRANSCRIPTION` as replaceable text. The next update can
+revise any word. At the end of speech the adapter stops previewing and calls
+`batch_stt.transcribe()` on the complete recording. Only this final can
+reach the room. An empty final withdraws the preview. A short utterance
+may have only a final.
+
+When using `transcribe_stream()` directly, feed one utterance of PCM16 audio
+at a consistent sample rate and channel count. Exhaust the iterator or set
+`is_final=True` on the last chunk. The adapter rejects audio beyond
+`max_segment_ms` so a missing boundary cannot grow the buffer indefinitely.
+An empty stream produces no results. Continuous input without a VAD is
+refused by `VoiceChannel`. Manual batch mode runs only the complete pass.
+
+The adapter warms up and closes both providers. A per-call language is
+available only when both support it. The reported language comes from the
+recognizer that produced the result. Speaker labels that must persist
+across utterances require a session-scoped diarization provider.
+
+In Rust, use `StreamingSttAdapter::new(batch_stt, Default::default())?`
+from `roomkit::voice` for prefix decoding. To use a separate recognizer,
+set `preview` to `Some(streaming_stt)` in `StreamingSttAdapterOptions`.
 
 ---
 
