@@ -1055,6 +1055,84 @@ the errors.
 
 ---
 
+## Speaking a reply as text arrives
+
+When an agent streams a reply, the voice channel can start speaking before
+the agent finishes writing. The channel needs a voice backend. Pass the
+provider directly and let the channel choose how to deliver text.
+
+```python
+from roomkit import VoiceChannel
+from roomkit.voice.tts import TTSMode
+
+voice = VoiceChannel("voice", backend=backend, tts=engine)
+# To wait for the full reply on a different channel
+briefing = VoiceChannel("briefing", backend=other_backend, tts=other_engine,
+                        tts_mode=TTSMode.BATCH)
+```
+
+The same choice is available in Rust.
+
+```rust
+use roomkit::voice::{TtsMode, VoiceChannel, VoiceChannelOptions};
+
+let options = VoiceChannelOptions {
+    backend: Some(backend),
+    tts: Some(engine),
+    tts_mode: TtsMode::Auto,
+    ..Default::default()
+};
+let voice = VoiceChannel::new(channel_id, options)?;
+```
+
+| Python `tts_mode` | Rust `VoiceChannelOptions.tts_mode` | Text sent to the engine |
+| --- | --- | --- |
+| `"auto"` (default) | `TtsMode::Auto` | Prefer the supplied text stream. Otherwise adapt a provider that allows sentence requests. All others receive the whole reply once. |
+| `"native"` | `TtsMode::Native` | Require `supports_streaming_input`. |
+| `"adapted"` | `TtsMode::Adapted` | Authorize a separate call to `synthesize_stream` per approved sentence, even without automatic opt-in. Requires a provider without streaming text input. |
+| `"batch"` | `TtsMode::Batch` | Send the full reply once, including to providers with a text stream. |
+
+Every forced mode requires a synthesizer. The channel rejects incompatible
+modes when constructed. The choice belongs to that channel and leaves the
+provider and speech recognition settings unchanged.
+
+**Audio can stream even in batch mode.** An engine can take complete text
+and yield PCM as it generates speech. The setting controls when the engine
+receives text. A direct `say()` call always supplies its text in one operation.
+
+### Enabling sentence synthesis in a provider
+
+The Python Phonon, Pocket, Sherpa-ONNX, Qwen3 and NeuTTS providers allow
+separate requests. Vui keeps a whole turn of dialogue together. A provider
+such as the native Rust Phonon implementation that already accepts streaming
+text keeps its own stream.
+
+An engine implementing `synthesize_stream(text, ...)` can opt in with one
+property. In Rust, return `true` from `TtsProvider::supports_sentence_synthesis`.
+
+```python
+@property
+def supports_sentence_synthesis(self) -> bool:
+    return True
+```
+
+The default is false. Each sentence can incur a separate charge. Only opt
+in when multiple calls can share the same turn context and voice. If a
+provider implements only `synthesize()`, the opt-in also enables the default
+audio stream for inline `data:audio/wav;base64,...` clips containing
+uncompressed mono PCM16. It removes the WAV header and preserves the sample
+rate. Remote URLs, encoded speech and nonempty context are rejected.
+Implement `synthesize_stream` for other source formats and decode to PCM16
+before yielding audio.
+
+`StreamingTTSAdapter` in Python and `StreamingTtsAdapter` in Rust consume
+complete sentences. The voice channel splits the text, runs the speech
+hooks and applies its sentence budget once. If the hook drops a sentence,
+the engine never sees it. The adapter sends the approved sentences in order,
+forwards audio as it arrives and emits a single end marker for a nonempty
+audio stream. Keep the sample rate and channel count constant. Cancellation
+closes the active stream and a failed request is never replayed.
+
 ## TTS Provider ABC
 
 ```python
@@ -1075,13 +1153,16 @@ class TTSProvider(ABC):
     @property
     def supports_streaming_input(self) -> bool: ...
 
+    @property
+    def supports_sentence_synthesis(self) -> bool: ...
+
     async def synthesize(self, text, *, voice=None) -> AudioContent:
         """Batch synthesis — full text in, complete audio out."""
 
-    async def synthesize_stream(self, text, *, voice=None) -> AsyncIterator[AudioChunk]:
+    async def synthesize_stream(self, text, *, voice=None, context=None) -> AsyncIterator[AudioChunk]:
         """Streaming output — yields audio chunks as they're generated."""
 
-    async def synthesize_stream_input(self, text_stream, *, voice=None) -> AsyncIterator[AudioChunk]:
+    async def synthesize_stream_input(self, text_stream, *, voice=None, context=None) -> AsyncIterator[AudioChunk]:
         """Streaming input — accepts async text stream, yields audio."""
 
     async def warmup(self) -> None:

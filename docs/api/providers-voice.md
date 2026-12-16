@@ -207,6 +207,13 @@ See the [Rime guide](../guides/rime.md) for utterance boundaries and language se
 
 ::: roomkit.voice.tts.TTSProvider
 
+See [Speaking a reply as text arrives](../guides/stt-tts-providers.md#speaking-a-reply-as-text-arrives)
+for delivery modes, opt-in and the inline WAV contract.
+
+::: roomkit.voice.tts.TTSMode
+
+::: roomkit.voice.tts.StreamingTTSAdapter
+
 ::: roomkit.voice.tts.MockTTSProvider
 
 ### Voices and Dialogue

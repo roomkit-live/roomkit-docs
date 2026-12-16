@@ -4092,6 +4092,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 
 | Provider | Features | Dependency |
 |----------|----------|------------|
+| [`StreamingTTSAdapter`](guides/stt-tts-providers.md#speaking-a-reply-as-text-arrives) | `VoiceChannel` prefers streaming text input, adapts opted-in engines per approved sentence and otherwise sends the complete reply. Select delivery with `tts_mode`. | Core |
 | `ElevenLabsTTSProvider` | Streaming synthesis on Eleven v4 / v4 Turbo and earlier models, streaming text input over WebSocket, expressive audio tags, request stitching, voice listing | `roomkit[elevenlabs]` |
 | `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `roomkit[websocket]` (streaming) |
 | `GeminiTTSProvider` | Generative speech on `gemini-3.8-flash-tts` by default, natural-language style direction, inline audio tags, 30 voices, 80+ languages. About a second to first audio — for prompts and messages, not live turn-taking | `roomkit[gemini]` |
