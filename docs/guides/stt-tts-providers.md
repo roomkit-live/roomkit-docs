@@ -439,8 +439,8 @@ including `adapted` for a streaming or speaker-labelling recognizer and
 
 ### Customizing previews
 
-To change the interval or duration limit, wrap a batch provider
-explicitly. The channel uses an existing adapter as supplied.
+To change the preview interval or the recording limit, wrap a batch
+provider explicitly. The channel uses an existing adapter as supplied.
 
 ```python
 from roomkit.voice.stt import StreamingSTTAdapter, StreamingSTTConfig
@@ -463,19 +463,23 @@ more because each pass processes the recording from the beginning.
 For a more expensive final model, supply a separate streaming recognizer
 with `StreamingSTTAdapter(batch_stt, preview=streaming_stt)`. It receives
 each new stretch of audio once and sets its own update cadence. Even its
-finals are previews. A failed preview leaves the full recording available
-to the batch recognizer.
+finals are previews. A failed preview leaves the utterance to the batch
+recognizer.
 
 Show `ON_PARTIAL_TRANSCRIPTION` as replaceable text. The next update can
-revise any word. At the end of speech the adapter stops previewing and calls
-`batch_stt.transcribe()` on the complete recording. Only this final can
-reach the room. An empty final withdraws the preview. A short utterance
-may have only a final.
+revise any word. At the end of speech the channel stops the previews, lets
+a preview pass under way finish, and calls `transcribe()` once on the
+segment the VAD cut, with no deadline. Only this recognition can reach the
+room. An empty one withdraws the preview. A short utterance may have only
+that final.
 
 When using `transcribe_stream()` directly, feed one utterance of PCM16 audio
 at a consistent sample rate and channel count. Exhaust the iterator or set
-`is_final=True` on the last chunk. The adapter rejects audio beyond
-`max_segment_ms` so a missing boundary cannot grow the buffer indefinitely.
+`is_final=True` on the last chunk; the adapter's own complete pass is then
+the final. Past `max_segment_ms` it records and previews no more, so a
+missing boundary cannot grow the buffer indefinitely, and refuses that pass
+with `ValueError`. In `VoiceChannel` a longer utterance is still recognized
+whole, from the VAD's segment.
 An empty stream produces no results. Continuous input without a VAD is
 refused by `VoiceChannel`. Manual batch mode runs only the complete pass.
 

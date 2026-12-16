@@ -234,6 +234,12 @@ kit.leave(session)
   └─ Idle loop cancelled
 ```
 
+An asynchronous avatar (`is_async` true, such as `AnamAvatarProvider`)
+delivers its frames to the first video call of its channel only. A later
+call keeps its audio but never receives that avatar's frames, even once the
+first call has ended: give each call a fresh avatar instance, on a channel
+of its own.
+
 ## Echo Cancellation
 
 When avatar audio plays through the caller's speaker and feeds back into their microphone, AEC (Acoustic Echo Cancellation) prevents false barge-in interruptions:
