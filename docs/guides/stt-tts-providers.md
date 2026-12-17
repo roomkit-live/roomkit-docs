@@ -468,8 +468,8 @@ recognizer.
 
 Show `ON_PARTIAL_TRANSCRIPTION` as replaceable text. The next update can
 revise any word. At the end of speech the channel stops the previews, lets
-a preview pass under way finish, and calls `transcribe()` once on the
-segment the VAD cut, with no deadline. Only this recognition can reach the
+a preview pass under way finish (closing the channel cuts it instead), and
+calls `transcribe()` once on the segment the VAD cut, with no deadline. Only this recognition can reach the
 room. An empty one withdraws the preview. A short utterance may have only
 that final.
 
