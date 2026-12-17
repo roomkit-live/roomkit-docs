@@ -653,7 +653,7 @@ ai = AIChannel(
 )
 ```
 
-The streaming loop emits `StreamEvent` objects: `StreamTextDelta`, `StreamThinkingDelta`, `StreamToolCallDelta`, `StreamToolCall`, and `StreamDone`. Tools are executed concurrently via `asyncio.gather()`.
+The streaming loop emits `StreamEvent` objects: `StreamTextDelta`, `StreamThinkingDelta`, `StreamToolCallDelta`, `StreamToolCall`, and `StreamDone`. After the round is announced, the channel [schedules its local calls](#concurrent-tool-execution).
 
 `StreamToolCallDelta` carries one fragment of a call's arguments as the model composes them, so a long composition is observable while it happens; `StreamToolCall` still follows and remains the unit of execution and persistence.
 
@@ -896,17 +896,77 @@ The same two settings exist on `RealtimeVoiceChannel` and `ConferenceRealtimeCon
 
 ## Concurrent Tool Execution
 
-When the AI requests multiple tool calls in a single round, they are executed concurrently via `asyncio.gather()`:
+`AIChannel` and `Agent` run independent local calls in parallel by default.
+Use `tool_concurrency` when a model can request several actions on the same
+resource in one round. The host chooses the policy by tool name.
+
+| Policy | When the call can run |
+| --- | --- |
+| Unlisted or `"parallel"` | Alongside other independent calls. |
+| `"sequential"` | After all earlier local calls in this round finish. Later calls in this round wait for it. |
+| An `ExclusiveToolGroup` instance | When no other call holds that group, including calls from other rooms and channels sharing the instance. |
+
+For example, assume `provider` and `tools` are your provider and registered
+tools. Give every operation that touches the same desktop one shared group.
 
 ```python
-# If the AI calls get_weather("Paris") and get_weather("London") simultaneously:
-# Both execute in parallel, results returned together
+from roomkit import Agent
+from roomkit.tools import ExclusiveToolGroup
+
+desktop = ExclusiveToolGroup()
+agent = Agent(
+    "assistant",
+    provider=provider,
+    tools=tools,
+    tool_concurrency={
+        "click": desktop,
+        "type_text": desktop,
+        "screenshot": desktop,
+        "save_checkpoint": "sequential",
+    },
+)
 ```
 
-Each tool call is independently subject to:
-1. **Policy check** — blocked tools return an error message
-2. **Skill gating** — tools from unactivated skills are blocked
-3. **Telemetry** — each call gets its own `SpanKind.LLM_TOOL_CALL` span
+Suppose the model requests `click`, `type_text`, `lookup`, `save_checkpoint`
+and `screenshot` in that order. The click and lookup can overlap. Typing
+waits for the click and can start while the lookup is still running.
+The checkpoint waits for all three. The screenshot waits for the checkpoint.
+The model and `AFTER_TOOL_ROUND` receive results in call order, even when
+the lookup finishes first.
+
+In Rust, clone a single group for all tools that use the desktop. Pass
+the options to `AiChannel::new` or use them as `AgentOptions::ai`.
+
+```rust
+use roomkit_ai::{AiChannelOptions, ToolConcurrency};
+
+let desktop = ToolConcurrency::exclusive();
+let options = AiChannelOptions {
+    tool_concurrency: [
+        ("click".into(), desktop.clone()),
+        ("type_text".into(), desktop.clone()),
+        ("screenshot".into(), desktop),
+        ("save_checkpoint".into(), ToolConcurrency::Sequential),
+    ].into(),
+    ..AiChannelOptions::default()
+};
+```
+
+Use a separate group for each independent desktop. A group protects one
+call at a time within the process (one event loop in Python). Calls from
+different turns can interleave between actions. To keep a whole sequence
+together, expose it as one tool. Avoid waiting for another call that needs
+the same group while holding it.
+
+Scheduling happens before the usual policy, skill and argument checks.
+Each call keeps its own hooks and telemetry. Waiting for a group or an
+earlier call leaves the full [handler timeout](#tool-call-timeout) available.
+A failure or cancellation releases the group. The turn's existing limits
+still apply. `changes_state` controls repeat detection separately.
+
+This setting applies to calls that the AI channel executes locally. The
+provider controls calls it serves itself. Streaming and non-streaming
+providers use the same round boundary.
 
 ## Testing
 
