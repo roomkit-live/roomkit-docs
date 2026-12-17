@@ -1092,6 +1092,93 @@ For voice callbacks and delegation, see [Scheduling live tool calls](realtime-vo
 A live session can replace a pending result. Only an agent managing the
 next model request can also replace earlier results in its replay.
 
+## Refresh the model’s view between tool calls
+
+A voice-operated desktop can prepare a screen image during speech, then
+replace it after a click. A robot can use the same mechanism with a camera.
+Set `observations` on an `Agent` or `AIChannel`. The default is off.
+
+```python
+from roomkit import Agent, ModelObservation, ObservationPolicy, ObservationRequest
+
+# The capture task replaces each entry with a newer, immutable sample.
+latest: dict[tuple[str | None, str], ModelObservation] = {}
+
+
+async def observe(request: ObservationRequest) -> ModelObservation | None:
+    return latest.get((request.room_id, request.channel_id))
+
+
+latest[("demo", "operator")] = ModelObservation(
+    source="screen", sequence=42, description="Finder — Documents"
+)
+operator = Agent(
+    "operator", provider=provider, tools=tools, tool_handler=handle,
+    observations=ObservationPolicy(observe, invalidate_after=frozenset({"click"})),
+    steer_room_turns=True,
+)
+```
+
+In Rust, supply the same policy in the channel options or `AgentOptions::ai`.
+
+```rust
+use roomkit_ai::{AiChannelOptions, ModelObservation, ObservationPolicy};
+
+let mut views = ObservationPolicy::new(|request| async move {
+    if request.room_id.as_str() != "demo" || request.channel_id.as_str() != "operator" {
+        return None;
+    }
+    // A real source can await a newer frame using request.previous_sequence.
+    let mut view = ModelObservation::new(42);
+    view.description = "Finder — Documents".into();
+    Some(view)
+});
+views.invalidate_after.insert("click".into());
+let options = AiChannelOptions { observations: Some(views), ..Default::default() };
+```
+
+| Generation | Source returns | What the model sees |
+| --- | --- | --- |
+| Opening request | 42, Documents | The instruction and view 42 |
+| After a served click | 42, Documents | The tool result alone, since 42 expired |
+| After a new capture | 43, RBC | The conversation, tool results and view 43 |
+
+The callback runs once per generation, including the first. It can await
+a frame when `needs_fresh` is true. `served_tools` lists successful local
+calls in order. An absent view or a timeout (default two seconds) leaves
+the request without an observation. An invalidated sequence stays expired
+through missing frames. Failed and provider-served calls leave it alone.
+Use a monotonically increasing sequence per source and isolate each room.
+
+Only the description and optional image appear on a trailing user message.
+Treat screen text as untrusted data. Metadata, sequence and capture time
+stay local unless the application includes them in the description.
+The provider and any configured fallback can receive the image. Retries
+reuse it. History, compaction and tool events do not contain the injected
+message. Keep screenshots out of ordinary tool results if they must remain
+ephemeral. The existing `tool_invalidation` mapping acts on those results
+independently.
+
+### Select frames and handle speech
+
+`roomkit.video.FrameSelection` accepts speech onset, action and request by
+default. A host can opt into `change` when a local filter detects a meaningful
+difference. Check the selection before running `VideoPipeline.process_vision`.
+No background upload or timer starts when a policy is created.
+
+For a voice-controlled agent, use one `roomkit.voice.SpeechGate` per session.
+At speech onset call `token = gate.begin()` and prepare the next view. Save
+`gate.revision` when planning starts. Before dispatch, await
+`gate.wait(revision)` and discard the action if it returns false.
+Commit a nonempty transcript with `gate.commit(token, text)`, deliver it
+through the room with `steer_room_turns=True`, then call `gate.resume(token)`
+as soon as the instruction is accepted. Empty transcripts only resume.
+Call `gate.stop()` on an explicit stop and cancel any pending driver work.
+The gate cannot undo input that already reached a device.
+
+The [voice desktop example](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/voice-desktop.md)
+combines these components with local OCR, Dock accessibility and a visible mouse.
+
 ## Testing
 
 Use `MockAIProvider` for deterministic tool calling tests:
