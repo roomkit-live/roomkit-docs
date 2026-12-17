@@ -653,7 +653,7 @@ ai = AIChannel(
 )
 ```
 
-The streaming loop emits `StreamEvent` objects: `StreamTextDelta`, `StreamThinkingDelta`, `StreamToolCallDelta`, `StreamToolCall`, and `StreamDone`. After the round is announced, the channel [schedules its local calls](#concurrent-tool-execution).
+The streaming loop emits `StreamEvent` objects: `StreamTextDelta`, `StreamThinkingDelta`, `StreamToolCallDelta`, `StreamToolCall`, and `StreamDone`. By default, the channel [schedules its local calls](#concurrent-tool-execution) once it finishes reading the stream. You can [start selected reads during generation](#early-read-only-tools).
 
 `StreamToolCallDelta` carries one fragment of a call's arguments as the model composes them, so a long composition is observable while it happens; `StreamToolCall` still follows and remains the unit of execution and persistence.
 
@@ -965,8 +965,61 @@ A failure or cancellation releases the group. The turn's existing limits
 still apply. `changes_state` controls repeat detection separately.
 
 This setting applies to calls that the AI channel executes locally. The
-provider controls calls it serves itself. Streaming and non-streaming
-providers use the same round boundary.
+provider controls calls it serves itself.
+
+## Early Read-Only Tools
+
+Use `early_tools` when a lookup can safely run while the provider is still
+writing the rest of its response. The default is an empty set. Choose tools
+whose reads are safe even if the user cancels or the provider fails. A
+completed read cannot be undone.
+
+For example, give an agent two independent catalogue lookups and a tool
+that saves the selection. Assume all three tools are already registered in
+`tools`. The same option works on `AIChannel`.
+
+```python
+agent = Agent(
+    "assistant",
+    provider=provider,
+    tools=tools,
+    early_tools={"lookup_price", "lookup_stock"},
+    tool_concurrency={"save_selection": "sequential"},
+)
+```
+
+In Rust, configure `AiChannelOptions` or the `ai` field of `AgentOptions`.
+
+```rust
+use roomkit_ai::{AiChannelOptions, ToolConcurrency};
+
+let options = AiChannelOptions {
+    early_tools: ["lookup_price".into(), "lookup_stock".into()].into(),
+    tool_concurrency: [("save_selection".into(), ToolConcurrency::Sequential)].into(),
+    ..AiChannelOptions::default()
+};
+```
+
+If the model requests `lookup_price`, `lookup_stock`, then `save_selection`,
+each lookup can start when its complete `StreamToolCall` arrives. The two
+lookups can overlap each other and the rest of the stream. The save waits
+for the stream and both lookups. If the model puts the save first, *all*
+three calls wait for the stream to finish.
+
+The first ineligible local call holds every subsequent local call until
+the ordinary round boundary. An early call must be declared in this request
+and run in parallel. Exclusive and sequential tools, tools flagged
+`changes_state`, incomplete arguments, duplicate IDs and calls beyond the
+round cap are ineligible. Argument deltas alone never start a handler.
+Whole-response providers, turns with token or cost budgets and final rounds
+forced by the loop keep the usual timing.
+
+The start marker, policy checks and per-call hooks can now happen while
+the provider is streaming. Timeouts still apply to each handler. Pending
+reads join the first concurrent batch. The next request and the single
+`AFTER_TOOL_ROUND` hook see results in model order. If the stream fails
+or the turn is cancelled, RoomKit cancels pending reads, keeps completed
+outcomes and sends no follow-up request for that round.
 
 ## Testing
 
