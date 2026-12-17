@@ -1079,11 +1079,14 @@ acting and request a fresh observation when confirmation matters.
 
 Explore the [interactive timeline in French](../demos/desktop-observations.fr.html) to compare four recorded runs and step through a late observation.
 
-Run [the desktop example](https://github.com/roomkit-live/roomkit/blob/main/examples/desktop_observations.py)
-with `uv run python examples/desktop_observations.py` in the Python checkout.
-It uses the real tool loop with a simulated provider and desktop. The
-scripted model requests verification itself. Invalidation never automatically
-repeats an action.
+Run either example from the root of its SDK checkout. Both use the real
+tool loop with a simulated provider and desktop. The scripted model requests
+verification itself. Invalidation never automatically repeats an action.
+
+| Example | Command | What to look for |
+| --- | --- | --- |
+| [Python](https://github.com/roomkit-live/roomkit/blob/main/examples/desktop_observations.py) | `uv run python examples/desktop_observations.py` | Compare all four timelines and the results seen by the round hook and the model. |
+| [Rust](https://github.com/roomkit-live/roomkit-rs/blob/main/examples/desktop_observations.rs) | `cargo run --example desktop_observations` | Follow the third variant from the original tool event through the model's verification. |
 
 ## Testing
 
