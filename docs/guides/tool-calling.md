@@ -1021,6 +1021,70 @@ reads join the first concurrent batch. The next request and the single
 or the turn is cancelled, RoomKit cancels pending reads, keeps completed
 outcomes and sends no follow-up request for that round.
 
+## Invalidate Observations After a Write
+
+Suppose the user asks the agent to open Alice’s contact and verify the
+heading. Reading the window gives `Contacts`. Looking up Alice in the
+directory gives `Alice #42`. A click opens the contact but only acknowledges
+dispatch. The title from before the click can no longer prove what is on screen.
+
+```python
+agent = Agent(
+    "assistant",
+    provider=provider,
+    tools=tools,
+    early_tools={"read_window", "lookup"},
+    tool_concurrency={"click": "sequential"},
+    tool_invalidation={"click": {"read_window"}},
+)
+```
+
+```rust
+use roomkit_ai::{AiChannelOptions, ToolConcurrency};
+
+let options = AiChannelOptions {
+    early_tools: ["read_window".into(), "lookup".into()].into(),
+    tool_concurrency: [("click".into(), ToolConcurrency::Sequential)].into(),
+    tool_invalidation: [("click".into(), ["read_window".into()].into())].into(),
+    ..AiChannelOptions::default()
+};
+```
+
+| Call | Actual result in the round hook | Next request to the model |
+| --- | --- | --- |
+| First `read_window` | Contacts | `[stale_tool_result]` and a request to read again |
+| `lookup` | Alice #42 | Alice #42 |
+| `click` | ack | ack |
+| Subsequent `read_window` after the click | Alice | Alice |
+
+Only a **served local writer** invalidates observations. Each entry maps a
+writer to the names of the reads it invalidates. The empty mapping is the
+default. A writer with targets always waits for generation to finish, even
+if included in `early_tools`. Use `changes_state=True` separately to reset the
+repeat guard after a successful write.
+
+Invalidation covers successful reads from earlier rounds in this turn,
+earlier calls in the same round and calls in the same concurrent batch.
+A slow capture can arrive after the click and still show the old screen.
+An explicit sequential barrier or a shared exclusive group orders a later
+read after the write. A later round can also read afresh.
+
+RoomKit replaces the stale payload, including images, while keeping the
+call id, success status and position. Observers and stored events keep the
+actual result. A refused or failed write leaves earlier observations alone.
+Provider-served calls, other turns, previous conversation history and
+external caches are outside this policy. It cannot detect a manual change
+on the desktop or guarantee an action happened. Recheck the target before
+acting and request a fresh observation when confirmation matters.
+
+Explore the [interactive timeline in French](../demos/desktop-observations.fr.html) to compare four recorded runs and step through a late observation.
+
+Run [the desktop example](https://github.com/roomkit-live/roomkit/blob/main/examples/desktop_observations.py)
+with `uv run python examples/desktop_observations.py` in the Python checkout.
+It uses the real tool loop with a simulated provider and desktop. The
+scripted model requests verification itself. Invalidation never automatically
+repeats an action.
+
 ## Testing
 
 Use `MockAIProvider` for deterministic tool calling tests:

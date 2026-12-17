@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoomKit · Ouvre la fiche d’Alice</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5f1;
+        color: #182e2a;
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 1140px;
+        margin: auto;
+        padding: 28px 28px 50px;
+      }
+      header,
+      .row,
+      .controls,
+      .key,
+      .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        padding-bottom: 16px;
+        border-bottom: 1px solid #cfd7ce;
+      }
+      header strong {
+        letter-spacing: -0.7px;
+        font-size: 20px;
+      }
+      .logo {
+        display: inline-block;
+        background: #215e4f;
+        border-radius: 7px 7px 7px 1px;
+        height: 20px;
+        width: 23px;
+        margin-right: 8px;
+        vertical-align: -3px;
+        box-shadow:
+          inset 0 0 0 6px #215e4f,
+          inset 0 0 0 11px #c9f7b7;
+      }
+      header small,
+      .caption,
+      .kicker,
+      button b {
+        font:
+          600 11px/1.5 ui-monospace,
+          SFMono-Regular,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 22px 0 20px;
+        gap: 18px;
+      }
+      h1 {
+        font-size: clamp(26px, 3vw, 39px);
+        letter-spacing: -1.45px;
+        line-height: 1.12;
+        margin: 0 0 9px;
+      }
+      p {
+        margin: 0;
+      }
+      small,
+      .dim,
+      .caption,
+      header small {
+        color: #53675f;
+      }
+      button,
+      input {
+        font: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: none;
+        background: transparent;
+        color: inherit;
+        touch-action: manipulation;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #737cd9;
+        outline-offset: 3px;
+      }
+      .runtime {
+        font-weight: 600;
+        text-align: right;
+        line-height: 1.16;
+        font-size: 32px;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .runtime small {
+        display: block;
+        font:
+          13px/1.65 -apple-system,
+          sans-serif;
+        letter-spacing: 0;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+      }
+      nav button {
+        font-size: 14px;
+        font-weight: 560;
+        text-align: left;
+        border-radius: 11px;
+        border: 1px solid #ccd7cf;
+        padding: 12px 14px;
+      }
+      nav button b {
+        display: block;
+        margin-bottom: 2px;
+        opacity: 0.75;
+      }
+      nav button:hover {
+        background: #e4ece5;
+      }
+      nav button[aria-pressed="true"] {
+        background: #1b493e;
+        color: white;
+        border-color: #1b493e;
+      }
+      nav button[aria-pressed="true"] b {
+        color: #c7ffa6;
+        opacity: 1;
+      }
+      .panel {
+        background: white;
+        border: 1px solid #dbe1da;
+        border-radius: 17px;
+        padding: 20px 23px;
+        margin-top: 13px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.55px;
+        line-height: 1.3;
+        margin: 0;
+      }
+      #explain {
+        max-width: 800px;
+        min-height: 44px;
+      }
+      .key {
+        gap: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        align-self: flex-start;
+      }
+      i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #087557;
+        display: inline-block;
+      }
+      #chart {
+        --label: 149px;
+        position: relative;
+        margin: 14px 0 18px;
+      }
+      .track {
+        position: relative;
+        height: 34px;
+        margin-left: var(--label);
+        background:
+          repeating-linear-gradient(90deg, #e6ebe6 0 1px, transparent 1px 16.66666%), #fbfcfa;
+        border-right: 1px solid #e6ebe6;
+      }
+      .name {
+        position: absolute;
+        right: 100%;
+        width: var(--label);
+        line-height: 34px;
+        font-size: 13px;
+        font-weight: 550;
+        color: #183f35;
+      }
+      .name small {
+        font-size: 11px;
+      }
+      .bar {
+        position: absolute;
+        height: 24px;
+        top: 5px;
+        border-radius: 5px;
+        background: var(--fill);
+        color: white;
+        font:
+          600 12px/24px ui-monospace,
+          monospace;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .bar span {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 100%;
+        color: #465c52;
+        padding-left: 7px;
+        font-size: 11px;
+      }
+      .fade {
+        background: #ffffffbb;
+        position: absolute;
+        inset: 0 0 0 auto;
+        pointer-events: none;
+        border-left: 2px solid #184338;
+      }
+      .fade:before {
+        content: "";
+        position: absolute;
+        left: -5px;
+        top: -4px;
+        background: #184338;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .axis {
+        margin-left: var(--label);
+        height: 20px;
+        position: relative;
+        font:
+          11px ui-monospace,
+          monospace;
+        color: #667871;
+      }
+      .axis span {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+      .controls {
+        margin-top: 12px;
+      }
+      .controls button {
+        background: #1b493e;
+        color: white;
+        border-radius: 9px;
+        padding: 9px 13px;
+        font-weight: 600;
+        font-size: 13px;
+        min-width: 109px;
+      }
+      .controls input {
+        width: 100%;
+        accent-color: #245a49;
+      }
+      .controls output {
+        min-width: 68px;
+        text-align: right;
+        font:
+          600 14px ui-monospace,
+          monospace;
+      }
+      #at {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #2d554b;
+        margin: 12px 0 0;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr 1.15fr;
+        gap: 12px;
+      }
+      .grid .panel {
+        padding: 18px;
+        min-width: 0;
+      }
+      .grid h2 {
+        margin: 4px 0 13px;
+      }
+      .window {
+        border: 1px solid #d5ded8;
+        background: #fafbf9;
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .window > div:first-child {
+        padding: 5px 10px;
+        background: #eef1ed;
+        font-size: 11px;
+        color: #506159;
+      }
+      .window i {
+        background: #b2c2b9;
+        margin-right: 3px;
+      }
+      .avatar {
+        background: #d8efdf;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        height: 40px;
+        width: 40px;
+        font-size: 18px;
+        color: #20543e;
+      }
+      .window .row {
+        justify-content: flex-start;
+        padding: 13px;
+        gap: 10px;
+      }
+      .window strong {
+        font-size: 17px;
+      }
+      .window small {
+        display: block;
+        font-size: 12px;
+      }
+      .result {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid #edf0ec;
+        font-size: 13px;
+      }
+      .result:last-of-type {
+        border: 0;
+      }
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 12px;
+      }
+      .result b {
+        text-align: right;
+        font-weight: 550;
+        overflow-wrap: anywhere;
+      }
+      .tag {
+        color: #985312;
+        background: #fff0d6;
+        border-radius: 6px;
+        padding: 2px 6px;
+      }
+      .ok {
+        color: #09754f;
+      }
+      .alert {
+        color: #aa531d;
+      }
+      .note {
+        font-size: 13px;
+        margin-top: 8px;
+        color: #516760;
+      }
+      .detail {
+        background: #163a32;
+        color: #eff9ee;
+        border: 0;
+      }
+      .detail .caption {
+        color: #b9e5ca;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #cbf9b9;
+        line-height: 1.75;
+        padding-top: 5px;
+      }
+      .detail p {
+        font-size: 13px;
+        max-width: 850px;
+        color: #dcf1e3;
+      }
+      footer {
+        padding: 14px 0 0;
+        font-size: 12px;
+        color: #5a6e65;
+      }
+      #jump {
+        color: #1e5c48;
+        text-decoration: underline;
+        font-size: 13px;
+        padding: 0;
+      }
+      button:hover {
+        filter: brightness(1.08);
+      }
+      @media (max-width: 800px) {
+        main {
+          padding: 16px;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid .panel:first-child {
+          grid-column: 1/-1;
+        }
+        .panel {
+          padding: 16px;
+        }
+        nav {
+          grid-template-columns: 1fr 1fr;
+        }
+        .key {
+          display: none;
+        }
+        #chart {
+          --label: 110px;
+        }
+        .name {
+          font-size: 12px;
+        }
+        .name small {
+          display: none;
+        }
+        .intro {
+          grid-template-columns: 1fr;
+        }
+        .runtime {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          text-align: left;
+          font-size: 23px;
+        }
+        .bar {
+          font-size: 10px;
+        }
+        .controls {
+          gap: 7px;
+        }
+        .controls button {
+          padding: 9px;
+          min-width: 92px;
+        }
+        .controls output {
+          min-width: 58px;
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 550px) {
+        .grid {
+          display: block;
+        }
+        .axis span:nth-child(even) {
+          display: none;
+        }
+        header small {
+          font-size: 9px;
+        }
+        nav button {
+          padding: 9px;
+          font-size: 13px;
+        }
+        .bar span {
+          display: none;
+        }
+        .axis span:last-child {
+          transform: translateX(-100%);
+        }
+        #explain {
+          font-size: 14px;
+        }
+        .tools {
+          align-items: start;
+          flex-direction: column;
+        }
+        .bar {
+          font-size: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><span class="logo" aria-hidden="true"></span>RoomKit</strong
+        ><small>Démo locale &nbsp; / &nbsp; boucle d’outils</small>
+      </header>
+      <section class="intro">
+        <div>
+          <h1>« Ouvre la fiche d’Alice. »</h1>
+          <p class="dim">
+            Le clic a été transmis. Comment vérifier quelle fenêtre est réellement affichée ?
+          </p>
+        </div>
+        <div class="runtime"><span id="total"></span><small id="delta"></small></div>
+      </section>
+      <nav aria-label="Comparer les politiques">
+        <button><b>01 · référence</b>Attendre le flux</button
+        ><button><b>02 · anticipation</b>Lire plus tôt</button
+        ><button><b>03 · invalidation</b>Écarter l’ancien titre</button
+        ><button><b>04 · cas limite</b>Lecture tardive</button>
+      </nav>
+      <section class="panel">
+        <div class="row">
+          <p id="explain"></p>
+          <span class="key"><i></i> Trace mesurée · ms</span>
+        </div>
+        <div id="chart"></div>
+        <div class="controls">
+          <button id="play">▶ Rejouer</button
+          ><input
+            type="range"
+            min="0"
+            step="1"
+            aria-label="Position dans le tour"
+            id="time"
+          /><output id="now"></output>
+        </div>
+        <div class="tools">
+          <p id="at"></p>
+          <button id="jump">Voir juste après le clic</button>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <div class="caption">Bureau simulé</div>
+          <h2>Fenêtre active</h2>
+          <div class="window">
+            <div><i></i><i></i><i></i>&nbsp; Contacts</div>
+            <div class="row">
+              <div class="avatar">A</div>
+              <div><strong id="title"></strong><small id="subtitle"></small></div>
+            </div>
+          </div>
+          <p class="note" id="visible"></p>
+        </section>
+        <section class="panel">
+          <div class="caption">AFTER_TOOL_ROUND</div>
+          <h2>Journal du premier lot</h2>
+          <div id="audit"></div>
+          <p class="note" id="auditNote"></p>
+        </section>
+        <section class="panel">
+          <div class="caption">Deuxième requête</div>
+          <h2>Ce que le modèle reçoit</h2>
+          <div id="model"></div>
+          <p class="note" id="reason"></p>
+        </section>
+      </div>
+      <details class="panel detail" open>
+        <summary>Configuration de cette variante</summary>
+        <pre id="config"></pre>
+        <p id="message"></p>
+      </details>
+      <footer>
+        Traces de quatre exécutions de
+        <a
+          style="color: inherit"
+          href="https://github.com/roomkit-live/roomkit/blob/main/examples/desktop_observations.py"
+          ><code>examples/desktop_observations.py</code></a
+        >. RoomKit exécute la boucle et les hooks. Les délais, le modèle et le bureau sont simulés.
+        Le curseur rejoue les événements au ralenti. Aucun accès à l’écran.
+      </footer>
+    </main>
+    <script>
+      // Recorded with examples/desktop_observations.py in the Python SDK.
+      // In order: wait for generation, early reads, invalidation, late delivery.
+      // Each row contains elapsed milliseconds, event name and event value.
+      const traces = [
+        [
+          [4, "stream", ""],
+          [64, "call", "read_window"],
+          [125, "call", "lookup"],
+          [186, "call", "click"],
+          [308, "stream_end", ""],
+          [310, "start", "read_window"],
+          [310, "start", "lookup"],
+          [431, "end", "lookup → Alice #42"],
+          [471, "end", "read_window → Contacts"],
+          [471, "start", "click"],
+          [512, "end", "click → ack"],
+          [515, "audit", "Contacts | Alice #42 | ack"],
+          [515, "model", "Contacts | Alice #42 | ack"],
+          [515, "start", "read_window"],
+          [567, "end", "read_window → Alice"],
+          [567, "audit", "Alice"],
+          [568, "verified", "Alice"],
+        ],
+        [
+          [2, "stream", ""],
+          [63, "call", "read_window"],
+          [64, "start", "read_window"],
+          [125, "call", "lookup"],
+          [126, "start", "lookup"],
+          [187, "call", "click"],
+          [225, "end", "read_window → Contacts"],
+          [247, "end", "lookup → Alice #42"],
+          [308, "stream_end", ""],
+          [309, "start", "click"],
+          [350, "end", "click → ack"],
+          [353, "audit", "Contacts | Alice #42 | ack"],
+          [353, "model", "Contacts | Alice #42 | ack"],
+          [353, "start", "read_window"],
+          [404, "end", "read_window → Alice"],
+          [405, "audit", "Alice"],
+          [406, "verified", "Alice"],
+        ],
+        [
+          [2, "stream", ""],
+          [63, "call", "read_window"],
+          [64, "start", "read_window"],
+          [125, "call", "lookup"],
+          [126, "start", "lookup"],
+          [187, "call", "click"],
+          [225, "end", "read_window → Contacts"],
+          [247, "end", "lookup → Alice #42"],
+          [308, "stream_end", ""],
+          [309, "start", "click"],
+          [349, "end", "click → ack"],
+          [351, "audit", "Contacts | Alice #42 | ack"],
+          [
+            352,
+            "model",
+            "[stale_tool_result] State changed. Read again before relying on this observation. | Alice #42 | ack",
+          ],
+          [352, "start", "read_window"],
+          [403, "end", "read_window → Alice"],
+          [404, "audit", "Alice"],
+          [404, "verified", "Alice"],
+        ],
+        [
+          [2, "stream", ""],
+          [63, "call", "read_window"],
+          [64, "start", "read_window"],
+          [125, "call", "lookup"],
+          [126, "start", "lookup"],
+          [187, "call", "click"],
+          [246, "end", "lookup → Alice #42"],
+          [308, "stream_end", ""],
+          [309, "start", "click"],
+          [350, "end", "click → ack"],
+          [511, "end", "read_window → Contacts"],
+          [513, "audit", "Contacts | Alice #42 | ack"],
+          [
+            513,
+            "model",
+            "[stale_tool_result] State changed. Read again before relying on this observation. | Alice #42 | ack",
+          ],
+          [514, "start", "read_window"],
+          [565, "end", "read_window → Alice"],
+          [566, "audit", "Alice"],
+          [566, "verified", "Alice"],
+        ],
+      ];
+      const $ = (id) => document.getElementById(id),
+        set = (id, v) => ($(id).textContent = v);
+      const end = (r) => r.at(-1)[0],
+        base = end(traces[0]),
+        max = Math.ceil(Math.max(...traces.map(end)) / 100) * 100;
+      const descriptions = [
+        "Les deux lectures commencent ensemble à la fin du flux. Le clic attend leurs résultats. Le modèle voit encore « Contacts » après le changement de fenêtre.",
+        "Les lectures démarrent dès que le modèle a fini de donner leurs arguments. Le clic attend la fin du flux. Le titre « Contacts » reste présent dans la requête suivante.",
+        "Le clic réussi rend le titre « Contacts » obsolète. RoomKit le remplace pour le modèle. La recherche dans l’annuaire reste valable et une nouvelle lecture confirme « Alice ».",
+        "La première capture commence avant le clic et revient après lui. Sans barrière, ces appels sont concurrents. RoomKit écarte l’ancienne capture, même si elle arrive en dernier.",
+      ];
+      const buttons = [...document.querySelectorAll("nav button")];
+      let r,
+        i,
+        spans,
+        raf = 0;
+      const names = [
+        "Flux du modèle",
+        "Lire la fenêtre",
+        "Chercher Alice",
+        "Cliquer",
+        "Vérifier le titre",
+      ];
+      const colors = ["#526298", "#25866f", "#25866f", "#b56435", "#176854"];
+      const eventNames = {
+        stream: "Début de la génération",
+        call: "Appel complet",
+        start: "Démarrage",
+        end: "Résultat",
+        stream_end: "Fin du flux initial",
+        audit: "Le hook reçoit le lot",
+        model: "Le modèle reçoit les résultats",
+        verified: "Titre vérifié",
+      };
+      const find = (e, n = 0) => r.filter((v) => v[1] === e)[n];
+      const ms = (n) => n + " ms";
+      function load(index) {
+        stop();
+        i = index;
+        r = traces[i];
+        buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+        set("explain", descriptions[i]);
+        set("total", ms(end(r)));
+        set(
+          "delta",
+          i === 0
+            ? "Durée de référence"
+            : ms(Math.abs(base - end(r))) +
+                (base >= end(r) ? " de moins" : " de plus") +
+                " que la référence",
+        );
+        const tools = ["read_window", "lookup", "click", "read_window"];
+        spans = [
+          [find("stream")[0], find("stream_end")[0]],
+          ...tools.map((n, j) => [
+            r.filter((e) => e[1] === "start" && e[2] === n).at(j === 3 ? -1 : 0)[0],
+            r.filter((e) => e[1] === "end" && e[2].startsWith(n)).at(j === 3 ? -1 : 0)[0],
+          ]),
+        ];
+        const axis =
+          '<div class="axis">' +
+          Array.from(
+            { length: 7 },
+            (_, k) =>
+              '<span style="left:' + (k * 100) / 6 + '%">' + Math.round((k * max) / 6) + "</span>",
+          ).join("") +
+          "</div>";
+        $("chart").innerHTML =
+          axis +
+          '<div style="position:relative">' +
+          spans
+            .map(
+              ([a, b], k) =>
+                '<div class="track"><div class="name">' +
+                names[k] +
+                '</div><div class="bar" style="--fill:' +
+                colors[k] +
+                ";left:" +
+                (a * 100) / max +
+                "%;width:" +
+                ((b - a) * 100) / max +
+                '%" title="' +
+                a +
+                " – " +
+                ms(b) +
+                '">' +
+                (b - a >= 65 ? ms(b - a) : b - a) +
+                "</div></div>",
+            )
+            .join("") +
+          '<div class="fade" id="fade" style="left:var(--label)"></div></div>';
+        const opts = [
+          "    early_tools=" + (i ? '{"read_window", "lookup"}' : "set()") + ",",
+          "    tool_concurrency=" + (i === 3 ? "{}" : '{"click": "sequential"}') + ",",
+          "    tool_invalidation=" + (i >= 2 ? '{"click": {"read_window"}}' : "{}") + ",",
+        ];
+        set(
+          "config",
+          [
+            'Agent("assistant", provider=model, tools=TOOLS, tool_handler=desktop,',
+            ...opts,
+            ")",
+          ].join("\n"),
+        );
+        set(
+          "message",
+          i >= 2
+            ? "Le texte exact envoyé à la place du titre est « " +
+                find("model")[2].split(" | ")[0] +
+                " » Le modèle scripté demande lui-même la vérification. RoomKit ne reclique pas."
+            : "La vérification est demandée explicitement par le modèle scripté. L’accusé de réception du clic ne prouve pas que la fiche est ouverte.",
+        );
+        $("time").max = end(r);
+        seek(end(r));
+      }
+      function rows(values, stale) {
+        return ["read_window", "lookup", "click"]
+          .map(
+            (name, j) =>
+              '<div class="result"><code>' +
+              name +
+              '</code><b class="' +
+              (j === 0 && stale ? "tag" : "") +
+              '">' +
+              (values ? (stale && j === 0 ? "Obsolète" : values[j]) : "—") +
+              "</b></div>",
+          )
+          .join("");
+      }
+      function seek(t) {
+        $("time").value = t;
+        set("now", ms(t));
+        const click = spans[3][1],
+          done = t >= end(r),
+          opened = t >= click;
+        $("fade").style.left = "calc(var(--label) + (100% - var(--label)) * " + t / max + ")";
+        const latest = r.filter((e) => e[0] <= t).at(-1);
+        set(
+          "at",
+          latest
+            ? eventNames[latest[1]] +
+                (["model", "audit"].includes(latest[1]) ? "" : latest[2] ? " · " + latest[2] : "")
+            : "En attente du premier événement",
+        );
+        set("title", opened ? "Alice" : "Contacts");
+        set("subtitle", opened ? "Fiche de contact · 42" : "Liste des contacts");
+        set(
+          "visible",
+          done
+            ? "La seconde lecture confirme « Alice »."
+            : opened
+              ? "Le bureau a changé. Le modèle attend la vérification."
+              : "Le titre de départ est « Contacts ».",
+        );
+        $("visible").className = done ? "note ok" : "note";
+        const a = find("audit"),
+          m = find("model"),
+          ready = t >= m[0],
+          stale = m[2].startsWith("[stale_tool_result]");
+        $("audit").innerHTML = rows(t >= a[0] ? a[2].split(" | ") : null, false);
+        $("model").innerHTML = rows(ready ? m[2].split(" | ") : null, ready && stale);
+        set(
+          "auditNote",
+          t >= a[0]
+            ? "La lecture a bien réussi. Sa valeur reste dans le journal."
+            : "Le hook attend la fin du lot.",
+        );
+        set(
+          "reason",
+          !ready
+            ? "La requête suivante attend la fin du lot."
+            : stale
+              ? "Le titre est à relire. Le numéro du contact reste valide."
+              : "« Contacts » décrit la fenêtre avant le clic.",
+        );
+        $("reason").className = "note " + (ready ? (stale ? "ok" : "alert") : "");
+      }
+      function stop() {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        set("play", "▶ Rejouer");
+      }
+      $("play").onclick = () => {
+        if (raf) {
+          stop();
+          set("play", "▶ Reprendre");
+          return;
+        }
+        let start = performance.now(),
+          offset = +$("time").value;
+        if (offset >= end(r)) offset = 0;
+        set("play", "Ⅱ Pause");
+        function frame(ts) {
+          const t = Math.min(end(r), offset + Math.max(0, Math.round((ts - start) / 10)));
+          seek(t);
+          if (t >= end(r)) stop();
+          else raf = requestAnimationFrame(frame);
+        }
+        raf = requestAnimationFrame(frame);
+      };
+      $("time").oninput = (e) => {
+        stop();
+        seek(+e.target.value);
+        set("play", "▶ Continuer");
+      };
+      $("jump").onclick = () => {
+        stop();
+        seek(spans[3][1]);
+        set("play", "▶ Continuer");
+      };
+      buttons.forEach((b, j) => (b.onclick = () => load(j)));
+      load(2);
+    </script>
+  </body>
+</html>
