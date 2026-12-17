@@ -186,7 +186,7 @@ for voice in await tts.list_voices(language="fr-CA", gender="female"):
 ```
 
 A TTS can also voice a scripted dialogue in one clip (`synthesize_dialogue`,
-two speakers on Gemini 3.8), and custom voices are made through a
+two speakers on Gemini 3.8, two or three on Gradium, up to four on Fish Audio), and custom voices are made through a
 `VoiceLibrary`: designed from a description, or replicated from a person's
 recording with their recorded consent (`GeminiVoiceLibrary`, RFC §12.2.4). See
 the [STT & TTS Providers guide](guides/stt-tts-providers.md#gemini-tts-cloud-api).
@@ -4098,6 +4098,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 |----------|----------|------------|
 | [`StreamingTTSAdapter`](guides/stt-tts-providers.md#speaking-a-reply-as-text-arrives) | `VoiceChannel` prefers streaming text input, adapts opted-in engines per approved sentence and otherwise sends the complete reply. Select delivery with `tts_mode`. | Core |
 | `ElevenLabsTTSProvider` | Streaming synthesis on Eleven v4 / v4 Turbo and earlier models, streaming text input over WebSocket, expressive audio tags, request stitching, voice listing | `roomkit[elevenlabs]` |
+| [`GradiumTTSProvider`](guides/gradium-dialogue.md) | Single-voice synthesis and streamed dialogues with two or three speakers, timed words and optional separate tracks | `roomkit[gradium]` |
 | `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `roomkit[websocket]` (streaming) |
 | `GeminiTTSProvider` | Generative speech on `gemini-3.8-flash-tts` by default, natural-language style direction, inline audio tags, 30 voices, 80+ languages. About a second to first audio — for prompts and messages, not live turn-taking | `roomkit[gemini]` |
 | `SherpaOnnxTTSProvider` | Local VITS/Piper and Kokoro (`model_type="kokoro"`: 54 voices in nine languages, `lang` for espeak-ng), CPU or CUDA, streaming at the model's rate, multi-speaker. See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxttsprovider) | `roomkit[sherpa-onnx]` |

@@ -1443,6 +1443,10 @@ Grok TTS supports inline tags like `[pause]`, `[laugh]`, `[sigh]` and wrapping t
 
 ## Gradium TTS (Cloud API)
 
+For two or three speakers, see [A two-host radio show with Gradium](gradium-dialogue.md).
+Use `synthesize_dialogue` for a WAV, `synthesize_dialogue_stream` for a streaming mix,
+or `synthesize_dialogue_stream_input` when the script is still being written.
+
 Cloud TTS with streaming input support and fine-grained voice control.
 
 ```python

@@ -367,6 +367,17 @@ tts = GrokTTSProvider(GrokTTSConfig(
 
 Install with: `pip install roomkit[websocket]` (the WebSocket streaming; REST runs on httpx2, in the core)
 
+### Gradium TTS
+
+::: roomkit.voice.tts.GradiumTTSProvider
+
+::: roomkit.voice.tts.GradiumTTSConfig
+
+::: roomkit.voice.tts.GradiumDialogueEvent
+
+See the [Gradium radio show](../guides/gradium-dialogue.md) for complete scripts,
+streaming lines, per-speaker tracks and timed words.
+
 ### Gemini TTS (Google)
 
 ::: roomkit.voice.tts.GeminiTTSProvider
