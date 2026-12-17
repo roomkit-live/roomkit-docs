@@ -1088,6 +1088,10 @@ verification itself. Invalidation never automatically repeats an action.
 | [Python](https://github.com/roomkit-live/roomkit/blob/main/examples/desktop_observations.py) | `uv run python examples/desktop_observations.py` | Compare all four timelines and the results seen by the round hook and the model. |
 | [Rust](https://github.com/roomkit-live/roomkit-rs/blob/main/examples/desktop_observations.rs) | `cargo run --example desktop_observations` | Follow the third variant from the original tool event through the model's verification. |
 
+For voice callbacks and delegation, see [Scheduling live tool calls](realtime-voice-providers.md#scheduling-live-tool-calls).
+A live session can replace a pending result. Only an agent managing the
+next model request can also replace earlier results in its replay.
+
 ## Testing
 
 Use `MockAIProvider` for deterministic tool calling tests:

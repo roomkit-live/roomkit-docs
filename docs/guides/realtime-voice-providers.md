@@ -233,8 +233,8 @@ model sees the image depends on the provider:
 | Any other | The text, each image an `[image]` mark |
 
 A provider says which with `supports_tool_result_images`. `tool_result_max_length`
-bounds the text only: the images are kept. `ON_TOOL_CALL` hooks receive what the
-model receives, the parts or the text with its marks. OpenAI Realtime reads PNG
+bounds the text only: the images are kept. `ON_TOOL_CALL` hooks receive the parts
+or their text before any pending read is invalidated. OpenAI Realtime reads PNG
 and JPEG images only, and OpenAI Realtime and Gemini Live take `data:` URIs only;
 any other image reaches the model as its mark, and a warning is logged.
 
@@ -1800,6 +1800,72 @@ channel = RealtimeVoiceChannel(
 ```
 
 ---
+
+### Scheduling live tool calls
+
+`RealtimeVoiceChannel` accepts the same `tool_concurrency` and
+`tool_invalidation` maps as `AIChannel`. Both default to empty. A session
+receives complete tool calls individually. A sequential call waits for
+earlier calls in that session to finish execution and holds later ones.
+A shared exclusive group protects one resource across sessions and AI
+turns. Waiting precedes the authorization gate and the handler timeout.
+
+A served writer can invalidate a read running in that session. The
+provider receives `[stale_tool_result]` with a request to read again.
+The hook keeps the actual answer, including any image. A failed writer
+changes nothing. A later read starts fresh. Once delivery begins, the
+channel cannot recall that result from the provider.
+
+An agent handling a delegation inherits the session's scheduling defaults
+and adds its own invalidation rules to the session's. The session acquires
+a shared group once at its gate. Set `early_tools` on the agent for reads
+during structured generation. A tool declaring `changes_state=True`
+keeps that flag through delegation.
+
+For example, a voice assistant can open a contact while an earlier
+capture is still in flight. Use a group for repeated captures and leave
+the click independent. If the click succeeds first, the late capture
+can no longer confirm what is on screen.
+
+```python
+from roomkit import RealtimeVoiceChannel
+from roomkit.tools import ExclusiveToolGroup
+
+capture = ExclusiveToolGroup()
+voice = RealtimeVoiceChannel(
+    "voice",
+    provider=provider,
+    transport=transport,
+    tools=tools,
+    tool_handler=desktop,
+    tool_concurrency={"read_window": capture},
+    tool_invalidation={"click": {"read_window"}},
+)
+```
+
+```rust
+use roomkit_ai::ToolConcurrency;
+use roomkit_realtime::RealtimeVoiceChannelOptions;
+
+let capture = ToolConcurrency::exclusive();
+let options = RealtimeVoiceChannelOptions {
+    tool_concurrency: [("read_window".into(), capture.clone())].into(),
+    tool_invalidation: [("click".into(), ["read_window".into()].into())].into(),
+    ..RealtimeVoiceChannelOptions::default()
+};
+```
+
+Use the same group instance in Python, or clone it in Rust, to protect
+the same capture device from an AI channel. Use `"sequential"` or
+`ToolConcurrency::Sequential` for a click that should wait for **all**
+earlier local calls in the session. A sequential click lets an earlier
+capture finish. Its already delivered result cannot be withdrawn.
+
+Run the [voice example](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_desktop_observations.py)
+with `uv run python examples/realtime_desktop_observations.py` in the Python
+checkout. It uses a mock provider and transport. The audit shows
+`Contacts`, the provider receives a stale notice, and the caller requests
+a fresh read that returns `Alice`. RoomKit never retries the click.
 
 ### Tool policy
 
