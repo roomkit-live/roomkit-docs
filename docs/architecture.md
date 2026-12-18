@@ -2,7 +2,7 @@
 
 ## High-Level Overview
 
-RoomKit is a pure async Python library that implements a **room-based, multi-channel conversation orchestrator**. It provides a unified abstraction over heterogeneous communication channels (SMS, MMS, RCS, Email, WebSocket, HTTP webhooks, Messenger, WhatsApp) and intelligence layers (AI providers), all coordinated through a central event pipeline.
+RoomKit organizes conversations around rooms and channels. This page describes the Python runtime. The [Rust SDK](guides/rust.md) uses Tokio and separates its I/O-free core from the runtime. It provides a unified abstraction over heterogeneous communication channels (SMS, MMS, RCS, Email, WebSocket, HTTP webhooks, Messenger, WhatsApp) and intelligence layers (AI providers), all coordinated through a central event pipeline.
 
 The architecture follows a **hub-and-spoke model**: the `RoomKit` orchestrator sits at the center, routing messages between channels attached to shared conversation rooms.
 

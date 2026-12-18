@@ -1,5 +1,5 @@
 site_name: RoomKit
-site_description: Pure async Python library for multi-channel conversations
+site_description: Build text, voice and video applications with the Python and Rust SDKs
 site_url: https://www.roomkit.live/docs/
 repo_url: https://github.com/roomkit-live/roomkit
 repo_name: roomkit-live/roomkit
@@ -65,6 +65,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Rust SDK: guides/rust.md
   - Features: features.md
   - Architecture: architecture.md
   - Technical: technical.md
@@ -181,7 +182,7 @@ nav:
           - Testing Patterns: guides/testing-patterns.md
           - Chat E2E Benchmarks: guides/chat-benchmarks.md
   - RFC: https://github.com/roomkit-live/roomkit-specs/blob/main/roomkit-rfc.md
-  - API Reference:
+  - Python API Reference:
       - api/index.md
       - Core:
           - RoomKit: api/roomkit.md

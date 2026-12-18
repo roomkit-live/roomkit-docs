@@ -37,7 +37,7 @@ docs/
   mcp.md              MCP integration
   llms.txt            Documentation index for LLMs (copy, from roomkit)
   llms-full.txt       The topic pages in one file, for LLMs (copy, from roomkit)
-  guides/             Hands-on guides, one per feature
+  guides/             Hands-on guides, including the Rust SDK quickstart in rust.md
   api/                API reference (mkdocstrings directives)
 mkdocs.yml            Configuration and navigation
 ```
@@ -46,6 +46,8 @@ A new guide goes in `docs/guides/` and in the `nav` of `mkdocs.yml`.
 
 ## Related Repos
 
+- [roomkit-rs](https://github.com/roomkit-live/roomkit-rs) — Rust SDK
+- [roomkit-providers](https://github.com/roomkit-live/roomkit-providers) — Provider crates and Python bindings
 - [roomkit](https://github.com/roomkit-live/roomkit) — Python library
 - [roomkit-website](https://github.com/roomkit-live/roomkit-website) — Landing page
 - [roomkit-specs](https://github.com/roomkit-live/roomkit-specs) — Protocol specs

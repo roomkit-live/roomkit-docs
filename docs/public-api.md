@@ -1,5 +1,8 @@
 # Public API
 
+This page covers the Python SDK. For Rust crates, installation and API
+documentation, see [RoomKit for Rust](guides/rust.md).
+
 What an application can import from RoomKit and rely on, and how a change
 that breaks it is announced.
 

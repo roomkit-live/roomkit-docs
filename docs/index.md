@@ -1,6 +1,9 @@
 # RoomKit
 
-Pure async Python library for multi-channel conversations.
+Build multi-channel conversations in **Python** or **Rust**.
+
+- **Python** — Start with the [installation](#install) and the [minimal example](#minimal-example) below.
+- **Rust** — [Run your first room](guides/rust.md), try the media examples and connect a provider.
 
 A **room** holds one conversation. **Channels** connect it to the outside
 world: SMS, MMS, RCS, email, WhatsApp, Messenger, Teams, Telegram, Discord,
