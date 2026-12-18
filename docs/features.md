@@ -3713,6 +3713,41 @@ is_valid = twilio.verify_signature(
 )
 ```
 
+### iMessage Channel
+
+`IMessageChannel` sends and receives text. The originating chat and the
+author are separate. On inbound messages, set `metadata["chat_id"]` to
+the provider's chat ID and `sender_id` to the author. RoomKit stores the
+chat ID as `imessage_chat_id` on the channel binding for replies.
+
+```python
+from roomkit import IMessageChannel, RoomKit
+from roomkit.providers.imessage import MockIMessageProvider
+
+kit = RoomKit()
+provider = MockIMessageProvider()
+kit.register_channel(IMessageChannel("apple", provider=provider))
+```
+
+For a Chert Dedicated tenant, configure `ChertIMessageProvider` with
+`ChertConfig(tenant=..., signing_secret=..., webhook_secret=...)`.
+Pass the raw request body and the `X-Webhook-Signature` header to
+`provider.webhook(body, signature, channel_id="apple")`. Reject an invalid
+signature. Pass a returned message to `await kit.process_inbound(message)`.
+Ignore a `None` result. For local development, `provider.events(channel_id="apple")`
+yields inbound messages over authenticated SSE. Use one delivery path per
+line. A queued send can be checked with `provider.message_status(message_id)`.
+
+For Chert Shared or trial lines, use `ChertSharedIMessageProvider` with
+`ChertSharedConfig(project_id=..., line_id=..., api_key=..., contacts=...)`.
+The project key belongs to the Shared API. Map opaque contact IDs to all
+verified E.164 numbers on this line. A masked sender exposes only the last
+four digits. The provider rejects duplicate suffixes and ignores unknown
+ones. Keep the roster complete and use separate authentication for sensitive
+operations. Poll `await provider.inbox(channel_id="apple")`, skip historical
+messages on startup and deduplicate by message ID. The API returns a rolling
+window of 50 project messages. Provider acceptance does not confirm delivery.
+
 ### RCS Channel
 
 Rich Communication Services (RCS) for enhanced messaging with fallback to SMS:
