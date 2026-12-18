@@ -3713,6 +3713,26 @@ is_valid = twilio.verify_signature(
 )
 ```
 
+### iMessage Channel
+
+`IMessageChannel` sends and receives text. The originating chat and the
+author are separate. On inbound messages, set `metadata["chat_id"]` to
+the provider's chat ID and `sender_id` to the author. RoomKit stores the
+chat ID as `imessage_chat_id` on the channel binding for replies.
+
+```python
+from roomkit import IMessageChannel, RoomKit
+from roomkit.providers.imessage import MockIMessageProvider
+
+kit = RoomKit()
+provider = MockIMessageProvider()
+kit.register_channel(IMessageChannel("apple", provider=provider))
+```
+
+To connect a service, implement `IMessageProvider.send(event, to)` and
+pass your provider to the same channel factory. See the
+[iMessage provider guide](guides/imessage.md) for a working example.
+
 ### RCS Channel
 
 Rich Communication Services (RCS) for enhanced messaging with fallback to SMS:

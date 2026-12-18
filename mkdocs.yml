@@ -157,6 +157,7 @@ nav:
       - Channels & Content:
           - CLI Channel & Console Mode: guides/cli-channel.md
           - SMS & RCS Providers: guides/sms-providers.md
+          - iMessage Providers: guides/imessage.md
           - Discord Bot: guides/discord.md
           - Buzz (Nostr): guides/buzz.md
           - Content Transcoding: guides/content-transcoding.md
@@ -228,6 +229,7 @@ nav:
           - AI: api/providers-ai.md
           - Image: api/providers-image.md
           - SMS: api/providers-sms.md
+          - iMessage: api/providers-imessage.md
           - RCS: api/providers-rcs.md
           - Email: api/providers-email.md
           - WhatsApp: api/providers-whatsapp.md

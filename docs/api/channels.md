@@ -4,6 +4,8 @@
 
 ::: roomkit.SMSChannel
 
+::: roomkit.IMessageChannel
+
 ::: roomkit.RCSChannel
 
 ::: roomkit.EmailChannel
