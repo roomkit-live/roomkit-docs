@@ -20,6 +20,8 @@ Audio processing pipeline for voice channels. See the [Audio Pipeline Stages gui
 
 ::: roomkit.voice.pipeline.vad.VADEventType
 
+::: roomkit.voice.pipeline.vad.DenoisedVADProvider
+
 ::: roomkit.voice.pipeline.vad.MockVADProvider
 
 ## Acoustic Echo Cancellation
@@ -53,6 +55,8 @@ Audio processing pipeline for voice channels. See the [Audio Pipeline Stages gui
 ::: roomkit.voice.pipeline.denoiser.SherpaOnnxDenoiserProvider
 
 ::: roomkit.voice.pipeline.denoiser.WebRTCNoiseSuppressorProvider
+
+::: roomkit.voice.pipeline.denoiser.PlaybackDenoiserProvider
 
 ::: roomkit.voice.pipeline.denoiser.MockDenoiserProvider
 

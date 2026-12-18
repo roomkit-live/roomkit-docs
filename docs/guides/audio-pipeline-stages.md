@@ -360,9 +360,74 @@ rnnoise = RNNoiseDenoiserProvider(sample_rate=24000)
 | Provider | Library | Notes |
 |----------|---------|-------|
 | `WebRTCNoiseSuppressorProvider` | aec-audio-processing (pip) | Continuous WebRTC NS; 10 ms internal frames |
+| `PlaybackDenoiserProvider` | NumPy (`roomkit[local-audio]`) | Time-paired stereo playback and mono capture at 16 kHz |
 | `RNNoiseDenoiserProvider` | librnnoise (system, or `roomkit[rnnoise]`) | Mono PCM16 at 16, 24, or 48 kHz |
 | `SherpaOnnxDenoiserProvider` | sherpa-onnx (pip) | ONNX models, configurable context and silence threshold |
 | `AICousticsDenoiserProvider` | aic-sdk (pip) | Quail neural enhancement, Voice Focus, ~2 ms/frame |
+
+### Suppressing local playback
+
+Use this optional stage when the microphone picks up music playing on the
+same device. The application needs access to a time-paired stereo copy of
+that playback. RoomKit opens no audio devices for this stage.
+
+1. Obtain permission for the intended audio sources. Keep the reference local
+   and exclude the assistant output already handled by the transport or AEC.
+2. Pair the streams by capture time on a worker. Each 20 ms block is signed
+   little-endian PCM16 at 16 kHz, with 320 mono microphone samples and 320
+   interleaved stereo pairs. Convert other device formats before pairing.
+3. Return the paired frame from a nonblocking callback. On loss, route change
+   or permission withdrawal, return `None` and discard stale reference data.
+   Use a separate queue and stream key for each microphone.
+
+The following factory accepts a host callback, an existing local VAD and
+a DPDFNet instance configured for 20 ms blocks.
+
+```python
+from roomkit.voice.pipeline import (
+    AudioPipelineConfig,
+    DenoisedVADProvider,
+    PlaybackDenoiserProvider,
+)
+
+
+def music_config(reference, detector, dpdfnet):
+    return AudioPipelineConfig(
+        denoiser=PlaybackDenoiserProvider(reference, gain_db=12.0),
+        vad=DenoisedVADProvider(detector, dpdfnet, delay_ms=50),
+    )
+```
+
+`reference(frame, stream)` receives the microphone frame and its stream key.
+The filter estimates loudspeaker delay and subtracts correlated playback
+by frequency band. It applies gain only while aligned (0–24 dB). Its fixed
+60 ms delay starts with three silent blocks. Without a usable reference,
+the same delay carries microphone audio at unity gain. Unsupported capture
+formats pass through unchanged. Reset the stream on device replacement.
+When no tap is available for a session, omit this provider to avoid its delay.
+
+**Detection and transcription.** The optional VAD adapter gives DPDFNet a
+copy of the filtered microphone signal. The recognizer gets the filtered
+microphone samples. The adapter accounts for the copy denoiser's latency
+when mapping the detector's audio buffers. Use a detector whose onset and
+end buffers include the current frame. Set `delay_ms` to the copy latency
+only (default 0). It keeps 30 seconds of recognition history plus that
+latency per stream. Longer segments have no audio payload. The adapter
+owns both children, so give it dedicated instances. For a remote provider
+that detects its own turns, omit the adapter.
+
+**Wake word and dictation.** A worker can call `process(frame, stream)`
+directly on the playback provider, then fan out its mono output. Process
+each frame once. Use the same stream across a wake-to-session handoff if
+the input timeline continues. Call `reset(stream)` when that capture ends
+and `close()` at shutdown. Keep DSP off the hardware callback. The recorder
+tap and DTMF detection still precede the denoiser in a configured pipeline.
+
+**Rust.** The equivalent providers in `roomkit::voice::pipeline` are
+`PlaybackDenoiserProvider` and `DenoisedVadProvider`. The callback returns
+`Option<AudioFrame>`. Each constructor accepts its provider options as
+the last argument. The Rust adapter takes a host-supplied implementation
+of `DenoiserProvider` for the detection copy.
 
 For SherpaOnnx denoiser tuning, see the [sherpa-onnx guide](sherpa-onnx.md). For ai|coustics Quail setup, see the [ai|coustics denoiser guide](aicoustics-denoiser.md).
 
