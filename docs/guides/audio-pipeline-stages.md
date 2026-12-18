@@ -411,10 +411,12 @@ copy of the filtered microphone signal. The recognizer gets the filtered
 microphone samples. The adapter accounts for the copy denoiser's latency
 when mapping the detector's audio buffers. Use a detector whose onset and
 end buffers include the current frame. Set `delay_ms` to the copy latency
-only (default 0). It keeps 30 seconds of recognition history plus that
-latency per stream. Longer segments have no audio payload. The adapter
-owns both children, so give it dedicated instances. For a remote provider
-that detects its own turns, omit the adapter.
+only (default 0). It keeps 65 seconds of recognition history plus that
+latency per stream, more than the longest segment a built-in detector makes
+by default. A longer segment still ends, with an empty payload: a streaming
+recognizer has heard it, a batch recognizer gets no audio to read. The
+adapter owns both children, so give it dedicated instances. For a remote
+provider that detects its own turns, omit the adapter.
 
 **Wake word and dictation.** A worker can call `process(frame, stream)`
 directly on the playback provider, then fan out its mono output. Process

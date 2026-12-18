@@ -139,7 +139,7 @@ config = MediaRecordingConfig(
 | `video_fps` | `30` | Video stream rate for PTS resolution |
 | `audio_codec` | `aac` | Audio codec (AAC recommended for MP4) |
 | `audio_sample_rate` | `16000` | Audio sample rate in Hz |
-| `format` | `mp4` | Container format, the file's extension; one that is no plain extension (letters and digits) raises `ValueError` before the room is written |
+| `format` | `mp4` | Container format, the file's extension. An unknown extension, or a format FFmpeg writes as several files (`m3u8`, `mpd`, an image sequence such as `jpg`), raises `ValueError` before the room is written. Outside MP4, MOV, MKV and TS, set `audio_codec` too: WAV needs `pcm_s16le` |
 | `metadata` | `{}` | Caller-supplied, carried to the recorder verbatim — a matter id, a retention class. The framework never reads it; a conference channel copies `ConferenceRecordingConfig.metadata` into it, one copy per per-track recording. |
 | `encryption` | `None` | `RecordingEncryption` applied to the finished file (RFC §17.6) |
 | `storage_encrypted_at_rest` | `False` | Your statement that the storage already encrypts every byte |
@@ -329,6 +329,9 @@ A track that stayed silent reports nothing at all, since it produced no file. Bo
 A runnable end-to-end walkthrough, against the mock backend and recorder, is in [`examples/conference_recording_result.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/conference_recording_result.py).
 
 ## A/V sync
+
+A video stream keeps the size of its track's first picture. A camera that changes
+size or turns to portrait is scaled to it.
 
 Audio and video PTS are both derived from `time.monotonic()` at frame acquisition time, referenced to a shared origin set after all codec streams are initialized. This ensures:
 
