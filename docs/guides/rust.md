@@ -104,6 +104,34 @@ doubles. [roomkit-providers](https://github.com/roomkit-live/roomkit-providers)
 contains model clients, device access, codecs, rendering, SQLite, PostgreSQL,
 Redis and OpenTelemetry.
 
+Keep the first example's room history in a SQLite file by changing its
+dependencies to the following compatible pair.
+
+```toml
+[dependencies]
+roomkit = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "94387b80aa5d3118400e2b6ce460ac549dc89955" }
+roomkit-providers-sqlite = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "f8391ffd5e098cd06f3f454d34bafbe39c197e62" }
+tokio = { version = "1", features = ["macros", "rt"] }
+```
+
+Replace the line that creates `kit` in `main`.
+
+```rust
+let store = roomkit_providers_sqlite::SqliteStore::new(
+    roomkit_providers_sqlite::SqliteStoreOptions {
+        path: "first-room.sqlite".into(),
+    },
+);
+let kit = RoomKit::new(roomkit::RoomKitOptions::with_store(store));
+```
+
+Run `cargo run` again. The reply stays the same and the store creates
+`first-room.sqlite` in the working directory. The provider's
+[SQLite example](https://github.com/roomkit-live/roomkit-providers/blob/f8391ffd5e098cd06f3f454d34bafbe39c197e62/crates/roomkit-providers-sqlite/examples/room_on_sqlite.rs)
+shows how to reopen the same conversation by room ID.
+
+When upgrading either repository, check the dependency graph.
+
 1. Choose a revision of the provider repository and open its root
    [Cargo.toml](https://github.com/roomkit-live/roomkit-providers/blob/main/Cargo.toml).
 2. Copy the engine's exact Git URL and `rev` into every direct RoomKit SDK
