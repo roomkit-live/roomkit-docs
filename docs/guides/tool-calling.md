@@ -967,6 +967,62 @@ still apply. `changes_state` controls repeat detection separately.
 This setting applies to calls that the AI channel executes locally. The
 provider controls calls it serves itself.
 
+### Decide from the arguments
+
+One tool can inspect a job or change it. Use a pure, synchronous predicate
+to let inspections overlap while a change runs alone within its round.
+In this example an unknown action also runs alone.
+
+```python
+from roomkit import AIChannel
+from roomkit.tools import ConsecutiveRounds
+
+channel = AIChannel(
+    "jobs",
+    provider=provider,
+    tool_handler=handler,
+    tool_barriers={"job": lambda args: args.get("action") != "inspect"},
+    tool_repeat_policy=ConsecutiveRounds(
+        is_wait=lambda name, args, seconds: name == "wait_for_job" and seconds >= 1,
+    ),
+)
+```
+
+The scheduler evaluates the original arguments before any tool gate.
+A true result waits for earlier calls and holds later calls, including
+for [observation freshness](#invalidate-observations-after-a-write).
+A false result leaves the static policy in place. An exclusive group still
+protects the resource across rooms. Calls with a predicate always wait for
+the ordinary execution boundary, even if listed in `early_tools`. Argument
+repair or a hook that would introduce a new barrier causes a refusal.
+
+## Choosing a repeat guard
+
+`ToolRepeatPolicy.PER_CALL` keeps the default guard. It refuses the third identical
+ordinary call in a turn and the second identical built-in tool search.
+Choose `ToolRepeatPolicy.CONSECUTIVE_ROUNDS` for a job whose status can change between reads.
+The loop compares the whole batch in model order, including effective
+arguments, outcomes and result contents. Call ids and completion order
+can change without breaking the streak.
+
+| Consecutive identical rounds | What happens |
+| --- | --- |
+| 3 | The model gets one warning on the last plain text result, if present. Structured values and images stay intact. |
+| 8 | The model gets a final request to summarize. Further calls are skipped and the loop ends with `force_stopped`. |
+
+A different batch starts a fresh count. Steering that changes the conversation,
+a message from `AFTER_TOOL_ROUND` or a successful call recognized by `is_wait`
+resets the guard. The callback gets the name, effective arguments and elapsed
+seconds. Failed waits still count. The third identical `changes_state` call
+is refused before execution until a round omits that change.
+
+Use [steering in a waiting tool](ai-steering.md#wake-a-waiting-tool) to
+respond while a job is pending. To measure the time spent reading the model,
+read `generation_ms` on `ON_AI_RESPONSE`. It sums all generations, retries
+and streaming. `latency_ms` includes the whole turn. Early tools can overlap
+generation, so the difference includes only the work outside those intervals.
+An external agent can report `None` for generation time.
+
 ## Early Read-Only Tools
 
 Use `early_tools` when a lookup can safely run while the provider is still

@@ -133,6 +133,41 @@ shared microphone whose voices are named). A directive the host sends itself wit
 
 The `steer()` method is safe to call from any async context. Cancel directives also set the fast-path event for immediate exit.
 
+## Wake a waiting tool
+
+A local tool can return control as soon as a new directive is pending.
+For example, `finished` can be an `asyncio.Event` set by a job supervisor.
+
+```python
+import asyncio
+
+from roomkit.tools import wait_for_steering
+
+
+async def watch_job(finished: asyncio.Event) -> str:
+    job = asyncio.create_task(finished.wait())
+    steering = asyncio.create_task(wait_for_steering())
+    try:
+        done, _ = await asyncio.wait(
+            {job, steering}, timeout=15, return_when=asyncio.FIRST_COMPLETED
+        )
+        if job in done:
+            return "Job finished."
+        if steering in done:
+            return "Job still running. A new instruction arrived."
+        return "Job still running."
+    finally:
+        for task in (job, steering):
+            task.cancel()
+        await asyncio.gather(job, steering, return_exceptions=True)
+```
+
+One directive wakes every waiter on that loop, including a tool that begins
+waiting while the directive is already queued. The loop reads the instruction
+once at its next stop. Other rooms keep waiting. Outside an ordinary local
+tool round the steering wait stays pending, so keep an independent deadline.
+Cancelling the wait leaves the job running.
+
 ## Practical Patterns
 
 ### Cancel on User Disconnect

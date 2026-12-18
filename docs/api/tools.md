@@ -4,6 +4,12 @@ Tool system for AI function calling. See the [Tool Calling & Policies guide](../
 
 ::: roomkit.tools.ToolPolicy
 
+::: roomkit.tools.ToolRepeatPolicy
+
+::: roomkit.tools.ConsecutiveRounds
+
+::: roomkit.tools.wait_for_steering
+
 ::: roomkit.tools.RoleOverride
 
 ::: roomkit.tools.MCPToolProvider

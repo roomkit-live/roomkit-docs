@@ -261,7 +261,7 @@ class ObservingAIChannel(AIChannel):
 | `truncated` | The final round ran out of room with no text: the output cap (often reasoning consuming the whole budget) or the context window filling up, the finish reason `length`. Not retried: the same room runs out again |
 | `empty_response` | The model answered nothing after its tool rounds, or its last call could not be parsed or taken (`malformed_call`, `unexpected_call`), and the bounded retries were spent |
 | `unfinished` | The channel's continuation policy still asked to go on once the retries it shares with an empty round were spent |
-| `force_stopped` | The anti-loop guard cut a model that kept repeating a blocked call; the text it ends on is a summary of a cut turn, not an answer |
+| `force_stopped` | The [repeat guard](tool-calling.md#choosing-a-repeat-guard) stopped repeated calls or unchanged rounds. The final text summarizes the interrupted turn. |
 | `cancelled` | The turn was cancelled |
 | `error` | The provider failed after a tool round; the rounds are kept and the exception follows the marker |
 
