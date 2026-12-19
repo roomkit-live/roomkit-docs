@@ -332,7 +332,7 @@ The next AI turn reads the latest accepted view in its fenced `<vision>`
 note, for example `Screen share of alice: A diagram of the water cycle.`
 An image alone starts no conversation. Muting or removing the source,
 revoking collection rights, or unplugging vision clears its note. Monitor
-`vision_configured` on the channel and `vision_active` per room through `info()`.
+`vision_configured` on the channel and `vision_active` per room through `channel.info` in Python or `channel.info()` in Rust.
 
 Try the offline examples with `uv run python examples/conference_vision.py`
 in the Python repository or `cargo run --locked --example conference_vision`
