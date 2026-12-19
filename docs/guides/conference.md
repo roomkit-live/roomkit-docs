@@ -99,13 +99,18 @@ ConferenceChannel("conf", backend=backend, stt=stt, tts=tts)
 | `stt` | `STTProvider \| None` | `None` | Transcription; without any consumer the bot never subscribes audio |
 | `tts` | `TTSProvider \| None` | `None` | The bot's voice; without it the bot cannot speak |
 | `pipeline` | `AudioPipelineConfig \| None` | `None` | Explicit pipeline; the default builds a 16 kHz mono contract + energy VAD |
+| `vision` | `VisionProvider` | off | Analyse incoming video |
+| `video_pipeline` | `VideoPipelineConfig` | none | Decode, resize, transform and filter incoming frames |
+| `vision_kinds` | sequence of `TrackKind` | both | Select cameras, shared screens or both |
+| `vision_interval_ms` | milliseconds | 2000 | Minimum interval per track. Zero allows every frame |
+| `max_concurrent_analyses` | positive integer | 2 | Maximum simultaneous analyses per room |
 | `interruption` | `ConferenceInterruptionConfig \| None` | immediate, any | Who may barge in, and how eagerly |
 | `recording` | `ConferenceRecordingConfig \| None` | `None` | Per-track recording (needs `recorder=`) |
 | `recorder` | `MediaRecorder \| None` | `None` | Where recordings go — see [Room Media Recorder](room-media-recorder.md#conference-recording) |
 | `bot_identity` | `str` | `"roomkit"` | The bot's participant identity in the SFU |
 | `bot_grants` | `ConferenceGrants \| None` | derived | Defaults to `for_bot(speaks=tts is not None, listens=...)` |
 | `default_grants` | `ConferenceGrants \| None` | all-publish | What `mint_access()` grants humans |
-| `e2ee` | `bool` | `False` | End-to-end encrypted room; refused together with `stt` — the bot could not read the media it is asked to transcribe |
+| `e2ee` | `bool` | `False` | End-to-end encryption prevents the bot from reading media for transcription or vision |
 | `close_room_on_detach` | `bool` | `False` | Also `close_room()` on the SFU when detaching |
 | `speak_text_events` | `bool` | `False` | Speak non-AI text events too — off because a meeting is not a place to read other channels' traffic aloud |
 | `close_providers` | `bool` | `True` | Close STT/TTS/pipeline when the channel closes |
@@ -136,12 +141,10 @@ without the backend's help (RFC §12.10.4 step 1):
 
 ### Pure transport mode
 
-A reason is only a reason if the channel can do something with the
-connection. The join exists for the intelligence — subscribed tracks feed
-stt and recording through it, tts publishes on it — so a channel constructed
-with none of the three never joins at all: the mint and the arrival start no
-join, and the occupancy probe is not made, the join being the only
-consequence a probe can have (RFC §12.10.4 step 1).
+The bot joins when the channel needs a media connection for transcription,
+speech, recording, a realtime model or vision. Without any of these, minting
+credentials and admitting participants leave the meeting entirely between
+humans. The channel also skips the occupancy probe (RFC §12.10.4).
 
 What remains is exactly what a purely human meeting needs from RoomKit:
 `ensure_room()` creates the conference, `mint_access()` admits participants,
@@ -284,6 +287,56 @@ See [`examples/conference_notetaker_on_demand.py`][example-notetaker] for
 the whole round trip — transport-only to intelligent and back — driven by a
 host's explicit request, which is exactly the consent gesture §17.7 wants
 the decision tied to.
+
+## Cameras and shared screens
+
+To let an assistant answer questions about slides, select only screen shares.
+Alice can keep her camera on without sending its images to the model.
+Both SDKs accept a provider at construction or during the meeting.
+
+```python
+from roomkit import ConferenceChannel, TrackKind
+
+meeting = ConferenceChannel(
+    "meeting", backend=backend, vision_kinds=[TrackKind.SCREEN_SHARE]
+)
+# After registering and attaching the channel, start watching existing screens.
+await meeting.plug_vision(vision)
+# Stop watching and discard the last description.
+await meeting.unplug_vision()
+```
+
+```rust
+use roomkit::{ConferenceChannel, ConferenceChannelOptions, TrackKind};
+
+let options = ConferenceChannelOptions {
+    vision_kinds: Some(vec![TrackKind::ScreenShare]),
+    vision: Some(vision),
+    ..ConferenceChannelOptions::default()
+};
+let meeting = ConferenceChannel::new(channel_id, backend, options)?;
+```
+
+The channel also accepts the provider through `video_pipeline.vision`.
+Choose a single provider. For encoded input, supply a decoder in that pipeline.
+It sees every frame, including the ones between samples. When the model falls
+behind, each track keeps only its latest waiting frame. One slow room does
+not consume another room's allowance.
+
+Use `ON_VISION_RESULT` to block or edit a description before publication.
+The hook and the `video_vision_result` event identify the source by
+`participant_id` and `track_id`. Existing Rust code constructing
+`VisionEvent` for standalone video should set both fields to `None`.
+
+The next AI turn reads the latest accepted view in its fenced `<vision>`
+note, for example `Screen share of alice: A diagram of the water cycle.`
+An image alone starts no conversation. Muting or removing the source,
+revoking collection rights, or unplugging vision clears its note. Monitor
+`vision_configured` on the channel and `vision_active` per room through `info()`.
+
+Try the offline examples with `uv run python examples/conference_vision.py`
+in the Python repository or `cargo run --locked --example conference_vision`
+in the Rust repository.
 
 ## Lanes: how transcription scales to N speakers
 
@@ -840,9 +893,8 @@ Current boundaries, each tracked rather than papered over:
 - **Recording consent and encryption at rest** are the integrator's to
   provide today; the framework's part (the `ON_RECORDING_STARTED` consent
   point) exists, the rest is tracked separately.
-- **Audio only.** The channel declares audio capability alone: no vision on
-  conference video tracks yet, no bot-published video (nothing produces it
-  until an avatar does), no video recording.
+- **Incoming video.** Conference vision analyses selected publications.
+  Bot video output and video recording remain outside this channel.
 
 ## Relationship to audio bridging
 
