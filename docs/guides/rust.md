@@ -8,15 +8,15 @@ conference locally without a model account, a camera or a microphone.
 ## Run a conversation
 
 ```sh
-git clone --branch v0.4.0 https://github.com/roomkit-live/roomkit-rs.git
-cd roomkit-rs
+git clone https://github.com/roomkit-live/roomkit-examples.git
+cd roomkit-examples/rust
 cargo run --locked --example echo_room
 ```
 
 The customer sends a simulated SMS. An echo agent replies in the room.
 The example verifies the stored events and checks what the customer
-received. Run `cargo run --locked --example hook_moderation` next to see
-how a hook can change or block a message before delivery.
+received. To see how a hook can change or block a message before delivery,
+run `cargo run --locked --example hook_moderation` in the same directory.
 
 ## Start an application
 
@@ -71,7 +71,7 @@ shares the same transport. The final assertion checks the outbound message.
 
 ## Choose a media path
 
-Run these examples from the SDK checkout. Each one uses local fixtures.
+Run these examples from `roomkit-examples/rust/`. Each one uses local fixtures.
 
 | Goal | Command | What changes in a real application |
 | --- | --- | --- |

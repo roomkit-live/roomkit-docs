@@ -1,5 +1,7 @@
 # Meta Model API Providers
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 The [Meta Model API](https://dev.meta.ai/docs/overview) serves chat, image and speech
 models RoomKit uses, on one key (`https://api.meta.ai/v1`, sent as a bearer token; Meta's docs
 name it `MODEL_API_KEY`, RoomKit's examples read `META_API_KEY`):
@@ -61,8 +63,8 @@ errors are inherited. What is Meta's own:
   `pricing.cost_for(usage)` applies this tier automatically.
   [Meta's pricing](https://dev.meta.ai/docs/pricing-rate-limits) was verified on 2026-11-09.
 
-`examples/meta_ai.py` is a terminal chat on it (`--effort minimal` for speed).
-Select Ember with `uv run python examples/meta_ai.py --model muse-ember-1.0 --effort max`.
+`roomkit-examples/python/models/meta_ai.py` is a terminal chat on it (`--effort minimal` for speed).
+Select Ember with `uv run --locked --extra meta python -m models.meta_ai --model muse-ember-1.0 --effort max`.
 
 ## Muse Image
 

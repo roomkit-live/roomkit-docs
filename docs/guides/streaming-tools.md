@@ -337,4 +337,4 @@ See [`tests/test_ai_streaming_tool_loop.py`](https://github.com/roomkit-live/roo
 
 ## Example
 
-See [`examples/streaming_tools.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/streaming_tools.py) for a runnable demo showing the streaming tool loop with `AIChannel` and `WebSocketChannel`, including an `AIChannel` subclass that reads the `LoopEndMarker` off `response_stream`.
+See [`roomkit-examples/python/tools/agent_tools/streaming_tools.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/agent_tools/streaming_tools.py) for a runnable demo showing the streaming tool loop with `AIChannel` and `WebSocketChannel`, including an `AIChannel` subclass that reads the `LoopEndMarker` off `response_stream`.

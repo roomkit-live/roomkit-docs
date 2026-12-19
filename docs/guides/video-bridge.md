@@ -1,5 +1,7 @@
 # Video Bridging
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Video bridging enables direct session-to-session video forwarding for
 human-to-human video calls.  Video frames flow between participants
 without decoding or re-encoding, preserving native codec quality and
@@ -249,21 +251,21 @@ called from video callback threads (the same context as
 
 ### SIP Audio+Video Bridge
 
-`examples/sip_video_bridge.py` — Two SIP callers bridged with audio
+`roomkit-examples/python/telephony/sip_video_bridge.py` — Two SIP callers bridged with audio
 and video forwarding.  Both participants see and hear each other at
 native quality.
 
 ```bash
-uv run python examples/sip_video_bridge.py
+uv run --locked --extra sip --extra video python -m telephony.sip_video_bridge
 ```
 
 Then send two SIP INVITEs with `m=audio` + `m=video` to port 5060.
 
 ### SIP Audio Bridge (Audio Only)
 
-`examples/voice_sip_bridge.py` — Two SIP callers bridged with audio
+`roomkit-examples/python/telephony/voice_sip_bridge.py` — Two SIP callers bridged with audio
 only.  Deepgram STT transcribes both sides in real time.
 
 ```bash
-DEEPGRAM_API_KEY=... uv run python examples/voice_sip_bridge.py
+DEEPGRAM_API_KEY=... uv run --locked --extra sip python -m telephony.voice_sip_bridge
 ```

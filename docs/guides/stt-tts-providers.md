@@ -390,7 +390,7 @@ Where the change lands:
   reconnects with the new language. Audio arriving in the gap is kept.
 - **Batch mode** — the next `flush_stt()`.
 
-Runnable: `examples/voice_deepgram_language_lock.py`.
+Runnable: `roomkit-examples/python/voice/stt/voice_deepgram_language_lock.py`.
 
 ---
 
@@ -768,7 +768,7 @@ A multimodal model's timestamps are its reading, not a forced alignment: good
 for navigating a recording, not for syncing against anything. The recogniser's
 word offsets are measured, at 100 ms.
 
-See `examples/meeting_transcription.py` — a recording becomes speaker turns,
+See `roomkit-examples/python/conferencing/meeting_transcription.py` — a recording becomes speaker turns,
 enters a room, and an AI channel writes the minutes. Run it with
 `GEMINI_STT_MODEL=gemini-3.5-transcribe` for the recogniser and its word
 timing.
@@ -818,7 +818,7 @@ same one Gemini Live uses.
 Audio must be raw 16-bit PCM, 16 kHz, mono, little-endian. Another rate is sent
 as it is, with its true rate in the MIME type and one warning: guessing a
 resample inside the provider would hide a pipeline that is misconfigured
-upstream. Resample before you get here — `examples/stt_gemini_transcribe_live.py`
+upstream. Resample before you get here — `roomkit-examples/python/voice/stt/stt_gemini_transcribe_live.py`
 shows it with RoomKit's own resampler.
 
 Speaker diarization and word-level timestamps are **not** available over the
@@ -829,11 +829,11 @@ belongs to the batch provider above, which also returns the speaker turns.
 `transcribe()` works and runs the audio through the same socket, which keeps
 one client, one auth path and one config; the ten-minute cap applies to it too.
 
-Two examples. `examples/stt_gemini_transcribe_mic.py` is the one to run first:
+Two examples. `roomkit-examples/python/voice/stt/stt_gemini_transcribe_mic.py` is the one to run first:
 speak into your microphone and the caption line rewrites itself while you talk,
 committing on a pause. That is what the streaming shape buys, and real speech
 exercises the hesitation, accent and language detection a synthesized sentence
-cannot. `examples/stt_gemini_transcribe_live.py` does the same from a file or a
+cannot. `roomkit-examples/python/voice/stt/stt_gemini_transcribe_live.py` does the same from a file or a
 synthesized sentence, for a machine with no audio device.
 
 ## Meta Muse Voice Transcribe (Cloud API, streaming + batch)
@@ -928,14 +928,14 @@ turn.
   through one on the live service, the same dialogue gave 5 room messages on
   one stream, and a 20 s silence did not end it.
 
-Two examples. `examples/stt_meta_mic.py` is the one to run first: speak into
+Two examples. `roomkit-examples/python/voice/stt/stt_meta_mic.py` is the one to run first: speak into
 your microphone and the caption line reacts as the model hears you start,
 rewrites itself while you talk, and commits once you pause — the model's own
 endpointing, with no VAD on RoomKit's side. Add `--diarize` and talk in turn
 with someone: each committed line says who spoke (`> A: …`, `> B: …`).
-`examples/voice_meta_diarization.py` does the same through a `VoiceChannel`:
+`roomkit-examples/python/voice/stt/voice_meta_diarization.py` does the same through a `VoiceChannel`:
 each turn becomes a room message with its `sender_name`, and `SPEAKER_NAMES`
-(`"A=Sylvain,B=Julie"`) names the voices you know. `examples/stt_meta_live.py` streams
+(`"A=Sylvain,B=Julie"`) names the voices you know. `roomkit-examples/python/voice/stt/stt_meta_live.py` streams
 a WAV file in real time in either mode and then sends it over REST, for a
 machine with no audio device.
 
@@ -1021,14 +1021,14 @@ the service bills per hour of audio sent.
   clip goes through one session, committed once. It takes an `AudioChunk` or
   an `AudioFrame`; an `AudioContent` is refused.
 
-Two examples. `examples/voice_azure_mai_agent.py` is the one to run first: a
+Two examples. `roomkit-examples/python/voice/assistants/voice_azure_mai_agent.py` is the one to run first: a
 voice agent through your microphone, MAI-Transcribe hearing you behind a VAD,
 Claude Haiku 5.5 answering in the language you spoke, MAI-Voice speaking
 (`VOICE=fr-FR-Soleil:MAI-Voice-2.1-Flash` for French) at `+15%`. Its VAD
 waits 800 ms of silence instead of 500: at 500, a pause in the middle of a
 sentence ended the turn, and a word cut by it came back as two halves
 transcribed out of context. Its barge-in is semantic, so an "okay" does not
-stop the agent. `examples/voice_azure_mai.py`
+stop the agent. `roomkit-examples/python/voice/stt/voice_azure_mai.py`
 needs no audio device: MAI-Voice speaks a sentence and plays it to
 MAI-Transcribe in real time, logging the TTS's first audio and the STT's final
 after the end of speech.
@@ -1256,7 +1256,7 @@ carry audio tags (`[laughs]`, `[whispers]`, `[sighs]`, `[excited]`, `[pause]`),
 alone or stacked; ElevenLabs renders them instead of reading them out. v3 and
 v4 do not take SSML `<break>` tags: use `[pause]` or an ellipsis. Do not set
 `StripBrackets` as the channel's TTS filter, which would remove the tags.
-`examples/voice_expressive.py` runs a voice assistant in this mode.
+`roomkit-examples/python/voice/tts/voice_expressive.py` runs a voice assistant in this mode.
 
 **Three synthesis modes**:
 
@@ -1309,7 +1309,7 @@ a response the user cut off with a barge-in, nothing is sent and the next
 response starts afresh. The user's words are never sent. v3 models (an `eleven_v3*`
 `model_id`) do not support stitching and receive no context; v4 models, expressive
 mode included, are stitched.
-`examples/voice_elevenlabs_context.py` writes the same conversation with and
+`roomkit-examples/python/voice/tts/voice_elevenlabs_context.py` writes the same conversation with and
 without stitching to two WAV files for comparison.
 
 ---
@@ -1591,7 +1591,7 @@ audio = await tts.synthesize_dialogue(
 
 Measured on 2026-09-27 with two `fr-CA` voices, a three-line call came back as
 one 8.9 s WAV, and `gemini-3.5-transcribe` heard the three lines as two
-alternating speakers. See `examples/gemini_tts_voices.py`.
+alternating speakers. See `roomkit-examples/python/voice/tts/gemini_tts_voices.py`.
 
 ### Custom voices
 
@@ -1623,7 +1623,7 @@ await library.delete_voice(narrator.voice.id)
 
 The recordings go to Google for the call and nothing of them is kept or logged
 (RFC §17.6); the library logs only which voice was made and that Google
-verified the consent. See `examples/gemini_voice_design.py`.
+verified the consent. See `roomkit-examples/python/voice/tts/gemini_voice_design.py`.
 
 ### Expressive audio tags
 
@@ -1692,10 +1692,10 @@ profile (who is speaking), scene (where, what mood), and director's notes
 Google's [prompt guide](https://aistudio.google.com/learn/gemini-tts-prompt-guide-with-tags).
 
 Tags travel through a room like any other text, so anything written into a room
-attached to a voice channel is performed: `examples/gemini_tts_room.py` is a
+attached to a voice channel is performed: `roomkit-examples/python/voice/tts/gemini_tts_room.py` is a
 room that speaks what you type at the CLI.
 
-The writer can be the model. `examples/voice_gemini.py` is a voice assistant
+The writer can be the model. `roomkit-examples/python/voice/assistants/voice_gemini.py` is a voice assistant
 that is Gemini end to end — `gemini-3.5-transcribe-live` hears you,
 `gemini-3.8-flash` answers, `gemini-3.8-flash-lite-tts` speaks — and its
 system prompt lets the model put tags in its replies. Run against a recorded
@@ -1741,7 +1741,7 @@ keep prompts explicit, split outputs longer than a few minutes, and apply retry
 at the calling workflow boundary when a failed generation is safe to repeat.
 The 3.8 models are generally available.
 
-See `examples/gemini_tts.py`.
+See `roomkit-examples/python/voice/tts/gemini_tts.py`.
 
 ---
 
@@ -1919,7 +1919,7 @@ means a system cuDNN (for example under `/lib/x86_64-linux-gnu`) is loaded
 instead of PyTorch's. Set `torch.backends.cudnn.enabled = False` before
 `warmup()`, or remove the system copy from the loader path.
 
-**Output**: Fixed 24kHz PCM. `examples/voice_vui_context.py` plays a dialogue
+**Output**: Fixed 24kHz PCM. `roomkit-examples/python/voice/assistants/voice_vui_context.py` plays a dialogue
 with a barge-in and writes what the user heard to a WAV file.
 
 ---
@@ -1979,7 +1979,7 @@ the server no longer knows the id it cached. A full id (or a cloned voice's
 - Fluxions keeps every render in the account's history; it documents no
   retention period or opt-out.
 
-**Output**: Fixed 24kHz PCM. `examples/voice_fluxions.py` lists the voices,
+**Output**: Fixed 24kHz PCM. `roomkit-examples/python/voice/assistants/voice_fluxions.py` lists the voices,
 streams a sentence, renders another whole and writes both to a WAV file.
 
 ---
@@ -2054,8 +2054,8 @@ dropped.
 - A refused render raises `AzureSpeechTTSError`, with `status_code` and
   `retryable` (true for 429 and 5xx).
 
-**Output**: mono 16-bit PCM at `sample_rate`. `examples/voice_azure_mai_agent.py`
-is a voice agent speaking with it; `examples/voice_azure_mai.py` streams a
+**Output**: mono 16-bit PCM at `sample_rate`. `roomkit-examples/python/voice/assistants/voice_azure_mai_agent.py`
+is a voice agent speaking with it; `roomkit-examples/python/voice/stt/voice_azure_mai.py` streams a
 sentence and plays it back to MAI-Transcribe.
 
 ---
@@ -2191,7 +2191,7 @@ pick voices you have the right to use.
 - A refused render raises `FishAudioTTSError`, with `status_code` and
   `retryable` (true for 429 and 5xx).
 
-**Output**: mono 16-bit PCM at `sample_rate`. `examples/voice_fish_audio.py`
+**Output**: mono 16-bit PCM at `sample_rate`. `roomkit-examples/python/voice/tts/voice_fish_audio.py`
 renders a plain line, a directed one, sentences fed one by one and a dialogue.
 
 ---
@@ -2318,7 +2318,7 @@ voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, tts_filter=Stri
   brackets around a removed object stay (a Markdown code block, a JSON array):
   chain `StripBrackets` for the brackets.
 
-`examples/voice_strip_technical_text.py` runs it on a whole reply and a
+`roomkit-examples/python/voice/tts/voice_strip_technical_text.py` runs it on a whole reply and a
 streamed one.
 
 A voice channel streams each response through its own copy of its filter, so
@@ -2428,7 +2428,7 @@ voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, max_sentences=4
   stopped. `say()`, the application's own text, has no budget, and a
   `ConferenceChannel` has none.
 
-`examples/voice_sentence_budget.py` shows a twelve-sentence explanation cut at
+`roomkit-examples/python/voice/tts/voice_sentence_budget.py` shows a twelve-sentence explanation cut at
 four, and what the room keeps of it.
 
 ## Choosing a Provider

@@ -1,5 +1,7 @@
 # Rime: STT, TTS and Prism
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Install `pip install 'roomkit[rime]'` and supply `RIME_API_KEY` from the environment.
 The three providers implement RoomKit's existing voice contracts independently:
 
@@ -73,7 +75,7 @@ a starter English voice; `await tts.list_voices(language="fr")` queries the
 public catalog for the configured model. For example, Coda supports
 `voice_id="aurelie", language="fr"`. Dialogue context and cloning are unsupported.
 Use these providers in a `VoiceChannel` with your existing backend, VAD and AI
-channel. `examples/voice_rime.py` synthesizes a sentence and transcribes it
+channel. `roomkit-examples/python/voice/tts/voice_rime.py` synthesizes a sentence and transcribes it
 with the same Rime key, without a microphone or separate LLM.
 
 ## Prism speech-to-speech
@@ -104,7 +106,7 @@ time. For a microphone/speaker conversation:
 
 ```bash
 uv sync --extra rime --extra local-audio --extra webrtc-aec --extra console
-RIME_API_KEY=... CONSOLE=1 uv run examples/realtime_voice_local_rime.py
+RIME_API_KEY=... CONSOLE=1 uv run --locked --extra rime --extra local-audio --extra webrtc-aec --extra console python -m realtime.realtime_voice_local_rime
 ```
 
 `CONSOLE=1` enables the same voice dashboard as the other local examples.

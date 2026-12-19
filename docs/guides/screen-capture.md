@@ -1,5 +1,7 @@
 # Screen Capture Backend
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit's `ScreenCaptureBackend` captures frames from your screen (or a region of it) and delivers them as standard `VideoFrame` objects. Combined with a `VisionProvider` and `AIChannel`, it enables AI-powered screen assistants that can see, describe, and guide users through software.
 
 ## Architecture
@@ -238,20 +240,20 @@ Run the screen description example:
 
 ```bash
 # Mock mode (no API needed)
-uv run python examples/screen_describe.py
+uv run --locked --extra screen-capture python -m desktop.screen_describe
 
 # Gemini (fast cloud API)
 export GEMINI_API_KEY=AIza...
-uv run python examples/screen_describe.py --gemini
+uv run --locked --extra screen-capture python -m desktop.screen_describe --gemini
 
 # Ollama (local)
-uv run python examples/screen_describe.py --ollama --model qwen3-vl:8b
+uv run --locked --extra screen-capture python -m desktop.screen_describe --ollama --model qwen3-vl:8b
 
 # Secondary monitor, quarter resolution
-uv run python examples/screen_describe.py --gemini --monitor 2 --scale 0.25
+uv run --locked --extra screen-capture python -m desktop.screen_describe --gemini --monitor 2 --scale 0.25
 
 # High frequency with diff skipping
-uv run python examples/screen_describe.py --gemini --fps 10 --diff 0.02
+uv run --locked --extra screen-capture python -m desktop.screen_describe --gemini --fps 10 --diff 0.02
 ```
 
 ## Use Cases

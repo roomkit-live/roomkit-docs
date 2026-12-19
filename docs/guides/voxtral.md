@@ -1,5 +1,7 @@
 # Mistral Voxtral 3 Speech
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Mistral's Voxtral 3 family (October 2026, public preview) transcribes and speaks.
 With `MistralAIProvider` for the answers, a RoomKit voice agent runs on Mistral end
 to end, on one API key (`MISTRAL_API_KEY`).
@@ -144,7 +146,7 @@ stt = VoxtralSTTProvider(VoxtralSTTConfig(
   The channel names a label "Speaker Julie"; an `ON_TRANSCRIPTION` hook that sets
   `sender_name` to the label makes it "Julie" (the diarization example does).
 
-[`examples/voice_voxtral_diarization.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_voxtral_diarization.py)
+[`roomkit-examples/python/voice/stt/voice_voxtral_diarization.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/stt/voice_voxtral_diarization.py)
 labels the voices around one microphone (`REFERENCES="Julie=julie.wav"`).
 
 ## Text-to-speech
@@ -203,7 +205,7 @@ refused, timeout) comes through as httpx2's own exception (`httpx2.ConnectError`
 
 ## Example
 
-[`examples/voice_voxtral.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_voxtral.py)
+[`roomkit-examples/python/voice/stt/voice_voxtral.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/stt/voice_voxtral.py)
 runs the agent on the local microphone: Voxtral hears you, Mistral Small answers,
 Voxtral Speech speaks. It runs the faster turn settings, `aggressive()` with a
 240 ms delay; `TURNS=default STREAMING_DELAY_MS=480` gives the service's defaults.
@@ -213,7 +215,7 @@ Speech.
 
 ```bash
 MISTRAL_API_KEY=... uv run --extra mistral-voice --extra mistral \
-    --extra local-audio --extra webrtc-aec python examples/voice_voxtral.py
+    --extra local-audio --extra webrtc-aec python -m voice.stt.voice_voxtral
 ```
 
 ## Not covered yet

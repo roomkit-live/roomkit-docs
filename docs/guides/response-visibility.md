@@ -170,4 +170,4 @@ See [`tests/test_response_visibility.py`](https://github.com/roomkit-live/roomki
 
 ## Example
 
-See [`examples/response_visibility.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/response_visibility.py) for a runnable demo showing a hybrid voice+text setup where the AI response is routed to a specific WebSocket channel.
+See [`roomkit-examples/python/rooms/response_visibility.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/rooms/response_visibility.py) for a runnable demo showing a hybrid voice+text setup where the AI response is routed to a specific WebSocket channel.

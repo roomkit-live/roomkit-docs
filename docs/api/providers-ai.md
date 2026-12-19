@@ -26,7 +26,7 @@ vocabulary (RFC §6.7): `stop`, `tool_calls`, `length`, `content_filter`,
 reason the provider knows. A provider maps its vendor's words onto it in its
 adapter (Anthropic's `end_turn` is `stop`, Gemini's `MAX_TOKENS` is `length`),
 and `AIResponse` and `StreamDone` refuse any other word: the tool loop reads no
-vendor's word. See `examples/ai_finish_reason.py`.
+vendor's word. See `roomkit-examples/python/agents/ai_finish_reason.py`.
 
 ::: roomkit.providers.ai.ModelInfo
 
@@ -484,7 +484,7 @@ Cache reads are reported separately and priced at the ordinary input rate.
 Errors and latency metrics identify the provider as `cerebras`; SDK retries
 default to zero so RoomKit's retry policy remains in control.
 
-See `examples/cerebras_ai.py` for a complete conversation.
+See `roomkit-examples/python/models/cerebras_ai.py` for a complete conversation.
 
 ## Mistral Provider
 

@@ -252,7 +252,7 @@ Exceptions and credential details are not included in this response.
 The underlying `Stream(server_rtc_configuration=...)` accepts the same callbacks.
 Static dictionaries remain supported; `None` uses aiortc defaults, while
 `{"iceServers": []}` disables server STUN/TURN. See
-[`examples/realtime_voice_fastrtc.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_voice_fastrtc.py)
+[`roomkit-examples/python/realtime/realtime_voice_fastrtc.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_voice_fastrtc.py)
 for a runnable application using `TURN_CREDENTIALS_URL`.
 
 ### Endpoints created
@@ -388,7 +388,7 @@ await pc.setRemoteDescription(answer);
 ```
 
 !!! tip "Ready-made client"
-    See [`examples/fastrtc_client.html`](https://github.com/roomkit-live/roomkit/blob/main/examples/fastrtc_client.html) for a complete browser client that supports both WebSocket and WebRTC modes with mu-law encoding/decoding, VU meter, and transcription display.
+    See [`roomkit-examples/python/shared/voice_agent_ui.html`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/shared/voice_agent_ui.html) for a complete browser client that supports both WebSocket and WebRTC modes with mu-law encoding/decoding, VU meter, and transcription display.
 
 ## Authentication
 
@@ -506,9 +506,9 @@ The pipeline processes inbound audio in this order:
 
 ## Examples
 
-- [`examples/voice_fastrtc.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_fastrtc.py) — FastRTCVoiceBackend with Deepgram STT + Claude + ElevenLabs TTS (includes inline browser client)
-- [`examples/realtime_voice_fastrtc.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_voice_fastrtc.py) — FastRTCRealtimeTransport with Gemini Live
-- [`examples/fastrtc_client.html`](https://github.com/roomkit-live/roomkit/blob/main/examples/fastrtc_client.html) — Standalone browser client supporting both modes
+- [`roomkit-examples/python/voice/assistants/voice_fastrtc.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_fastrtc.py) — FastRTCVoiceBackend with Deepgram STT + Claude + ElevenLabs TTS (includes inline browser client)
+- [`roomkit-examples/python/realtime/realtime_voice_fastrtc.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_voice_fastrtc.py) — FastRTCRealtimeTransport with Gemini Live
+- [`roomkit-examples/python/shared/voice_agent_ui.html`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/shared/voice_agent_ui.html) — Standalone browser client supporting both modes
 
 ## API Reference
 

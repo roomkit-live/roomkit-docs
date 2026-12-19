@@ -1,5 +1,7 @@
 # Screen & Vision Tools
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit provides ready-to-use **AI agent tools** that let voice or chat agents see the user's screen and webcam on demand. Instead of continuous video streaming, these tools capture a single frame when the agent needs to look — ideal for document scanning, visual Q&A, and screen assistance.
 
 ## Architecture
@@ -382,11 +384,11 @@ vision = MockVisionProvider(descriptions=["A document with text"])
 ```bash
 # Webcam assistant with Anthropic chat + OpenAI vision
 ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
-    uv run python examples/webcam_assistant.py
+    uv run --locked --extra anthropic --extra local-video --extra openai python -m media.video.webcam_assistant
 
 # Screen assistant with Gemini voice + vision
 GEMINI_API_KEY=AIza... \
-    uv run python examples/screen_assistant_ai.py
+    uv run --locked --extra screen-capture --extra local-audio --extra gemini --extra sherpa-onnx python -m desktop.screen_assistant
 ```
 
 ## Use Cases

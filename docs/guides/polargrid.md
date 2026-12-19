@@ -26,7 +26,7 @@ kit = RoomKit()
 kit.register_channel(AIChannel("ai", provider=provider))
 ```
 
-A full runnable example lives at [`examples/polargrid_ai.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/polargrid_ai.py).
+A full runnable example lives at [`roomkit-examples/python/models/polargrid_ai.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/models/polargrid_ai.py).
 
 ## Configuration
 
@@ -115,7 +115,7 @@ for m in await provider.list_models():
 | `kokoro-82m` | TTS, tagged `speech` | all edges (dfw-02 included, checked 2026-10-02) |
 | `tada-3b-ml` | TTS, tagged `speech` | all edges |
 
-The autorouter answers `GET https://autorouter.polargrid.ai/v1/route?model=<id>` with `404` when no edge serves an id, which is how the catalog is checked without a key. The default `qwen-3.8-27b` reasons via `enable_thinking`. See [`examples/list_models.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/list_models.py) for a runnable catalog dump across providers.
+The autorouter answers `GET https://autorouter.polargrid.ai/v1/route?model=<id>` with `404` when no edge serves an id, which is how the catalog is checked without a key. The default `qwen-3.8-27b` reasons via `enable_thinking`. See [`roomkit-examples/python/models/list_models.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/models/list_models.py) for a runnable catalog dump across providers.
 
 ## Streaming
 
@@ -180,7 +180,7 @@ context.tools = [
 
 `tool_choice` is not exposed by `AIContext`, so it is left unset and the backend defaults to `auto`. **Forcing a specific tool is steered, not hard-guaranteed**, on PolarGrid's backend — design tool loops to tolerate the model answering directly instead of calling the tool.
 
-[`examples/polargrid_ai.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/polargrid_ai.py) wires a `web_search` tool end-to-end: it passes `tools=[WebSearchTool()]` to the `AIChannel`, which runs the whole loop (model → `web_search` → grounded answer). Ask it "What is the speed of light?" to see the model search and answer from the result. The tool works key-free (Wikipedia search + summary, which handles the natural-language queries models generate); set `TAVILY_API_KEY` for real web search that also finds niche companies and current info.
+[`roomkit-examples/python/models/polargrid_ai.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/models/polargrid_ai.py) wires a `web_search` tool end-to-end: it passes `tools=[WebSearchTool()]` to the `AIChannel`, which runs the whole loop (model → `web_search` → grounded answer). Ask it "What is the speed of light?" to see the model search and answer from the result. The tool works key-free (Wikipedia search + summary, which handles the natural-language queries models generate); set `TAVILY_API_KEY` for real web search that also finds niche companies and current info.
 
 ## Vision
 
@@ -194,7 +194,7 @@ With pilot access, pin the vision model and the pilot edge you were given:
 PolarGridConfig(api_key="pg_...", model="qwen-3.6-35b-a3b", region="yul-02")
 ```
 
-[`examples/polargrid_ai.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/polargrid_ai.py) accepts a `/image <path> [question]` command: it embeds the local file as a base64 `data:` URI and sends it as an `image_url` part (defaulting to "Analyse this image." when no question is given). Run it with `POLARGRID_MODEL=qwen-3.6-35b-a3b POLARGRID_REGION=<pilot edge>` for vision.
+[`roomkit-examples/python/models/polargrid_ai.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/models/polargrid_ai.py) accepts a `/image <path> [question]` command: it embeds the local file as a base64 `data:` URI and sends it as an `image_url` part (defaulting to "Analyse this image." when no question is given). Run it with `POLARGRID_MODEL=qwen-3.6-35b-a3b POLARGRID_REGION=<pilot edge>` for vision.
 
 ## Error handling
 

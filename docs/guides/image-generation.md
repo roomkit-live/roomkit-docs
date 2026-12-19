@@ -164,7 +164,7 @@ assert images.calls == [("anything", None, 1, [])]
 
 ## End to end
 
-`examples/image_generation.py` runs the whole path: an `AIChannel` calls a `generate_image` tool, the tool draws through the `ImageProvider`, and the picture lands in the room as `MediaContent` and on disk as an image file named for its type. It runs with no key at all (mock), and with `OPENAI_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`, or `AZURE_OPENAI_API_KEY` + `AZURE_OPENAI_ENDPOINT` it draws for real.
+`roomkit-examples/python/media/images/image_generation.py` runs the whole path: an `AIChannel` calls a `generate_image` tool, the tool draws through the `ImageProvider`, and the picture lands in the room as `MediaContent` and on disk as an image file named for its type. It runs with no key at all (mock), and with `OPENAI_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`, or `AZURE_OPENAI_API_KEY` + `AZURE_OPENAI_ENDPOINT` it draws for real.
 
 ## What this is not
 
@@ -277,7 +277,7 @@ remain absent. Unclassified totals use `unclassified_input_tokens` or
 `unclassified_output_tokens`: per-modality pricing cannot be inferred from them.
 A catalogue's `cost_for({})` is arithmetic, not proof of a free generation.
 
-Run `examples/image_generation_options.py` without a key for its offline path;
+Run `roomkit-examples/python/media/images/image_generation_options.py` without a key for its offline path;
 select OpenAI or Gemini explicitly to make a paid request.
 
 Every image provider disables SDK retries, so a paid request with an unknown outcome is never

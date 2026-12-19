@@ -344,7 +344,7 @@ voice.send_dtmf(session, "#", duration_ms=250)
 # Valid digits: 0-9, *, #, A-D
 ```
 
-Digits are sent as RFC 4733 telephone-events (out-of-band). See the `examples/voice_sip_dtmf.py` example for a complete AI agent that navigates an IVR menu using tool calling.
+Digits are sent as RFC 4733 telephone-events (out-of-band). See the `roomkit-examples/python/telephony/voice_sip_dtmf.py` example for a complete AI agent that navigates an IVR menu using tool calling.
 
 ## Capabilities
 
@@ -456,7 +456,7 @@ With adaptive playout a packet can arrive too late for playback and still
 count as received. At hangup, compare `late_dropped` with `rtp_lost`
 (inbound sequence loss) when available. The `RR` fields describe the
 opposite direction, as reported by the peer. See
-`examples/voice_sip_packet_loss.py` for a runnable demo.
+`roomkit-examples/python/telephony/voice_sip_packet_loss.py` for a runnable demo.
 
 Requires `aiortp >= 0.5.0` and `aiosipua >= 0.4.2` (0.5.0 also accounts for
 RFC 4733 telephone-events in loss detection, so DTMF digits are never
@@ -480,7 +480,7 @@ See the [SIP Backend API Reference](../api/sip-backend.md) for auto-generated cl
 
 ## Example
 
-See [`examples/voice_sip.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_sip.py) for a complete runnable example with incoming call handling and cleanup.
+See [`roomkit-examples/python/telephony/voice_sip.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/telephony/voice_sip.py) for a complete runnable example with incoming call handling and cleanup.
 
 ### Prepare the provider during ringing
 
@@ -542,7 +542,7 @@ receipt. Each preparation belongs to one call and must not be shared across
 participants or tenants.
 
 A runnable example using mock peers is
-[`examples/realtime_deferred_connection.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_deferred_connection.py).
+[`roomkit-examples/python/realtime/realtime_deferred_connection.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_deferred_connection.py).
 
 ## Blind transfer of an outbound call
 

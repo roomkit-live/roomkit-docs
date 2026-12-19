@@ -294,5 +294,5 @@ Backend tool calls appear in `ON_TOOL_CALL` like any other, with a
 
 ## Example
 
-`examples/realtime_voice_local_openai_live_backend.py` runs GPT-Live with a
+`roomkit-examples/python/realtime/realtime_voice_local_openai_live_backend.py` runs GPT-Live with a
 Claude backend and three slow rebooking tools, from the local microphone.

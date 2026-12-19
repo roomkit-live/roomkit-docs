@@ -32,7 +32,7 @@ ai = AIChannel("ai-assistant", provider=provider, system_prompt="You are helpful
 kit.register_channel(ai)
 ```
 
-See `examples/qwen_ai.py` for an interactive chat.
+See `roomkit-examples/python/models/qwen_ai.py` for an interactive chat.
 
 ## Choosing your endpoint
 

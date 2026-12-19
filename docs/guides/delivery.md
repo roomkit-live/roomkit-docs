@@ -1,5 +1,7 @@
 # Delivery Service
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 `kit.deliver()` brings content into a room from outside it — a background
 task's result, an external event, a scheduled nudge, something another room
 produced — at a moment the room's channels allow: voice playback, user speech,
@@ -385,8 +387,8 @@ explicit `sent` result. `AFTER_DELIVER` exposes all ordinary attempt outcomes.
 Calls without a key and direct `channel.inject_text()` calls do not use these
 reservations. The feature does not resume interrupted agent turns.
 
-Run the [voice idempotency example](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_delivery_idempotency.py)
-with `uv run python examples/voice_delivery_idempotency.py`. It demonstrates
+Run the [voice idempotency example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_delivery_idempotency.py)
+with `uv run --locked python -m voice.assistants.voice_delivery_idempotency`. It demonstrates
 concurrent delivery, a lost confirmation, a safe retry and a SQLite restart using
 mock audio providers, with no credentials or network service.
 
@@ -572,4 +574,4 @@ depth = await backend.get_queue_depth()
 
 Calls without the new options remain valid. Without a backend, execution stays in-process; callers that ignore the returned outcome can continue doing so. Custom strategies returning `None` execute but report `unknown`.
 
-Run `uv run python examples/external_event_delivery.py` for a network-free example with two agents and a replayed external event.
+Run `uv run --locked python -m infrastructure.external_event_delivery` for a network-free example with two agents and a replayed external event.

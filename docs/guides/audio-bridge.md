@@ -1,5 +1,7 @@
 # Audio Bridging
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Audio bridging enables direct session-to-session audio forwarding for
 human-to-human voice calls.  Audio flows between participants without
 the STT/TTS roundtrip, preserving natural voice quality and minimizing
@@ -189,7 +191,7 @@ The pipeline is built once, for the backend given at construction, so the
 channel needs one; `add_backend()` on a channel without a backend raises
 `RuntimeError`. Closing the channel closes the added backends too.
 
-`examples/voice_multibackend_bridge.py` puts SIP phones and browsers in one
+`roomkit-examples/python/telephony/voice_multibackend_bridge.py` puts SIP phones and browsers in one
 room, with a live analysis of the transcript and a summary at the end.
 
 ## Bridge + STT (Transcription)
@@ -356,31 +358,31 @@ protected by a `threading.Lock`.
 
 ### Mock Conference + AI Summary
 
-`examples/voice_bridge_summary.py` — 3-party mock conference with
+`roomkit-examples/python/conferencing/voice_bridge_summary.py` — 3-party mock conference with
 live transcription.  When all participants leave, an AI summarizes the
 conversation.
 
 ```bash
-uv run python examples/voice_bridge_summary.py
+uv run --locked python -m conferencing.voice_bridge_summary
 ```
 
 ### SIP Bridge + Deepgram + Anthropic
 
-`examples/voice_sip_bridge_summary.py` — Real SIP calls bridged with
+`roomkit-examples/python/telephony/voice_sip_bridge_summary.py` — Real SIP calls bridged with
 Deepgram STT (multilingual auto-detect) and Claude for meeting summaries
 in the same language as the speakers.
 
 ```bash
 DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
-    uv run python examples/voice_sip_bridge_summary.py
+    uv run --locked --extra sip --extra deepgram --extra anthropic python -m telephony.voice_sip_bridge_summary
 ```
 
 ### Bridge + AI Moderator
 
-`examples/voice_bridge_with_ai.py` — Two participants bridged while an
+`roomkit-examples/python/telephony/voice_bridge_with_ai.py` — Two participants bridged while an
 AI moderator interjects via TTS.  Demonstrates bridge + STT + TTS
 coexistence.
 
 ```bash
-uv run python examples/voice_bridge_with_ai.py
+uv run --locked python -m telephony.voice_bridge_with_ai
 ```

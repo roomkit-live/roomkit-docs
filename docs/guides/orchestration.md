@@ -513,7 +513,7 @@ kit.room_strategy(room_id)                                          # the instal
   as it does to serialise its own changes of the room: they take the lock
   again in the same task, and neither waits on work that needs it.
 
-Runnable: `examples/strategy_on_the_fly.py`.
+Runnable: `roomkit-examples/python/orchestration/strategy_on_the_fly.py`.
 
 ### Per-room override
 
@@ -1141,26 +1141,26 @@ Three orchestration-specific hook triggers are available:
 
 | Example | Description |
 |---------|-------------|
-| [`orchestration_pipeline_cli.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_pipeline_cli.py) | Pipeline: triage → handler → resolver (CLI + Anthropic) |
-| [`orchestration_swarm_cli.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_swarm_cli.py) | Swarm: sales ↔ support ↔ billing (CLI + Anthropic) |
-| [`orchestration_supervisor_sequential_content_workflow.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_supervisor_sequential_content_workflow.py) | Supervisor: researcher → writer sequential (CLI) |
-| [`orchestration_supervisor_parallel_tasks.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_supervisor_parallel_tasks.py) | Supervisor: technical + business parallel (CLI) |
-| [`orchestration_supervisor_voice_parallel.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_supervisor_voice_parallel.py) | Supervisor: parallel + async_delivery (Grok voice) |
-| [`orchestration_loop_cli.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_loop_cli.py) | Loop: writer + 3 parallel reviewers (CLI) |
-| [`orchestration_approval_loop.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_approval_loop.py) | Loop: mock produce/review cycle |
+| [`orchestration_pipeline_cli.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_pipeline_cli.py) | Pipeline: triage → handler → resolver (CLI + Anthropic) |
+| [`orchestration_swarm_cli.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_swarm_cli.py) | Swarm: sales ↔ support ↔ billing (CLI + Anthropic) |
+| [`orchestration_supervisor_sequential_content_workflow.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_supervisor_sequential_content_workflow.py) | Supervisor: researcher → writer sequential (CLI) |
+| [`orchestration_supervisor_parallel_tasks.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_supervisor_parallel_tasks.py) | Supervisor: technical + business parallel (CLI) |
+| [`orchestration_supervisor_voice_parallel.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_supervisor_voice_parallel.py) | Supervisor: parallel + async_delivery (Grok voice) |
+| [`orchestration_loop_cli.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_loop_cli.py) | Loop: writer + 3 parallel reviewers (CLI) |
+| [`orchestration_approval_loop.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_approval_loop.py) | Loop: mock produce/review cycle |
 
 ### Mock examples (no API key needed)
 
 | Example | Description |
 |---------|-------------|
-| [`orchestration_pipeline.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_pipeline.py) | Pipeline with MockAIProvider |
-| [`orchestration_swarm.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_swarm.py) | Swarm with MockAIProvider |
-| [`orchestration_supervisor.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_supervisor.py) | Supervisor manual mode with MockAIProvider |
+| [`orchestration_pipeline.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_pipeline.py) | Pipeline with MockAIProvider |
+| [`orchestration_swarm.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_swarm.py) | Swarm with MockAIProvider |
+| [`orchestration_supervisor.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_supervisor.py) | Supervisor manual mode with MockAIProvider |
 
 ### Advanced
 
 | Example | Description |
 |---------|-------------|
-| [`orchestration_loop.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_loop.py) | ConversationPipeline with `can_return_to` loops |
-| [`orchestration_routing.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_routing.py) | ConversationRouter with custom rules and supervisor |
-| [`orchestration_voice_triage.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_voice_triage.py) | Voice call with delegation to background agent |
+| [`orchestration_loop.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_loop.py) | ConversationPipeline with `can_return_to` loops |
+| [`orchestration_routing.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_routing.py) | ConversationRouter with custom rules and supervisor |
+| [`orchestration_voice_triage.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_voice_triage.py) | Voice call with delegation to background agent |

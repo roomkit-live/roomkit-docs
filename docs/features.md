@@ -173,7 +173,7 @@ live = await provider.list_voices()
 `synthesize(voice=...)` (e.g. `"alloy"`, `"Puck"`, `"fr-ca-advisor-1"`, a
 PersonaPlex `"NATF2.pt"` prompt, or an ElevenLabs `voice_id`). `VoiceInfo` also
 carries `accent`, and `attributes` for what a vendor reports beyond the common
-fields (persona, age, use case, category). See `examples/list_voices.py`.
+fields (persona, age, use case, category). See `roomkit-examples/python/voice/tts/list_voices.py`.
 
 A TTS provider's `list_voices()` takes filters that every provider applies the
 same way, server side or on the results: `language` matches a tag or its
@@ -645,7 +645,7 @@ raise `RuntimeError` after it. What the channel publishes on its realtime
 backend, and the framework events its hooks emit, take the same path and are
 published by the owner for the room alone. A `ScoringHook` writes its scores
 the same way, never the store itself. Runnable:
-`examples/thought_after_turn.py`.
+`roomkit-examples/python/agents/thought_after_turn.py`.
 
 **A discussion feeds memories where the agents run.** Each message a
 discussion commits reaches every agent it is for as a `committed_event`
@@ -739,7 +739,7 @@ declaration is refused (give it the id), and a realtime
 `takes_owner_tools` (true by default, false for an `ACPChannel`) says whether
 its turns declare the owner's tools: none is set up for one that does not,
 and its delegated result is its text. Runnable:
-`examples/declared_agent.py`, `examples/declared_supervisor.py`.
+`roomkit-examples/python/agents/declared_agent.py`, `roomkit-examples/python/orchestration/declared_supervisor.py`.
 
 **Turns in another process, over Redis.** `RedisTurnBackend`
 (`pip install roomkit[redis]`) carries an agent's turns to an executor in
@@ -813,8 +813,8 @@ await backend.serve(executor)
   service of your own against the contract. The same ports as roomkit-rs's.
 
 Guide: [Agent Turns in Another Process (Redis)](guides/turn-backend-redis.md).
-Runnable: `examples/turns_redis.py` (an executor in a second process, killed
-mid-answer, then replaced), `examples/turns_distributed_in_memory.py` (two
+Runnable: `roomkit-examples/python/infrastructure/turns_redis.py` (an executor in a second process, killed
+mid-answer, then replaced), `roomkit-examples/python/infrastructure/turns_distributed_in_memory.py` (two
 nodes in one process, a turn crossing a broker of its own).
 
 ### Inbound Routing: One Conversation per Correspondent
@@ -1041,7 +1041,7 @@ organization (`link_address(..., organization_id="acme")`) finds its person's
 room.
 
 Pass `room_id` to `process_inbound()` to route explicitly, or install a custom
-`InboundRoomRouter`. Example: `examples/shared_sms_number.py`.
+`InboundRoomRouter`. Example: `roomkit-examples/python/messaging/shared_sms_number.py`.
 
 ### Deferred Delivery
 
@@ -1097,7 +1097,7 @@ admission work (an off-lock hook's body, a `hook_error` handler, a channel's
 `delivery_results`, its delivery run ahead of the event; one whose delivery
 needs the event's admission ticket (a transport's `deliver()` that sends into
 the room) ends at the event's `process_timeout`. See
-`examples/deferred_inbound.py` for a runnable end-to-end demonstration.
+`roomkit-examples/python/rooms/deferred_inbound.py` for a runnable end-to-end demonstration.
 
 ### Cancelling a Delivery
 
@@ -1147,7 +1147,7 @@ own delivery lane or under its room lock cannot drain it: `cancel()` raises
 `RuntimeError` there, rather than deadlocking. Cancellation applies to work
 owned by this process; it does not stop delivery in another worker.
 
-See `examples/cancel_delivery.py` for an executable example.
+See `roomkit-examples/python/messaging/cancel_delivery.py` for an executable example.
 
 #### By a key of your own
 
@@ -1200,7 +1200,7 @@ session included, whose model may answer it); in a room a discussion holds,
 the turns the discussion queued for the message are the discussion's; and a
 message cancelled while it waited in the room's lane is delivered after the
 cancel returns, so its result's `delivery_results` stay empty. See
-`examples/cancel_delivery_by_key.py`.
+`roomkit-examples/python/messaging/cancel_delivery_by_key.py`.
 
 #### An agent's turns one after the other
 
@@ -1251,7 +1251,7 @@ A strategy that takes the agent's turns (`Loop`, `Supervisor`) orders them
 itself. A memory provider that reads the store itself, rather than the history
 it is handed, still sees later messages. An agent the kit holds by its
 declaration says so with `ChannelDeclaration(..., serializes_room_turns=True)`.
-See `examples/agent_turns_in_order.py`.
+See `roomkit-examples/python/agents/agent_turns_in_order.py`.
 
 ### Closing the Kit
 
@@ -1355,7 +1355,7 @@ under way, and concurrent calls share one
 shutdown and its result: a channel that failed to close raises the same `ExceptionGroup` to
 each. A shutdown cut itself (every task cancelled, as `asyncio.run` does as it
 ends) raises `ShutdownCancelledError` to a caller nobody cancelled. See
-`examples/close_with_work_in_flight.py`.
+`roomkit-examples/python/infrastructure/close_with_work_in_flight.py`.
 
 ### Message Threading
 
@@ -1576,7 +1576,7 @@ async def close_mailbox(event: ToolRoundEvent, ctx: RoomContext) -> HookResult:
 A `BEFORE_TOOL_USE` hook runs under the call's turn: what it writes through
 `current_response_metadata()` is the record `InboundResult.response_metadata`
 hands the caller, the turn answered or failed, which is how a host counts the
-calls a turn started before any ran. See `examples/hook_after_tool_round.py`.
+calls a turn started before any ran. See `roomkit-examples/python/rooms/hook_after_tool_round.py`.
 
 **Content checks that call out.** A PII scan or a moderation API is a
 `BEFORE_BROADCAST` sync hook with a network round trip. Two flags make it
@@ -1925,7 +1925,7 @@ ai = AIChannel("ai-assistant", router=LocalOrHosted(local, hosted))
 - **On the record** -- the provider that served an answer is on its message (`ai_provider`, `ai_model`); `BEFORE_AI_GENERATION` names the provider the turn starts on; `channel.provider` is `None` and `channel.provider_name` the router's `name`
 - **Yours to close** -- a router or a provider handed to a channel stays its owner's: the channel's close leaves it open, as a router's close leaves open the providers it was handed; close them once nothing uses them
 
-See `examples/ai_router_local_or_hosted.py`.
+See `roomkit-examples/python/models/ai_router_local_or_hosted.py`.
 
 #### Local Models with llama.cpp
 
@@ -1985,7 +1985,7 @@ server learns its room, and `session_config={"mode": "default"}` plus the
 values the host set on the room are set before the first prompt, a refused
 value failing the turn closed (see
 [Setting up each room's session](guides/acp-channel.md#setting-up-each-rooms-session)
-and `examples/acp_room_mcp.py`).
+and `roomkit-examples/python/orchestration/acp_room_mcp.py`).
 
 A custom transport can authorize one atomic reconstruction of a refused room
 prompt with `ACPSessionInvalidatedError(reason, recovery_authorized=True)`: the room
@@ -1993,7 +1993,7 @@ lock stays held, the new session receives the visible catch-up, and any partial
 activity or second refusal remains terminal. The host owns durable admission
 and retry limits; standalone turns do not recover. See the
 [ACP guide](guides/acp-channel.md#recovering-a-refused-room-prompt) and
-`examples/acp_session_recovery.py`.
+`roomkit-examples/python/orchestration/acp_session_recovery.py`.
 
 Completed ACP responses also carry `AIResponseEvent.usage_metadata`: native
 session identity, measurement source/scope, model snapshots and the available
@@ -2097,7 +2097,7 @@ trusting a stale number.
   calls and usage accounting; `list_models()` queries the account's `/v1/models`.
   See the [Cerebras provider reference](api/providers-ai.md#cerebras-provider).
 
-See `examples/list_models.py`.
+See `roomkit-examples/python/models/list_models.py`.
 
 #### Outbound policy on OpenAI-compatible providers
 
@@ -2109,7 +2109,7 @@ The `openai` SDK 3.x runs on httpx2: a transport built on `httpx` raises
 `TypeError` when the provider is built.
 The transport owns its connection pool and limits, and environment proxies are
 not read. A host that lets users name the endpoint puts there a policy judging
-the address actually dialled. See `examples/openai_outbound_policy.py`.
+the address actually dialled. See `roomkit-examples/python/models/openai_outbound_policy.py`.
 
 The image and vision clients take the same keyword: `OpenAIImageProvider`,
 `AzureImageProvider`, `XAIImageProvider`, `MetaImageProvider` and
@@ -2253,7 +2253,7 @@ use that turn's handler throughout the tool loop, independently of other rooms
 using the channel. `None` keeps the channel default. The handler is never written
 back to the channel; Tool Search, skills, orchestration, sandbox and human-input
 tools retain their own dispatch, and the turn's toolset still gates every call.
-The runnable `examples/turn_tool_handler.py` demonstrates two rooms resolving
+The runnable `roomkit-examples/python/tools/agent_tools/turn_tool_handler.py` demonstrates two rooms resolving
 the same tool name to their own backend.
 
 A callback can also return `skills`, a `SkillRegistry`: the turn's manifest,
@@ -2412,7 +2412,7 @@ so a screen places the text under way before its first word, then after each
 row its stream hands it. The timeline stays in index order; order by
 `(event.metadata.get("follows_index", event.index), event.index)` to read the
 conversation as it was written, live and from the store. A row without the key
-reads at its index. See `examples/conversation_order.py`.
+reads at its index. See `roomkit-examples/python/rooms/conversation_order.py`.
 
 **An answer that did not act.** `AIChannel(continuation=...)` takes a policy
 that reads the text of a round the model ended itself, without a call and with
@@ -2437,7 +2437,7 @@ def go_on(text: str) -> str | None:
 agent = AIChannel("agent", provider=provider, tools=tools, continuation=go_on)
 ```
 
-See `examples/ai_continuation_policy.py`.
+See `roomkit-examples/python/agents/ai_continuation_policy.py`.
 
 See the [Streaming with Tools guide](guides/streaming-tools.md) for architecture details and the full event protocol.
 
@@ -2454,7 +2454,7 @@ arguments, and carries it, normalized, as `intent` on `ToolCallEvent`, on the
 `TOOL_CALL_START` and `TOOL_CALL_END` events and on the stored rows
 (`ToolCallContent.intent`). Off by default; an unusable intent is `None` and
 never fails a call. See the [Tool Calling guide](guides/tool-calling.md#a-calls-intent-for-the-person)
-and `examples/tool_call_intent.py`.
+and `roomkit-examples/python/tools/agent_tools/tool_call_intent.py`.
 
 #### Per-Call Tool Context
 
@@ -2484,7 +2484,7 @@ async def my_invoices(name: str, arguments: dict) -> str:
 
 A test that calls a handler directly describes the turn it runs under with `tool_turn_context(room_id=..., actor_id=..., tools=..., call=...)`, a context manager that installs the same context and restores the previous one on the way out, so no test reaches for the private contextvar (see [Testing a handler on its own](guides/tool-calling.md#testing-a-handler-on-its-own)).
 
-See the [Tool Calling guide](guides/tool-calling.md#what-a-handler-knows-about-the-call) and `examples/tool_call_context.py`.
+See the [Tool Calling guide](guides/tool-calling.md#what-a-handler-knows-about-the-call) and `roomkit-examples/python/tools/agent_tools/tool_call_context.py`.
 
 #### MCP Tool Provider
 
@@ -2748,7 +2748,7 @@ await kit.process_inbound(
 
 Who takes part is read from the room's roster, silent people included: its active participants who are neither bots nor observers (a human agent, `ParticipantRole.AGENT`, takes part), nor on the agent's channel, and whose messages reach the agent. When two people or more take part (a `ConferenceChannel` keeps the roster; an integration bridging a meeting into one stream writes it with `kit.add_member`), every turn is labelled from the first, by every reader of the room alike, and the turn's notes name them, each quoted (`[People taking part besides you, from the runtime: “Alice”, “Bob”. ...]`), so an agent that joins a meeting knows who is there before each has spoken and can address someone who has not said a word.
 
-Nothing to configure. See the [Multi-Speaker Rooms guide](guides/multi-speaker-rooms.md), `examples/ai_multi_speaker.py` and `examples/ai_people_taking_part.py`.
+Nothing to configure. See the [Multi-Speaker Rooms guide](guides/multi-speaker-rooms.md), `roomkit-examples/python/agents/ai_multi_speaker.py` and `roomkit-examples/python/conferencing/ai_people_taking_part.py`.
 
 #### Regenerating the last answer
 
@@ -2806,7 +2806,7 @@ room lock and the choice of the trigger; past it the call returns
 `InboundResult(blocked=True, reason="process_timeout")`. A caller cancelled
 cuts the regenerated turn.
 
-Runnable: `examples/regenerate_answer.py`.
+Runnable: `roomkit-examples/python/agents/regenerate_answer.py`.
 
 Both honour the room's status (RFC §5.1): on a `CLOSED` or `ARCHIVED` room
 `regenerate_response()` returns `InboundResult(blocked=True, reason="room_closed")`
@@ -2841,7 +2841,7 @@ The separation is the point: the agent holding the conversation is rarely one th
 - **Advanced image controls** -- OpenAI and Gemini accept typed per-request options, validated against model capabilities: geometry, quality, format, masks, interaction continuity and search where supported
 - **Observable partial outcomes** -- `generate_with_options()` emits per-call progress and preserves results, original usage and request identifiers in `ImageGenerationError`; interrupted calls remain distinguishable from unbilled refusals
 
-See the [Image Generation guide](guides/image-generation.md) and `examples/image_generation.py`.
+See the [Image Generation guide](guides/image-generation.md) and `roomkit-examples/python/media/images/image_generation.py`.
 
 ### Multi-Agent Orchestration
 
@@ -2907,7 +2907,7 @@ Key features:
 - **ConversationPipeline** — Lower-level API for complex workflows with loops (`can_return_to`) and custom stages
 - **Custom strategies** — Subclass `Orchestration` ABC to build your own
 - **Delivery service** — `kit.deliver()` with `WaitForIdle`, `Immediate`, `Queued` strategies, explicit intelligence addressing and voice session targets, room-scoped text idempotency (a key names one publication in its room whatever transport carries it, looked up before the transport is resolved and committed in one locked section, stored under `roomkit:publication:<key>` so no sender's message stands in for it), and observable `DeliveryOutcome` results ([guide](guides/delivery.md))
-- **Voice delivery idempotency** — atomic reservations per room/channel/session/key, durable SQLite/Postgres receipts, per-session outcomes and safe retries only when no submission occurred. Uncertain submissions remain `unknown` and are never automatically reinjected ([guide](guides/delivery.md#voice-idempotency-and-uncertainty), [runnable example](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_delivery_idempotency.py)).
+- **Voice delivery idempotency** — atomic reservations per room/channel/session/key, durable SQLite/Postgres receipts, per-session outcomes and safe retries only when no submission occurred. Uncertain submissions remain `unknown` and are never automatically reinjected ([guide](guides/delivery.md#voice-idempotency-and-uncertainty), [runnable example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_delivery_idempotency.py)).
 - **Delivery hooks** — `BEFORE_DELIVER` / `AFTER_DELIVER` for observability
 
 See the [Orchestration guide](guides/orchestration.md) for strategies, state management, routing rules, and handoff configuration.
@@ -2996,7 +2996,7 @@ nova = AIChannel("nova", provider=provider, speak_policy=SpeaksWhenNamed())
 
 - **Three modes** — `speak` (the decision's notes join the turn's notes), `offer` (one short sentence of what the agent could add), `silent` (no turn, no generation; the event is stored and the memory provider learns it all the same)
 - **Measurable** — every decision fires `ON_SPEAK_DECISION` with its reason, the judgments it weighed, how long the policy took and whether it decided again after thinking; `AlwaysSpeak` is the baseline
-- **Acted on in code** — a SYNC `ON_SPEAK_DECISION` hook changes the decision before the channel acts on it: an offer becomes a raised hand and a silence, and the agent given the floor reads why its hand was up (`examples/raise_hand_on_offer.py`)
+- **Acted on in code** — a SYNC `ON_SPEAK_DECISION` hook changes the decision before the channel acts on it: an offer becomes a raised hand and a silence, and the agent given the floor reads why its hand was up (`roomkit-examples/python/conferencing/raise_hand_on_offer.py`)
 - **Never silenced by a failure** — a policy that raises or misses its bound (`speak_timeout`, 2 s) lets the agent speak, reason `fallback`
 - **Out of its reach** — instructions (a task's hand-back), a strategy's turns, the channel's own events
 - **Answering only some people** — `AnswerOnly(policy, people=["Sylvain"])` wraps any policy: everyone else is heard (stored, thought about) and never answered, reason `only listened to`, without asking the wrapped policy; the people it judges with are only those answered. Matched by name, not an access control
@@ -3005,7 +3005,7 @@ nova = AIChannel("nova", provider=provider, speak_policy=SpeaksWhenNamed())
 - **Thinking while listening** — `AIChannel(thinker=LLMThinker(provider))` keeps the agent's thought per room (what it thinks, what it would say, whether it cannot wait), rewritten on the turns it listens to, one call at a time; the thought is about what the agent hears (the topic, what the speaker is doing, the people named), never about itself; back within `think_wait` with something to say, the policy decides again and the agent may offer, unless the silence is final (`SpeakDecision.final`: a room that listens, a voice only listened to), which waits for nothing; a thought back later with something to say is decided late (`SpeakDecisionEvent.late`), for the hooks to act on, and runs no turn; a question put to someone else is theirs to answer first; speaking puts the thought in the turn's notes and empties what it wanted to say; `ON_THOUGHT` follows it
 - **A cut answer** — when a barge-in cuts the agent off, its context marks that answer as interrupted, and the speak policy reads the cut (`SpeakTurn.cut`): `ClassifierSpeakPolicy` judges whether the turn spoken over it leaves it free to go on, and resumes it with a note to go on from where it was cut
 
-See the [Speaking Turns guide](guides/speaking-turns.md), `examples/speaking_turns.py`, `examples/speaking_judgments.py`, `examples/thinking_while_listening.py`, `examples/raise_hand_on_offer.py` and `examples/resume_after_cut.py`.
+See the [Speaking Turns guide](guides/speaking-turns.md), `roomkit-examples/python/conferencing/speaking_turns.py`, `roomkit-examples/python/conferencing/speaking_judgments.py`, `roomkit-examples/python/conferencing/thinking_while_listening.py`, `roomkit-examples/python/conferencing/raise_hand_on_offer.py` and `roomkit-examples/python/voice/assistants/resume_after_cut.py`.
 
 ### Classifiers: Judgments Composed in Code
 
@@ -3030,7 +3030,7 @@ if answers.choice("addressee") == "nova" or answers.yes("asks") >= 0.5:
 - **Any AI provider** — `LLMClassifier` asks for one JSON answer under a response schema; probabilities 0 or 1, not calibrated
 - **One failure mode** — every question answered, or `ClassifierError` (refusal, unreadable answer, bounded wait); `MockClassifier` for tests
 
-See the [Classifiers guide](guides/classifiers.md) and `examples/classifier_judgments.py`.
+See the [Classifiers guide](guides/classifiers.md) and `roomkit-examples/python/agents/classifier_judgments.py`.
 
 ### Agent Delegation
 
@@ -4007,7 +4007,7 @@ characters; a media's caption: 1024 (`caption_max_length`). Twilio takes 1600
 characters of a body: `TwilioWhatsAppProvider` cuts a longer text to 1600, with
 RFC §6.6's `...`. A WhatsApp Cloud API (Meta) provider is not available yet;
 `WhatsAppPersonalChannel` covers a personal account. Example:
-`examples/twilio_whatsapp.py`.
+`roomkit-examples/python/messaging/twilio_whatsapp.py`.
 
 `WhatsAppPersonalProvider` edits a message it sent with neonize's
 `edit_message` and deletes it for everyone with `revoke_message`, by the ids
@@ -4164,7 +4164,7 @@ await voice.play(session, "prompts/menu.wav", text="[menu]")   # 16-bit PCM mono
 
 `play()` accepts a path or raw WAV bytes, resamples to the transport rate when the pipeline has a `contract`, and awaits until the audio has drained — on SIP that is the real-time length of the file. Pair it with `kit.mute()` to keep the AI from talking over or answering a prompt: muting the intelligence channel drops its reply, muting the voice channel drops inbound audio before the VAD (no barge-in, nothing reaches STT). Neither mute blocks `play()`, which writes to the backend directly.
 
-See the [Audio Prompts guide](guides/voice-prompts.md) and `examples/voice_sip_play_prompt.py`.
+See the [Audio Prompts guide](guides/voice-prompts.md) and `roomkit-examples/python/telephony/voice_sip_play_prompt.py`.
 
 #### Barge-In Detection
 
@@ -4276,7 +4276,7 @@ Bridge mode works alongside STT/TTS -- neither blocks the other:
 
 **Cross-rate resampling**: When participants have different sample rates (e.g., SIP at 8kHz + WebRTC at 48kHz), the bridge automatically resamples audio to match each target's native rate.
 
-**Several transports in one room**: `voice.add_backend(sip_backend)` lets a channel built on one backend (FastRTC, WebTransport) also serve SIP callers. Their audio goes through the same pipeline, bridge and STT, and everything sent to one of their sessions (bridged audio, TTS, transcriptions) goes out on SIP. See the [audio bridge guide](guides/audio-bridge.md#several-transports-in-one-room) and `examples/voice_multibackend_bridge.py`.
+**Several transports in one room**: `voice.add_backend(sip_backend)` lets a channel built on one backend (FastRTC, WebTransport) also serve SIP callers. Their audio goes through the same pipeline, bridge and STT, and everything sent to one of their sessions (bridged audio, TTS, transcriptions) goes out on SIP. See the [audio bridge guide](guides/audio-bridge.md#several-transports-in-one-room) and `roomkit-examples/python/telephony/voice_multibackend_bridge.py`.
 
 **Per-frame filtering** allows muting or modifying audio before forwarding:
 
@@ -4504,11 +4504,11 @@ Key properties:
 `WakeWordListener` waits for a phrase on such a source, and
 `SherpaOnnxWakeWordDetector.kroko_fr(["salut marcel"])` recognizes French
 phrases chosen at run time, locally and with no training
-(`examples/wake_word.py`).
+(`roomkit-examples/python/voice/audio/wake_word.py`).
 
 `MockCaptureSource` drives the whole path with no device. See the
 [Shared Microphone Capture guide](guides/shared-mic-capture.md) and
-`examples/shared_mic_capture.py`.
+`roomkit-examples/python/voice/audio/shared_mic_capture.py`.
 
 #### Audio Focus (Lowering the Other Applications)
 
@@ -4572,7 +4572,7 @@ backend.write_capture(session, "reports/bot.wav")                         # what
 `read_wav`, `write_wav`, `pcm_frames`, `silence` and `tone` are the stdlib
 WAV and PCM helpers around `PCMAudio`. See the
 [Testing Patterns guide](guides/testing-patterns.md#scenariovoicebackend-and-voicetrace)
-and `examples/voice_scenario_backend.py`.
+and `roomkit-examples/python/voice/assistants/voice_scenario_backend.py`.
 
 ## Video
 
@@ -4866,7 +4866,7 @@ await conference.unplug_stt()
 await conference.unplug_recording()   # last need gone: the bot leaves
 ```
 
-The bot's derived grants follow the configuration at each join; a plug that widens what a live session must do is applied in place where the backend declares `ConferenceCapability.BOT_GRANT_UPDATE` (LiveKit does, over `UpdateParticipant` — same session, event bridge intact) and by an announced re-join otherwise. A plug refuses exactly what construction refuses (E2EE × stt, E2EE × recording, an occupied slot); unplugging an empty slot is a no-op; an unplugged provider is closed under the existing `close_providers` rule. `conference.info` answers §17.7 with the configuration in force, not the constructor's. See the [guide](guides/conference.md#hot-plugging-intelligence) and `examples/conference_notetaker_on_demand.py`.
+The bot's derived grants follow the configuration at each join; a plug that widens what a live session must do is applied in place where the backend declares `ConferenceCapability.BOT_GRANT_UPDATE` (LiveKit does, over `UpdateParticipant` — same session, event bridge intact) and by an announced re-join otherwise. A plug refuses exactly what construction refuses (E2EE × stt, E2EE × recording, an occupied slot); unplugging an empty slot is a no-op; an unplugged provider is closed under the existing `close_providers` rule. `conference.info` answers §17.7 with the configuration in force, not the constructor's. See the [guide](guides/conference.md#hot-plugging-intelligence) and `roomkit-examples/python/conferencing/conference_notetaker_on_demand.py`.
 
 Explicit `bot_grants=` are owned, not frozen: the plugs never rewrite them, and `set_bot_grants()` is their owner speaking at runtime (RFC §12.10.4) — replace the explicit set, or pass `None` to return to derivation. The change is an instruction applied to every live session in full: in place where the backend can, by the announced re-join where it cannot or the update fails. The flagship move is the observer that reveals itself — a bot hidden from the first second (`ConferenceGrants.observer()`, the events-without-listening pattern) made visible mid-meeting when the host starts the notetaker; on LiveKit the reveal propagates to already-connected clients in place (verified live). Concealment is asymmetric — no SFU can un-tell clients about a participant, so visible→hidden always replaces the session. `info["bot_grant_update_in_place"]` answers before the call, per-room `bot_hidden` reports the status in force on the session (§17.7), and each effective change emits `conference_bot_grants_changed`.
 
@@ -4876,11 +4876,11 @@ Each subscribed audio track runs through the shared audio pipeline in a lane of 
 
 ### The AI in the Meeting
 
-The flagship combination — a human speaks, the model understands, the bot answers out loud — needs no wiring: transcriptions are RoomEvents, so attaching an `AIChannel` to the room *is* the STT → LLM → TTS loop, and the conference speaks the model's answers on the bot's track (it voices only AI-sourced events; `speak_text_events=True` widens that). Both loop protections are built in — the bot never subscribes to its own track (media), and `AIChannel` never answers itself, with AI-to-AI chains bounded by `max_chain_depth` (events). `BEFORE_TTS` may rewrite or hold an answer back (orchestration during a handoff); `AFTER_TTS` reports what was actually said; barge-in policy decides who may cut the bot off. See [the guide's section](guides/conference.md#the-ai-in-the-meeting) and `examples/conference_ai_meeting.py` (deterministic, mock) / `examples/conference_livekit.py` with `ANTHROPIC_API_KEY` (live).
+The flagship combination — a human speaks, the model understands, the bot answers out loud — needs no wiring: transcriptions are RoomEvents, so attaching an `AIChannel` to the room *is* the STT → LLM → TTS loop, and the conference speaks the model's answers on the bot's track (it voices only AI-sourced events; `speak_text_events=True` widens that). Both loop protections are built in — the bot never subscribes to its own track (media), and `AIChannel` never answers itself, with AI-to-AI chains bounded by `max_chain_depth` (events). `BEFORE_TTS` may rewrite or hold an answer back (orchestration during a handoff); `AFTER_TTS` reports what was actually said; barge-in policy decides who may cut the bot off. See [the guide's section](guides/conference.md#the-ai-in-the-meeting) and `roomkit-examples/python/conferencing/conference_ai_meeting.py` (deterministic, mock) / `roomkit-examples/python/conferencing/conference_livekit.py` with `ANTHROPIC_API_KEY` (live).
 
 ### Speech-to-Speech in the Meeting (Realtime N→1)
 
-The sub-second alternative to the STT → LLM → TTS loop (RFC §12.10.12): `ConferenceChannel(realtime=ConferenceRealtimeConfig(provider=GeminiLiveProvider(...)))` mixes every subscribed audio track N→1 (additive, `1/√k` headroom, 20 ms windows, silence-only windows never forwarded) into one realtime session per conference — established lazily on the first mixed window, torn down with the bot's session — and publishes the provider's voice on the bot track under the ordinary utterance contract. Attribution ends at the provider boundary: its user-side transcription of the mix names nobody and is discarded (configure `stt=` beside it and the per-track lanes keep the transcript attributed, in parallel), while its assistant finals become room events attributed to the channel. The per-lane VAD stays the barge-in sensor — `ConferenceInterruptionConfig` scope is enforced on it, and a landed barge-in also cancels the provider's response (best-effort). `tts=` and `realtime=` are mutually exclusive (one bot track, one voice); inbound text is injected into the provider's context. Hot-plugs like every other need (`plug_realtime()` / `unplug_realtime()`), and the lanes it shares with a recognizer survive whichever unplugs first. See [the guide's section](guides/conference.md#speech-to-speech-the-realtime-ai-as-a-participant) and `examples/conference_realtime_ai.py`.
+The sub-second alternative to the STT → LLM → TTS loop (RFC §12.10.12): `ConferenceChannel(realtime=ConferenceRealtimeConfig(provider=GeminiLiveProvider(...)))` mixes every subscribed audio track N→1 (additive, `1/√k` headroom, 20 ms windows, silence-only windows never forwarded) into one realtime session per conference — established lazily on the first mixed window, torn down with the bot's session — and publishes the provider's voice on the bot track under the ordinary utterance contract. Attribution ends at the provider boundary: its user-side transcription of the mix names nobody and is discarded (configure `stt=` beside it and the per-track lanes keep the transcript attributed, in parallel), while its assistant finals become room events attributed to the channel. The per-lane VAD stays the barge-in sensor — `ConferenceInterruptionConfig` scope is enforced on it, and a landed barge-in also cancels the provider's response (best-effort). `tts=` and `realtime=` are mutually exclusive (one bot track, one voice); inbound text is injected into the provider's context. Hot-plugs like every other need (`plug_realtime()` / `unplug_realtime()`), and the lanes it shares with a recognizer survive whichever unplugs first. See [the guide's section](guides/conference.md#speech-to-speech-the-realtime-ai-as-a-participant) and `roomkit-examples/python/conferencing/conference_realtime_ai.py`.
 
 ### Conference Events
 
@@ -4893,7 +4893,7 @@ The meeting's whole surface reaches hooks: `ON_CONFERENCE_PARTICIPANT_JOINED`/`_
 | `LiveKitConferenceBackend` | LiveKit as SFU — media plane only (`livekit.rtc` + `livekit.api`, deliberately not `livekit-agents`) | `pip install roomkit[livekit]` |
 | `MockConferenceBackend` | Tests and demos — full ABC, `simulate_*` events, fault injection | built-in |
 
-`ConferenceBackend` is the ABC to implement for any other SFU: decoded PCM frames and opaque credentials cross the boundary; SDP, ICE and codecs never do. A backend that observes the bot's session ending without a `leave()` reports it, and the channel finalizes recordings, announces `conference_ended`, and re-joins with bounded backoff. See the [Conference guide](guides/conference.md) and `examples/conference_quickstart.py` / `examples/conference_livekit.py` / `examples/conference_ai_meeting.py`.
+`ConferenceBackend` is the ABC to implement for any other SFU: decoded PCM frames and opaque credentials cross the boundary; SDP, ICE and codecs never do. A backend that observes the bot's session ending without a `leave()` reports it, and the channel finalizes recordings, announces `conference_ended`, and re-joins with bounded backoff. See the [Conference guide](guides/conference.md) and `roomkit-examples/python/conferencing/conference_quickstart.py` / `roomkit-examples/python/conferencing/conference_livekit.py` / `roomkit-examples/python/conferencing/conference_ai_meeting.py`.
 
 ---
 
@@ -5389,7 +5389,7 @@ Built-in providers:
 - **ConsoleTelemetryProvider** -- Logs span summaries via Python logging
 - **MockTelemetryProvider** -- Records spans/metrics for test assertions
 - **OpenTelemetryProvider** -- Bridges to the OTel SDK (`pip install 'roomkit[opentelemetry]'`); exports run off the event loop (`flush()` on a thread, `close()` bounded by `shutdown_flush_timeout`, 4.0 s by default)
-- **One trace across processes** -- A turn an executor runs in another process carries the W3C trace context of the span it runs under; with an `OpenTelemetryProvider` on each side (`TurnExecutor(telemetry=...)`), the executor's spans continue the owner's trace. See `examples/telemetry_otel_turns.py`
+- **One trace across processes** -- A turn an executor runs in another process carries the W3C trace context of the span it runs under; with an `OpenTelemetryProvider` on each side (`TurnExecutor(telemetry=...)`), the executor's spans continue the owner's trace. See `roomkit-examples/python/infrastructure/telemetry_otel_turns.py`
 - **PyroscopeProfiler** -- Continuous CPU profiling with per-session tagging (`pip install 'roomkit[pyroscope]'`)
 
 14 span kinds cover the full stack: `STT_TRANSCRIBE`, `TTS_SYNTHESIZE`, `LLM_GENERATE`, `LLM_TOOL_CALL`, `HOOK_SYNC`, `HOOK_ASYNC`, `INBOUND_PIPELINE`, `REALTIME_SESSION`, `REALTIME_TURN`, `REALTIME_TOOL_CALL`, and more.
@@ -5812,7 +5812,7 @@ room work, as roomkit-rs's `roomkit::testing` does:
   channel that answers every event it is asked with `reply`, followed by the
   event's text when `quote` is set.
 
-See `examples/testing_channels.py`.
+See `roomkit-examples/python/infrastructure/testing_channels.py`.
 
 ## Current Limitations
 

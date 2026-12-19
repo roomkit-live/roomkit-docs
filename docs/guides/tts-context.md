@@ -120,5 +120,5 @@ through the telemetry provider.
 
 ## Example
 
-`examples/voice_tts_context.py` runs without credentials: a toy provider logs
+`roomkit-examples/python/voice/tts/voice_tts_context.py` runs without credentials: a toy provider logs
 the dialogue it receives on each call.

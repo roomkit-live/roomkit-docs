@@ -1,5 +1,7 @@
 # PyAV Video Recorder
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 A production video recorder that writes H.264/H.265 compressed MP4 files using FFmpeg via [PyAV](https://pyav.org/). Produces 10-50x smaller files than the OpenCV recorder and supports NVIDIA hardware encoding (NVENC).
 
 ## Installation
@@ -118,11 +120,11 @@ Output files are named `{session_id}_{timestamp}.mp4` where the timestamp is `YY
 
 ## Example
 
-See [`examples/pyav_video_recorder.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/pyav_video_recorder.py) for a complete runnable example with codec selection and duration control.
+See [`roomkit-examples/python/media/recording/pyav_video_recorder.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/recording/pyav_video_recorder.py) for a complete runnable example with codec selection and duration control.
 
 ```bash
-uv run python examples/pyav_video_recorder.py
-uv run python examples/pyav_video_recorder.py --codec h264_nvenc --duration 30
-uv run python examples/pyav_video_recorder.py --output ./my_recordings --fps 30
-uv run python examples/pyav_video_recorder.py --encrypt   # stores the MP4 encrypted
+uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder
+uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --codec h264_nvenc --duration 30
+uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --output ./my_recordings --fps 30
+uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --encrypt   # stores the MP4 encrypted
 ```

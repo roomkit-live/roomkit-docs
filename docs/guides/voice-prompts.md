@@ -1,5 +1,7 @@
 # Audio Prompts (Playing WAV Files)
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 `VoiceChannel.play()` sends a pre-recorded WAV straight to the transport — no TTS synthesis, no LLM round-trip. It is the telephony primitive behind welcome messages, IVR menus, hold music, compliance disclosures and "all our agents are busy" announcements.
 
 Its sibling `say()` goes through TTS. Pick by what you have:
@@ -56,7 +58,7 @@ pipeline = AudioPipelineConfig(
 voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, pipeline=pipeline)
 ```
 
-With that contract, a 22 050 Hz prompt reaches the SIP leg as 8 kHz audio (verifiable in `examples/voice_sip_play_prompt.py`, which prints the byte counts on both sides).
+With that contract, a 22 050 Hz prompt reaches the SIP leg as 8 kHz audio (verifiable in `roomkit-examples/python/telephony/voice_sip_play_prompt.py`, which prints the byte counts on both sides).
 
 !!! warning "No pipeline, no resampling"
     Without a pipeline — or without a contract — `play()` hands the WAV to the backend untouched, and the SIP backend clocks those bytes out at the negotiated codec rate whatever the file says. A 44.1 kHz prompt sent to an 8 kHz leg is stretched to five times its length, an octave and a half too low. Either configure the contract or pre-convert the file to the codec rate.
@@ -178,11 +180,11 @@ await backend.send_audio(session, pcm_bytes_at_codec_rate)
 
 ## Full example
 
-`examples/voice_sip_play_prompt.py` runs both wirings:
+`roomkit-examples/python/telephony/voice_sip_play_prompt.py` runs both wirings:
 
 ```bash
-uv run python examples/voice_sip_play_prompt.py               # mock transport, no infrastructure
-SIP_MODE=1 uv run python examples/voice_sip_play_prompt.py    # real SIP trunk, needs roomkit[sip]
+uv run --locked --extra sip python -m telephony.voice_sip_play_prompt               # mock transport, no infrastructure
+SIP_MODE=1 uv run --locked --extra sip python -m telephony.voice_sip_play_prompt    # real SIP trunk, needs roomkit[sip]
 ```
 
 The mock run walks through four states and prints what reached each stage: the welcome prompt (with the resampled byte count), a caller talking over a deafened prompt (nothing transcribed), a turn with only the AI muted (transcribed and stored, no speech), and a normal turn (the AI answers).

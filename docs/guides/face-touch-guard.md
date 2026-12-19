@@ -218,4 +218,4 @@ pipeline = VideoPipelineConfig(filters=[mock])
 
 - [Video & Vision guide](video-vision.md) — vision AI with VLMs (Gemini, OpenAI)
 - [Video Overview](video-overview.md) — video pipeline architecture
-- [`examples/face_touch_guard.py`](https://github.com/anthropics/roomkit/blob/main/examples/face_touch_guard.py) — runnable example
+- [`roomkit-examples/python/media/video/face_touch_guard.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/video/face_touch_guard.py) — runnable example

@@ -255,4 +255,4 @@ The video methods that used to sit on the backend itself (`get_video_session()`,
 
 ## Example
 
-See [`examples/sip_video_call.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/sip_video_call.py) for a complete SIP A/V call handler with incoming call routing and video frame logging.
+See [`roomkit-examples/python/telephony/sip_video_call.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/telephony/sip_video_call.py) for a complete SIP A/V call handler with incoming call routing and video frame logging.

@@ -220,7 +220,7 @@ into an unread badge, compare it against the room's latest event index (or use
 
 ## Example
 
-See [`examples/room_membership.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/room_membership.py)
+See [`roomkit-examples/python/rooms/room_membership.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/rooms/room_membership.py)
 for a complete, runnable walkthrough — join, roster reads, hooks, "seen by"
 aggregation, and a soft leave.
 

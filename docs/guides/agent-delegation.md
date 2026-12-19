@@ -275,7 +275,7 @@ detail is the host's, on the task's result (`result.error`,
 A worker's last narration stays there too, in `result.output`: the agent that
 asked reads the reason, never a cut narration as if it were an answer. A task
 that completed names no reason. Runnable example:
-`examples/task_end_reason.py`.
+`roomkit-examples/python/orchestration/task_end_reason.py`.
 
 ## Parallel delegation
 
@@ -572,7 +572,7 @@ is read from the bus each turn, so a task the bus no longer lists drops out of
 it. The scope is the room, as for `task_status`: in a room with two agents,
 both see its tasks. A standalone instruction reads none, and a realtime
 speech-to-speech session, which builds no turn, does not carry it. Runnable
-example: `examples/task_progress_note.py`.
+example: `roomkit-examples/python/orchestration/task_progress_note.py`.
 
 ## Cancelling a task
 
@@ -636,7 +636,7 @@ made after that, or on a task that ended otherwise, is answered that the task
 ended.
 
 Without `cancel_task`, the task the person dropped runs to its end and its
-result is handed back and said anyway. Runnable: `examples/cancel_background_task.py`.
+result is handed back and said anyway. Runnable: `roomkit-examples/python/orchestration/cancel_background_task.py`.
 
 ## Callbacks
 
@@ -687,7 +687,7 @@ a partial response does not override `result.error` or the turn's end metadata.
 
 With deferred delivery, wait for `result.delivery.wait()` before treating the
 collection as complete. The runnable
-[`deferred_inbound.py` example](https://github.com/roomkit-live/roomkit/blob/main/examples/deferred_inbound.py)
+[`deferred_inbound.py` example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/rooms/deferred_inbound.py)
 reads the first call's answer after a second call has completed, without credentials.
 
 For a voice destination that is reused across calls, pass the original call's

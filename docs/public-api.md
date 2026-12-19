@@ -41,7 +41,7 @@ use raises the import error of the missing package, such as
   `get_deepgram_provider()` family on `roomkit.voice`. They keep working;
   import the class from its package instead.
 
-The pages of this site, the examples in the repository, its README and the
+The pages of this site, the examples in `roomkit-examples`, the SDK README and the
 `llms.txt` files import only public paths, and a test keeps them on it. The
 API reference shows each public name under the path to import it from, or
 writes that path above the entry.

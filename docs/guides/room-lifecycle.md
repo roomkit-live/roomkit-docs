@@ -248,7 +248,9 @@ async def on_archived(event):
 
 ## Example
 
-See [`examples/room_lifecycle.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/room_lifecycle.py) for a runnable demo covering manual close, timer-driven auto-pause / auto-close, and batch checking with `check_all_timers()`.
+From `roomkit-examples/python/`, run `uv run --locked python -m rooms.room_lifecycle`
+to try manual close, timer-driven pause and close, and batch checking with
+`check_all_timers()`.
 
 ## Related guides
 

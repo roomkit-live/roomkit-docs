@@ -15,7 +15,7 @@ backend = RTPVoiceBackend(
 )
 ```
 
-See the [full RTP example](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_rtp.py) for a complete runnable script.
+See the [full RTP example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/telephony/voice_rtp.py) for a complete runnable script.
 
 ## API Reference
 

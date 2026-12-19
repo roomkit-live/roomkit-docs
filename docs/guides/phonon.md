@@ -1,5 +1,7 @@
 # Phonon TTS Provider
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 [Phonon](https://huggingface.co/collections/gradium/phonon) is Gradium's family
 of small text-to-speech models (31M and 40M parameters), built on Pocket TTS
 and Kyutai's Mimi codec. It streams 24 kHz speech on the CPU and speaks
@@ -126,7 +128,7 @@ stream; the Voice Channel hands it one sentence at a time.
 
 ## A local French assistant
 
-`examples/voice_local_phonon.py` runs a French voice assistant with
+`roomkit-examples/python/voice/audio/voice_local_phonon.py` runs a French voice assistant with
 everything on the machine:
 
 ```
@@ -136,10 +138,10 @@ Mic → [AEC] → TEN-VAD → Kroko French STT (sherpa-onnx) → local LLM → P
 ```bash
 uv run --extra local-audio --extra webrtc-aec --extra llamacpp \
     --extra sherpa-onnx --extra phonon \
-    python examples/voice_local_phonon.py
+    python -m voice.audio.voice_local_phonon
 
-PHONON_VOICE=Lucien PHONON_SPEED=-0.2 uv run ... python examples/voice_local_phonon.py
-CONSOLE=1 uv run ... --extra console python examples/voice_local_phonon.py   # console dashboard
+PHONON_VOICE=Lucien PHONON_SPEED=-0.2 uv run ... python -m voice.audio.voice_local_phonon
+CONSOLE=1 uv run ... --extra console python -m voice.audio.voice_local_phonon   # console dashboard
 ```
 
 `PHONON_MODEL` picks another model (`hf://gradium/phonon-40m-multilingual`),

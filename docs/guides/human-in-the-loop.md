@@ -390,7 +390,7 @@ If the user doesn't respond within the timeout:
 
 ## Full Example
 
-See [`examples/ai_human_input.py`](https://github.com/anthropics/roomkit/blob/main/examples/ai_human_input.py) for a complete working example with:
+See [`roomkit-examples/python/tools/agent_tools/ai_human_input.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/agent_tools/ai_human_input.py) for a complete working example with:
 
 - MockAIProvider simulating an `AskUserQuestion` tool call
 - `HumanInputToolHandler` pausing the tool loop

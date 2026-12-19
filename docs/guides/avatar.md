@@ -1,5 +1,7 @@
 # Avatar (Lip-Synced Talking Head)
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit's avatar system generates real-time lip-synced video from TTS audio. When the AI speaks, a portrait photo is animated with matching lip movements and streamed as H.264 video to the caller. When the AI is silent, idle frames (blinking, neutral expression) keep the avatar visible.
 
 ## Architecture
@@ -202,8 +204,8 @@ encoder = PyAVVideoEncoder(width=640, height=480, fps=30)
 The example supports `--size`:
 
 ```bash
-python examples/avatar_call.py --image photo.png --size 640x480
-python examples/avatar_call.py --image photo.png --size 1280x720
+python -m media.video.avatar_call --image photo.png --size 640x480
+python -m media.video.avatar_call --image photo.png --size 1280x720
 ```
 
 ## Idle Frame Loop
@@ -261,12 +263,12 @@ av = AudioVideoChannel(
 
 ## Full Example
 
-See [`examples/avatar_call.py`](https://github.com/anthropics/roomkit/blob/main/examples/avatar_call.py) for a complete SIP avatar agent with Deepgram STT, ElevenLabs TTS, Claude AI, and room recording.
+See [`roomkit-examples/python/media/video/avatar_call.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/video/avatar_call.py) for a complete SIP avatar agent with Deepgram STT, ElevenLabs TTS, Claude AI, and room recording.
 
 ```bash
 # Mock avatar (no GPU)
-uv run python examples/avatar_call.py --image photo.png --size 512x512
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --image photo.png --size 512x512
 
 # MuseTalk (GPU required)
-uv run python examples/avatar_call.py --image photo.png --musetalk ~/MuseTalk --size 300x300
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --image photo.png --musetalk ~/MuseTalk --size 300x300
 ```

@@ -1,6 +1,8 @@
 # A two-host radio show with Gradium
 
-[Radio Orbite](https://github.com/roomkit-live/roomkit/blob/main/examples/radio_orbite.py)
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
+[Radio Orbite](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/radio_orbite.py)
 is a short French radio play. Chloé hears a mysterious signal over Montréal.
 Max thinks he knows who sent it. The hosts react to each other while the
 same model voices both of them.
@@ -18,8 +20,8 @@ Set `GRADIUM_REGION=eu` for the EU endpoint. The default is `us`.
 Each command opens one Gradium session and writes to a new directory.
 
 ```sh
-uv run --extra gradium python examples/radio_orbite.py
-uv run --extra gradium python examples/radio_orbite.py --tracks --output studio
+uv run --extra gradium python -m voice.assistants.radio_orbite
+uv run --extra gradium python -m voice.assistants.radio_orbite --tracks --output studio
 ```
 
 The first run produces `radio-orbite/mix.wav` and `words.json`. The second
@@ -34,7 +36,7 @@ names and streams each line as soon as it is complete. The script goes to
 Gradium, including text written by the local model.
 
 ```sh
-uv run --extra gradium --extra ollama python examples/radio_orbite.py \
+uv run --extra gradium --extra ollama python -m voice.assistants.radio_orbite \
   --topic 'Pourquoi la neige craque sous nos pas ?' --model llama3.2 --output neige
 ```
 

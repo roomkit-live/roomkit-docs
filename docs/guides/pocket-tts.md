@@ -1,5 +1,7 @@
 # Pocket TTS Provider
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) is Kyutai and Gradium's
 100M-parameter text-to-speech model. It streams 24 kHz speech in 80 ms chunks,
 faster than real time on two CPU cores, and speaks **English, French, German,
@@ -112,7 +114,7 @@ dialogue, see [Vui Nano](tts-context.md) (English only).
 
 ## A local French assistant
 
-`examples/voice_local_pocket_fr.py` runs a French voice assistant with
+`roomkit-examples/python/voice/assistants/voice_local_pocket_fr.py` runs a French voice assistant with
 everything on the machine:
 
 ```
@@ -122,9 +124,9 @@ Mic → [AEC] → TEN-VAD → Kroko French STT (sherpa-onnx) → Ollama → Pock
 ```bash
 uv run --extra local-audio --extra webrtc-aec --extra ollama \
     --extra sherpa-onnx --extra pocket-tts \
-    python examples/voice_local_pocket_fr.py
+    python -m voice.assistants.voice_local_pocket_fr
 
-POCKET_DEVICE=cuda uv run ... python examples/voice_local_pocket_fr.py   # on the GPU
+POCKET_DEVICE=cuda uv run ... python -m voice.assistants.voice_local_pocket_fr   # on the GPU
 ```
 
 The example passes `tts_filter=StripEmoji()`: the LLM adds emoji to its

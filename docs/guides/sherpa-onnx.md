@@ -671,9 +671,9 @@ await stt.warmup()  # loads the model into memory
 
 ## Examples
 
-- [`examples/kokoro_tts_room.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/kokoro_tts_room.py) — a room that speaks every line typed into it with Kokoro, in the language and voice you pick.
-- [`examples/voice_parakeet_tdt.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_parakeet_tdt.py) — local voice assistant with NVIDIA Parakeet TDT 0.6B v3 STT + sherpa-onnx TTS/VAD + Ollama/vLLM.
-- [`examples/voice_local_onnx_vllm.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_local_onnx_vllm.py) — fully local voice assistant with sherpa-onnx STT/TTS/VAD + Ollama/vLLM, CUDA support. Supports optional [smart-turn detection](smart-turn.md) via `SMART_TURN_MODEL` env var.
-- [`examples/voice_smart_turn.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_smart_turn.py) — audio-native turn detection with smart-turn + sherpa-onnx STT/TTS/VAD. See the [Smart Turn Detection guide](smart-turn.md).
-- [`examples/voice_sherpa_onnx_vad.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_sherpa_onnx_vad.py) — standalone local mic demo with neural VAD + optional denoiser.
-- [`examples/voice_cloud.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_cloud.py) — cloud voice assistant with Deepgram STT + ElevenLabs TTS + Claude (set `VAD_MODEL` and/or `DENOISE_MODEL` env vars).
+- [`roomkit-examples/python/voice/tts/kokoro_tts_room.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/tts/kokoro_tts_room.py) — a room that speaks every line typed into it with Kokoro, in the language and voice you pick.
+- [`roomkit-examples/python/voice/stt/voice_parakeet_tdt.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/stt/voice_parakeet_tdt.py) — local voice assistant with NVIDIA Parakeet TDT 0.6B v3 STT + sherpa-onnx TTS/VAD + Ollama/vLLM.
+- [`roomkit-examples/python/voice/assistants/voice_local_onnx_vllm.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_onnx_vllm.py) — fully local voice assistant with sherpa-onnx STT/TTS/VAD + Ollama/vLLM, CUDA support. Supports optional [smart-turn detection](smart-turn.md) via `SMART_TURN_MODEL` env var.
+- [`roomkit-examples/python/voice/audio/voice_smart_turn.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/voice_smart_turn.py) — audio-native turn detection with smart-turn + sherpa-onnx STT/TTS/VAD. See the [Smart Turn Detection guide](smart-turn.md).
+- [`roomkit-examples/python/voice/audio/voice_sherpa_onnx_vad.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/voice_sherpa_onnx_vad.py) — standalone local mic demo with neural VAD + optional denoiser.
+- [`roomkit-examples/python/voice/assistants/voice_cloud.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_cloud.py) — cloud voice assistant with Deepgram STT + ElevenLabs TTS + Claude (set `VAD_MODEL` and/or `DENOISE_MODEL` env vars).

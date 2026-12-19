@@ -332,7 +332,7 @@ bridge = RealtimeAVBridge(
 await sip.start()
 ```
 
-See `examples/sip_anam_avatar.py` for a complete runnable example with signal handling and graceful shutdown.
+See `roomkit-examples/python/telephony/sip_anam_avatar.py` for a complete runnable example with signal handling and graceful shutdown.
 
 ### Known Characteristics
 
@@ -435,6 +435,6 @@ await provider.simulate_video(session, frame)
 
 | Example | Description |
 |---------|-------------|
-| `examples/realtime_av_anam.py` | Talk to an Anam avatar from your microphone and speakers; its video is written to an MP4 |
-| `examples/sip_anam_avatar.py` | SIP-to-Anam bridge with video pipeline and H.264 encoding |
-| `examples/realtime_av_bridge_detections.py` | What the bridge's video filters detect, handed to `on_video_detection` (mock provider, no API key) |
+| `roomkit-examples/python/realtime/realtime_av_anam.py` | Talk to an Anam avatar from your microphone and speakers; its video is written to an MP4 |
+| `roomkit-examples/python/telephony/sip_anam_avatar.py` | SIP-to-Anam bridge with video pipeline and H.264 encoding |
+| `roomkit-examples/python/realtime/realtime_av_bridge_detections.py` | What the bridge's video filters detect, handed to `on_video_detection` (mock provider, no API key) |

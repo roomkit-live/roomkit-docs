@@ -18,7 +18,7 @@ backend.on_call(handle_incoming_call)
 await backend.start()
 ```
 
-See the [full SIP example](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_sip.py) for a complete runnable script.
+See the [full SIP example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/telephony/voice_sip.py) for a complete runnable script.
 
 ## API Reference
 

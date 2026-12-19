@@ -248,9 +248,9 @@ await channel.start_session(room_id, "user", None,
 
 ## Example
 
-`examples/wake_word.py` waits for a phrase you type, opens a Gemini Live call
+`roomkit-examples/python/voice/audio/wake_word.py` waits for a phrase you type, opens a Gemini Live call
 and listens again once you have said goodbye. Say the phrase and the request in
 one breath: the assistant answers the request.
 
-`examples/shared_mic_capture.py` shows the source, the mark and the replay
+`roomkit-examples/python/voice/audio/shared_mic_capture.py` shows the source, the mark and the replay
 without a detector: the first speech segment opens a session.

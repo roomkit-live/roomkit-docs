@@ -30,7 +30,7 @@ kit.register_channel(AIChannel("ai", provider=provider, system_prompt="You are h
 
 Call `await provider.start()` at startup if you do not want the first user message to wait for the model to load. `await provider.close()` stops the server: the provider is yours, so `kit.close()` leaves it running for the other channels you may have handed it to (a server still running when the interpreter exits is stopped then).
 
-A runnable version with two tools: [`examples/llamacpp_tools.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/llamacpp_tools.py).
+A runnable version with two tools: [`roomkit-examples/python/tools/agent_tools/llamacpp_tools.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/agent_tools/llamacpp_tools.py).
 
 ## What happens on the first run
 
@@ -158,7 +158,7 @@ LlamaCppConfig(model="…", extra_args=["--threads", "8"])
 
 ## In a voice assistant
 
-[`examples/voice_local_vui.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_local_vui.py) runs microphone, speech recognition, this provider and Vui TTS on one machine. Vui (~3.5 GB) and Qwen3-4B Q4 (~4 GB) share a 12 GB GPU; the model's reply starts 0.4–1.4 s after the user's words are transcribed.
+[`roomkit-examples/python/voice/assistants/voice_local_vui.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_vui.py) runs microphone, speech recognition, this provider and Vui TTS on one machine. Vui (~3.5 GB) and Qwen3-4B Q4 (~4 GB) share a 12 GB GPU; the model's reply starts 0.4–1.4 s after the user's words are transcribed.
 
 ## Troubleshooting
 

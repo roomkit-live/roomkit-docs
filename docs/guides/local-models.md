@@ -32,7 +32,7 @@ pipeline = AudioPipelineConfig(
 ```
 
 The complete agent, with a local LLM through llama.cpp and RNNoise, is
-[`examples/voice_local_offline.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_local_offline.py).
+[`roomkit-examples/python/voice/assistants/voice_local_offline.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_offline.py).
 
 ## The models
 

@@ -1,5 +1,7 @@
 # Discord Bot
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit talks to Discord through a **bot** that holds a persistent
 connection to the Discord **gateway**. Unlike webhook-based channels (Teams,
 Telegram), a Discord bot receives messages over a long-lived WebSocket and
@@ -158,9 +160,9 @@ recorded in metadata).
 
 ## Runnable example
 
-See [`examples/discord_bot.py`](https://github.com/roomkit/roomkit/blob/main/examples/discord_bot.py)
+See [`roomkit-examples/python/messaging/discord_bot.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/discord_bot.py)
 for an end-to-end echo bot:
 
 ```bash
-DISCORD_BOT_TOKEN=... uv run python examples/discord_bot.py
+DISCORD_BOT_TOKEN=... uv run --locked --extra discord python -m messaging.discord_bot
 ```

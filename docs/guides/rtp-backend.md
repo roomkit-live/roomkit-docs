@@ -166,4 +166,4 @@ See the [RTP Backend API Reference](../api/rtp-backend.md) for auto-generated cl
 
 ## Example
 
-See [`examples/voice_rtp.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_rtp.py) for a complete runnable example with mock providers, DTMF handling, and session lifecycle.
+See [`roomkit-examples/python/telephony/voice_rtp.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/telephony/voice_rtp.py) for a complete runnable example with mock providers, DTMF handling, and session lifecycle.

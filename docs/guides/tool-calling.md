@@ -1,5 +1,7 @@
 # AI Tool Calling
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit supports AI tool calling (function calling) with per-room tool definitions, streaming tool loops, access control via tool policies, and MCP integration. This guide covers the full tool calling system.
 
 ## Quick Start
@@ -502,7 +504,7 @@ its answer wakes reads `None`.
     configured on purpose.
 
 See [Identity Resolution](identity-resolution.md) for how a sender becomes an
-identified participant, and `examples/tool_call_context.py` for a runnable
+identified participant, and `roomkit-examples/python/tools/agent_tools/tool_call_context.py` for a runnable
 two-speaker room.
 
 ## Per-Room Tool Binding
@@ -747,7 +749,7 @@ calls back with their intent, in the turn and in later turns. The intent is
 display text the model wrote: it grants nothing, is not what an approval shows
 (the arguments are), and says nothing about the call's outcome. A realtime
 session's own calls, an ACP agent's calls and the calls a provider serves
-itself carry none. See `examples/tool_call_intent.py`.
+itself carry none. See `roomkit-examples/python/tools/agent_tools/tool_call_intent.py`.
 
 ## Cross-turn tool memory
 
@@ -1135,14 +1137,14 @@ acting and request a fresh observation when confirmation matters.
 
 Explore the [interactive timeline in French](../demos/desktop-observations.fr.html) to compare four recorded runs and step through a late observation.
 
-Run either example from the root of its SDK checkout. Both use the real
+Run either example from its language directory in `roomkit-examples`. Both use the real
 tool loop with a simulated provider and desktop. The scripted model requests
 verification itself. Invalidation never automatically repeats an action.
 
 | Example | Command | What to look for |
 | --- | --- | --- |
-| [Python](https://github.com/roomkit-live/roomkit/blob/main/examples/desktop_observations.py) | `uv run python examples/desktop_observations.py` | Compare all four timelines and the results seen by the round hook and the model. |
-| [Rust](https://github.com/roomkit-live/roomkit-rs/blob/main/examples/desktop_observations.rs) | `cargo run --example desktop_observations` | Follow the third variant from the original tool event through the model's verification. |
+| Python (`python/`) | `uv run --locked python -m desktop.desktop_observations` | Compare all four timelines and the results seen by the round hook and the model. |
+| Rust (`rust/`) | `cargo run --locked --example desktop_observations` | Follow the third variant from the original tool event through the model's verification. |
 
 For voice callbacks and delegation, see [Scheduling live tool calls](realtime-voice-providers.md#scheduling-live-tool-calls).
 A live session can replace a pending result. Only an agent managing the

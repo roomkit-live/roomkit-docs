@@ -1,5 +1,7 @@
 # AI Steering Directives & Fallback Chains
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Steering directives let you dynamically control an active AI tool loop from external code — hooks, other channels, or background tasks. Combined with fallback provider chains, they give you fine-grained control over AI behavior in production.
 
 ## Quick Start
@@ -118,8 +120,10 @@ the same turn asks the model again once it has answered. The agent's turns in
 the room run one after the other (`serialize_room_turns`, which it implies), so
 a message that comes before the turn can be reached waits a turn of its own,
 which reads the first turn's answer. In a room where several people speak, the
-turn reads the message under its speaker's label. Runnable:
-`examples/agent_steered_turn.py`.
+turn reads the message under its speaker's label.
+
+Run `uv run --locked python -m agents.agent_steered_turn` from
+`roomkit-examples/python/` to see the agent answer the revised request.
 
 **Only the author of the message the turn answers writes to it.** A turn runs
 in its author's name: its tools and its `BEFORE_TOOL_USE` hooks read them as
@@ -245,7 +249,7 @@ ai.steer(Cancel(reason="timeout"), loop_id="loop-abc123")
 `room_id` and `turn_id`, or several, raises `ValueError`: the most recent loop
 may be another member's turn. A loop is reachable once its turn has
 started (its response stream is read): a directive that comes before reaches
-none, and `steer()` returns 0. See `examples/ai_shared_agent_rooms.py`.
+none, and `steer()` returns 0. See `roomkit-examples/python/agents/ai_shared_agent_rooms.py`.
 
 ### Steering through the kit
 

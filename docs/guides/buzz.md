@@ -1,5 +1,7 @@
 # Buzz (Nostr) Channel
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit talks to [Block's **Buzz**](https://github.com/block/buzz) — a
 Nostr-based team workspace — through a **Nostr identity** (a keypair) that holds
 a persistent, authenticated connection to the community's **relay**. Like
@@ -311,7 +313,7 @@ to a single relay channel.
 
 ## Runnable examples
 
-See [`examples/buzz_agent.py`](https://github.com/roomkit/roomkit/blob/main/examples/buzz_agent.py)
+See [`roomkit-examples/python/messaging/buzz_agent.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/buzz_agent.py)
 for a first-class agent (owner `!shutdown`, signals, inactivity bound, clean
 exit) driven by the reserved env triplet:
 
@@ -320,20 +322,20 @@ BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
 BUZZ_PRIVATE_KEY=nsec1... \
 BUZZ_AUTH_TAG='["auth","<owner-pubkey>","","<sig>"]' \
 BUZZ_CHANNEL_ID=<channel-uuid> \
-uv run python examples/buzz_agent.py
+uv run --locked --extra buzz python -m messaging.buzz_agent
 ```
 
-[`examples/buzz_bot.py`](https://github.com/roomkit/roomkit/blob/main/examples/buzz_bot.py)
+[`roomkit-examples/python/messaging/buzz_bot.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/buzz_bot.py)
 is the minimal end-to-end echo bot:
 
 ```bash
 BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
 BUZZ_NSEC=nsec1... \
 BUZZ_CHANNEL_ID=<channel-uuid> \
-uv run python examples/buzz_bot.py
+uv run --locked --extra buzz python -m messaging.buzz_bot
 ```
 
-And [`examples/buzz_voice_agent.py`](https://github.com/roomkit/roomkit/blob/main/examples/buzz_voice_agent.py)
+And [`roomkit-examples/python/voice/assistants/buzz_voice_agent.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/buzz_voice_agent.py)
 for a speech-to-speech huddle agent (Gemini Live):
 
 ```bash
@@ -341,5 +343,5 @@ GEMINI_API_KEY=... \
 BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
 BUZZ_NSEC=nsec1... \
 BUZZ_CHANNEL_ID=<channel-uuid> \
-uv run python examples/buzz_voice_agent.py
+uv run --locked --extra buzz --extra realtime-gemini python -m voice.assistants.buzz_voice_agent
 ```

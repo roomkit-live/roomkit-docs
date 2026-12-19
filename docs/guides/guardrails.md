@@ -324,9 +324,9 @@ observers with its usual outcome, served when the handler returns a result.
 Read `cancelled` first when the distinction matters: an abandoned call is not a
 refusal, and a ledger that counts refusals must not count it as one.
 
-`examples/tool_call_audit.py` runs it end to end: four calls — one served, one
+`roomkit-examples/python/tools/agent_tools/tool_call_audit.py` runs it end to end: four calls — one served, one
 denied by the policy, one tool the agent does not have, one handler that raises
-— and prints the ledger both hooks saw. `examples/realtime_tool_call_cancelled.py`
+— and prints the ledger both hooks saw. `roomkit-examples/python/realtime/realtime_tool_call_cancelled.py`
 adds the abandoned call, on the mock realtime provider.
 
 ---

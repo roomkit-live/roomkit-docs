@@ -1,5 +1,7 @@
 # Technical Documentation
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 ## Technology Stack
 
 | Category | Technology | Version |
@@ -88,7 +90,7 @@ roomkit/
 │   ├── webrtc/                    # Vendored WebRTC transport
 │   └── ai_docs.py                 # get_llms_txt(), get_agents_md(), …
 ├── tests/                         # Test suite (unit, integration, stress)
-├── examples/                      # Runnable examples
+├── examples/                      # Guide to the roomkit-examples repository
 ├── benchmarks/                    # Chat benchmarks
 ├── scripts/                       # Release, model catalog check, llms-full.txt build, …
 ├── docs/c7/                       # Topic pages assembled into llms-full.txt
@@ -917,7 +919,7 @@ make test        # Run test suite
 make coverage    # Coverage report (90% threshold)
 
 # Run examples
-uv run python examples/quickstart.py
+uv run --locked python -m rooms.quickstart
 
 # Build documentation
 uv run mkdocs serve    # Local dev server

@@ -267,4 +267,4 @@ In speech-to-speech mode, `_wire_realtime()`:
 
 ## Examples
 
-- [`examples/orchestration_realtime_triage.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/orchestration_realtime_triage.py) — Voice triage with Gemini Live speech-to-speech
+- [`roomkit-examples/python/orchestration/orchestration_realtime_triage.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/orchestration/orchestration_realtime_triage.py) — Voice triage with Gemini Live speech-to-speech

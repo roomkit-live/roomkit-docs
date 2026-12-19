@@ -69,7 +69,7 @@ await provider.close()
 !!! note "Why `list_models()` reads raw JSON"
     OpenRouter's `/models` items omit the `object`/`owned_by` fields that the OpenAI SDK's `Model` type requires, so the standard `client.models.list()` cannot parse them. The provider fetches the raw JSON instead — you don't need to do anything, it just works.
 
-See `examples/list_models.py` for a runnable comparison across providers, and `examples/openrouter_ai.py` for an interactive chat.
+See `roomkit-examples/python/models/list_models.py` for a runnable comparison across providers, and `roomkit-examples/python/models/openrouter_ai.py` for an interactive chat.
 
 ## Thinking / reasoning
 
@@ -97,7 +97,7 @@ ai = AIChannel(
 | otherwise, `enable_thinking=True` | `reasoning: {enabled: true}` |
 | nothing set | omitted (the model decides) |
 
-The reasoning trace streams as `StreamThinkingDelta` events, so a `CLIChannel(show_thinking=True)` renders it inline (💭) above the answer — see `examples/openrouter_ai.py`. A tool-call turn carries the same `reasoning` object as any other: every upstream of the curated catalogue (Claude, GPT, Gemini, Grok, DeepSeek, Qwen, Mistral) took it across tool rounds, measured with a round's reasoning still sent as text, which now stays out of the next round's request. The turn's `reasoning_effort` outranks the configured one.
+The reasoning trace streams as `StreamThinkingDelta` events, so a `CLIChannel(show_thinking=True)` renders it inline (💭) above the answer — see `roomkit-examples/python/models/openrouter_ai.py`. A tool-call turn carries the same `reasoning` object as any other: every upstream of the curated catalogue (Claude, GPT, Gemini, Grok, DeepSeek, Qwen, Mistral) took it across tool rounds, measured with a round's reasoning still sent as text, which now stays out of the next round's request. The turn's `reasoning_effort` outranks the configured one.
 
 !!! note "Streaming vs non-streaming"
     Both paths surface the trace: the streaming one as `StreamThinkingDelta` events, a non-streaming `generate()` on `AIResponse.thinking`, read from OpenRouter's `message.reasoning` field.

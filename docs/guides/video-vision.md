@@ -1,5 +1,7 @@
 # Video & Vision
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit's video subsystem adds real-time video capture and AI-powered frame analysis to multi-channel rooms. A camera feed can be analyzed by vision AI (Gemini, Ollama, OpenAI) and the results injected into AI conversation context — enabling agents that can "see".
 
 ## Architecture
@@ -245,11 +247,11 @@ See the [PyAV Video Recorder guide](pyav-video-recorder.md) for codec selection,
 
 ```bash
 # PyAV recorder (H.264)
-uv run python examples/pyav_video_recorder.py
-uv run python examples/pyav_video_recorder.py --codec h264_nvenc --duration 30
+uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder
+uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --codec h264_nvenc --duration 30
 
 # OpenCV recorder (raw)
-uv run python examples/webcam_recording.py
+uv run --locked --extra local-video python -m media.recording.webcam_recording
 ```
 
 ## Hook Triggers
@@ -275,17 +277,17 @@ Run the webcam vision example:
 
 ```bash
 # Mock mode (no API needed)
-uv run python examples/webcam_vision.py
+uv run --locked --extra local-video python -m media.video.webcam_vision
 
 # Gemini (fast cloud API)
 export GEMINI_API_KEY=AIza...
-uv run python examples/webcam_vision.py --gemini
+uv run --locked --extra local-video python -m media.video.webcam_vision --gemini
 
 # Ollama (local)
-uv run python examples/webcam_vision.py --ollama --model qwen3-vl:8b
+uv run --locked --extra local-video python -m media.video.webcam_vision --ollama --model qwen3-vl:8b
 
 # French output
-uv run python examples/webcam_vision.py --gemini --lang fr
+uv run --locked --extra local-video python -m media.video.webcam_vision --gemini --lang fr
 ```
 
 ## Use Cases

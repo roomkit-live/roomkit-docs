@@ -32,7 +32,7 @@ await channel.start_session(            # once the trigger matched
 
 Install the device implementation with `pip install roomkit[local-audio]`.
 
-See the [full example](https://github.com/roomkit-live/roomkit/blob/main/examples/shared_mic_capture.py)
+See the [full example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/shared_mic_capture.py)
 for a complete runnable script.
 
 ## Source ABC

@@ -1,5 +1,7 @@
 # CLI Channel & Console Mode
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 `CLIChannel` is an interactive terminal transport: it reads lines from stdin,
 feeds them into a room as inbound messages, and prints agent responses to
 stdout. It is the fastest way to talk to any RoomKit setup — an `AIChannel`,
@@ -277,7 +279,7 @@ only. Handing ids never writes that sentence.
 
 It sets both the message's `visibility` and its `response_visibility`, so a
 private question does not publish the answer it draws — the scope covers the
-whole turn, tool activity included. `examples/sms_and_agents.py` puts a
+whole turn, tool activity included. `roomkit-examples/python/messaging/sms_and_agents.py` puts a
 colleague on SMS in an agent's room and uses it for `/dm`.
 
 ### Your own status segment (`status_extra=`)
@@ -371,9 +373,9 @@ cli = CLIChannel("cli", console=console_enabled())
 Try it:
 
 ```bash
-CONSOLE=1 uv run python examples/ollama_ai.py                  # AI model banner
-CONSOLE=1 uv run python examples/orchestration_swarm_cli.py    # orchestration room
-CONSOLE=1 uv run python examples/acp_claude_code.py            # external coding agent
+CONSOLE=1 uv run --locked --extra ollama python -m models.ollama_ai                  # AI model banner
+CONSOLE=1 uv run --locked --extra anthropic python -m orchestration.orchestration_swarm_cli    # orchestration room
+CONSOLE=1 uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code            # external coding agent
 ```
 
 ## Options reference

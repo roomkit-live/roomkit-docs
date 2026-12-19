@@ -25,7 +25,7 @@ kit = RoomKit()
 kit.register_channel(AIChannel("assistant", provider=provider, system_prompt="You are helpful."))
 ```
 
-See `examples/kimi_ai.py` for a turn with a tool, then a second turn.
+See `roomkit-examples/python/models/kimi_ai.py` for a turn with a tool, then a second turn.
 
 ## On a server of your own
 
@@ -56,7 +56,7 @@ Kimi's platform requires the field in a tool loop, and K3 always thinks. Kimi Co
 {"role": "assistant", "content": None, "reasoning_content": " ", "tool_calls": [...]}
 ```
 
-That is every round of an earlier turn, since RoomKit stores no reasoning ([RFC §6.4](https://github.com/roomkit-live/roomkit-specs/blob/main/roomkit-rfc.md)). An empty field reads as a missing one, by LiteLLM's Moonshot code alone, which sends the same space as "the minimum value the API accepts". None of this was checked on Kimi's wire; `examples/kimi_ai.py` does it, with a key.
+That is every round of an earlier turn, since RoomKit stores no reasoning ([RFC §6.4](https://github.com/roomkit-live/roomkit-specs/blob/main/roomkit-rfc.md)). An empty field reads as a missing one, by LiteLLM's Moonshot code alone, which sends the same space as "the minimum value the API accepts". None of this was checked on Kimi's wire; `roomkit-examples/python/models/kimi_ai.py` does it, with a key.
 
 !!! warning "Earlier turns"
     Kimi's page says K3 requires the reasoning "in multi-turn conversations and tool-call loops", and its API reference that without it "the model may lose reasoning context". RoomKit sends it back for as long as a turn lasts, not in a later turn. Its answers go without the field, for which Kimi documents no refusal.

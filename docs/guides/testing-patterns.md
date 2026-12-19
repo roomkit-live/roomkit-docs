@@ -214,7 +214,7 @@ A `wait_for` that times out raises `TimeoutError` naming the triggers that did
 fire. `VoiceTrace(kit, triggers=(*VOICE_TRIGGERS, HookTrigger.AFTER_BROADCAST))`
 adds any other trigger to the timeline. `read_wav`, `write_wav`, `pcm_frames`,
 `silence` and `tone` are the stdlib WAV and PCM helpers around `PCMAudio`.
-Runnable: `examples/voice_scenario_backend.py`.
+Runnable: `roomkit-examples/python/voice/assistants/voice_scenario_backend.py`.
 
 ### MockSTTProvider
 
@@ -491,7 +491,7 @@ Two answers published concurrently land in *one* record with their chunks
 interleaved — which is the point: a flat list of chunks cannot show that two
 responses ran together, and a single record whose contents alternate can.
 
-See `examples/conference_fault_injection.py` for all four levers running
+See `roomkit-examples/python/conferencing/conference_fault_injection.py` for all four levers running
 against a real `ConferenceChannel`.
 
 ---

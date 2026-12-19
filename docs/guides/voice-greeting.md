@@ -164,4 +164,4 @@ The synthetic `[session started]` message flows through the full inbound pipelin
 
 ## Full example
 
-See [`examples/voice_greeting.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_greeting.py) for a runnable example demonstrating all four patterns with mock providers.
+See [`roomkit-examples/python/voice/assistants/voice_greeting.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_greeting.py) for a runnable example demonstrating all four patterns with mock providers.

@@ -283,7 +283,7 @@ provider alive). And `info` answers §17.7 with the configuration in
 force, not the constructor's: a meeting that gained a transcriber mid-way
 reads as transcribed from that moment, and one that lost it reads as clean.
 
-See [`examples/conference_notetaker_on_demand.py`][example-notetaker] for
+See [`roomkit-examples/python/conferencing/conference_notetaker_on_demand.py`][example-notetaker] for
 the whole round trip — transport-only to intelligent and back — driven by a
 host's explicit request, which is exactly the consent gesture §17.7 wants
 the decision tied to.
@@ -334,9 +334,10 @@ An image alone starts no conversation. Muting or removing the source,
 revoking collection rights, or unplugging vision clears its note. Monitor
 `vision_configured` on the channel and `vision_active` per room through `channel.info` in Python or `channel.info()` in Rust.
 
-Try the offline examples with `uv run python examples/conference_vision.py`
-in the Python repository or `cargo run --locked --example conference_vision`
-in the Rust repository.
+Try either offline example in [roomkit-examples](https://github.com/roomkit-live/roomkit-examples).
+
+- From `python/`, run `uv run --locked python -m conferencing.conference_vision`.
+- From `rust/`, run `cargo run --locked --example conference_vision`.
 
 ## Lanes: how transcription scales to N speakers
 
@@ -434,8 +435,8 @@ who may cut the bot off mid-answer is policy, not accident — see
 
 The deterministic version of all of this — including a handoff holding an
 answer back, and both loop protections measured — is
-[`examples/conference_ai_meeting.py`][example-ai]; export `ANTHROPIC_API_KEY`
-before running [`examples/conference_livekit.py`][example-livekit] and the
+[`roomkit-examples/python/conferencing/conference_ai_meeting.py`][example-ai]; export `ANTHROPIC_API_KEY`
+before running [`roomkit-examples/python/conferencing/conference_livekit.py`][example-livekit] and the
 same loop runs live: you talk, the bot talks back.
 
 ## Speech-to-speech: the realtime AI as a participant
@@ -542,7 +543,7 @@ the mix discarded to stay near-live).
 
 The deterministic walkthrough — lazy session, attributed transcript beside
 the mix, a barge-in reaching the provider as a cancellation — is
-[`examples/conference_realtime_ai.py`][example-realtime].
+[`roomkit-examples/python/conferencing/conference_realtime_ai.py`][example-realtime].
 
 ## The three read surfaces
 
@@ -912,37 +913,37 @@ class documentation.
 
 ## Examples
 
-- [`examples/conference_quickstart.py`][example-mock] — the whole
+- [`roomkit-examples/python/conferencing/conference_quickstart.py`][example-mock] — the whole
   arrangement on the mock backend: mint, lanes, attributed transcriptions,
   the frame-to-utterance ratio, and why silence produces nothing.
   Deterministic; runs with no SFU and no credentials.
-- [`examples/conference_livekit.py`][example-livekit] — the same against a
+- [`roomkit-examples/python/conferencing/conference_livekit.py`][example-livekit] — the same against a
   real LiveKit SFU: two browser tabs, one bot, speech attribution by ear,
   interruption, teardown, and a resume mode that proves the occupancy probe.
   With `ANTHROPIC_API_KEY`, a live `AIChannel` answers the meeting out loud.
-- [`examples/conference_ai_meeting.py`][example-ai] — the STT → LLM → TTS
+- [`roomkit-examples/python/conferencing/conference_ai_meeting.py`][example-ai] — the STT → LLM → TTS
   loop, deterministic on the mock backend: the AI answers a spoken question,
   `BEFORE_TTS` holds an answer back during a handoff, and both anti-loop
   protections are measured rather than asserted.
-- [`examples/conference_realtime_ai.py`][example-realtime] — speech-to-speech
+- [`roomkit-examples/python/conferencing/conference_realtime_ai.py`][example-realtime] — speech-to-speech
   N→1, deterministic on the mocks: the mixed meeting reaches one realtime
   session lazily, the provider's voice closes on `is_final`, and a barge-in
   stops the playback and cancels the response.
-- [`examples/conference_notetaker_on_demand.py`][example-notetaker] — the
+- [`roomkit-examples/python/conferencing/conference_notetaker_on_demand.py`][example-notetaker] — the
   hot-plug round trip: a purely human meeting gains its notetaker when the
   host asks (join, retroactive subscription, transcription from the plug
   forward) and loses it when dismissed (the bot leaves, recordings
   finalized).
-- [`examples/conference_identity_provenance.py`][example-provenance] — who
+- [`roomkit-examples/python/conferencing/conference_identity_provenance.py`][example-provenance] — who
   gets believed when a participant arrives, what the record keeps of it, and
   what a mint may send along in the other direction.
-- [`examples/conference_fault_injection.py`][example-faults] — testing
+- [`roomkit-examples/python/conferencing/conference_fault_injection.py`][example-faults] — testing
   against a backend that fails, lags and varies its audio formats.
 
-[example-ai]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_ai_meeting.py
-[example-realtime]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_realtime_ai.py
-[example-mock]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_quickstart.py
-[example-livekit]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_livekit.py
-[example-notetaker]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_notetaker_on_demand.py
-[example-provenance]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_identity_provenance.py
-[example-faults]: https://github.com/roomkit-live/roomkit/blob/main/examples/conference_fault_injection.py
+[example-ai]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_ai_meeting.py
+[example-realtime]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_realtime_ai.py
+[example-mock]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_quickstart.py
+[example-livekit]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_livekit.py
+[example-notetaker]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_notetaker_on_demand.py
+[example-provenance]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_identity_provenance.py
+[example-faults]: https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_fault_injection.py

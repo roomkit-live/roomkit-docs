@@ -551,7 +551,7 @@ MiniMax, Kimi, Qwen) refuse the field with a `ValidationError` rather than ignor
 
 A server that does not take the pair answers the turn with an error, and one
 that cannot read its model's reasoning back fails on the next round, so check
-both first: `examples/openai_compatible_tool_effort.py` runs the same
+both first: `roomkit-examples/python/models/openai_compatible_tool_effort.py` runs the same
 two-round tool loop (a call, then an answer from the tool's result) both ways
 and prints each round's reasoning tokens. On Inception's Mercury 2.5 at `low`
 (2026-10-08), the first round measured 393 to 851 reasoning tokens with the
@@ -641,6 +641,6 @@ When `streaming=True`, `MockAIProvider.generate_structured_stream()` yields `Str
 
 ## Example
 
-See [`examples/ai_thinking.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/ai_thinking.py) for a runnable demo showing thinking with `AIChannel` and per-room configuration.
+See [`roomkit-examples/python/agents/ai_thinking.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/agents/ai_thinking.py) for a runnable demo showing thinking with `AIChannel` and per-room configuration.
 
-See [`examples/ai_turn_config.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/ai_turn_config.py) for the per-turn `config_provider` chain, printing what each tier resolved to on the way to the provider.
+See [`roomkit-examples/python/agents/ai_turn_config.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/agents/ai_turn_config.py) for the per-turn `config_provider` chain, printing what each tier resolved to on the way to the provider.

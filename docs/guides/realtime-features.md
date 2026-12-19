@@ -327,7 +327,7 @@ Behavior to know:
   queue and drain task (same mechanism as `InMemoryRealtime`), so one slow
   callback never stalls the shared reader.
 
-See `examples/realtime_redis.py` for a two-terminal cross-process demo, and
+See `roomkit-examples/python/realtime/realtime_redis.py` for a two-terminal cross-process demo, and
 [Scaling out](scaling.md) for the full multi-worker picture.
 
 ## RealtimeBackend ABC

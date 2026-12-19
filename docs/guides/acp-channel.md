@@ -1,5 +1,7 @@
 # ACP Agent Channel
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 `ACPChannel` connects a RoomKit room to an external coding agent through the
 [Agent Client Protocol](https://agentclientprotocol.com/). RoomKit acts as the
 ACP **client**; Claude Agent, Codex CLI, Gemini CLI, or another compatible coding
@@ -186,7 +188,7 @@ session and releases the lock. Existing transports do not opt in implicitly.
 The host must enforce its retry budget across redelivery, restarts and workers;
 RoomKit limits only this one stream to two attempts.
 
-Runnable without a remote agent: `examples/acp_session_recovery.py`.
+Runnable without a remote agent: `roomkit-examples/python/orchestration/acp_session_recovery.py`.
 
 ## Session config: model, mode, effort
 
@@ -312,7 +314,7 @@ agent = ACPChannel(
   another: a `set_config_option` that opens the room's session sets its value
   in place of the room's earlier one. `close_session(room_id)` forgets them all.
 
-`examples/acp_room_mcp.py` runs Claude Code in two rooms, each with its own
+`roomkit-examples/python/orchestration/acp_room_mcp.py` runs Claude Code in two rooms, each with its own
 notes server, every MCP call asked of the policy.
 
 ## Claude Code with the CLI channel
@@ -327,7 +329,7 @@ uv sync --extra acp --extra console
 npx -y @agentclientprotocol/claude-agent-acp@0.61.0 \
     --cli auth login --claudeai
 
-uv run python examples/acp_claude_code.py \
+uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code \
     --workspace /path/to/project \
     --thinking-tokens 1024
 ```
@@ -382,7 +384,7 @@ mode. The example therefore forwards `MAX_THINKING_TOKENS` through
 thinking budget. Set it to `0` for lower latency with reasoning disabled:
 
 ```bash
-uv run python examples/acp_claude_code.py --thinking-tokens 0
+uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code --thinking-tokens 0
 ```
 
 The model is pinned at startup with `--model` (forwarded as
@@ -392,7 +394,7 @@ mid-session with the example's own `/model` command, which routes through
 follows:
 
 ```bash
-uv run python examples/acp_claude_code.py --model sonnet
+uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code --model sonnet
 ```
 
 ```text
@@ -428,12 +430,12 @@ await cli.run(kit, room_id=room_id)
 
 ## Two agents in one Room
 
-`examples/acp_multi_agent.py` puts Claude Code **and** Codex in the same Room
+`roomkit-examples/python/orchestration/acp_multi_agent.py` puts Claude Code **and** Codex in the same Room
 and the same working directory, so you can have one write code and the other
 review what landed on disk:
 
 ```bash
-CONSOLE=1 uv run python examples/acp_multi_agent.py
+CONSOLE=1 uv run --locked --extra acp --extra console python -m orchestration.acp_multi_agent
 ```
 
 ```text

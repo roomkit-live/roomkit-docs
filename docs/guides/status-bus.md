@@ -134,7 +134,7 @@ Semantics that differ from the in-memory backend:
 
 For another transport (NATS, ...), implement the `StatusBackend` ABC:
 `publish()`, `recent()`, `subscribe()`, `unsubscribe()`, and optionally
-`close()`. See `examples/realtime_redis.py` for a cross-process demo.
+`close()`. See `roomkit-examples/python/realtime/realtime_redis.py` for a cross-process demo.
 
 ## Delegated tasks
 

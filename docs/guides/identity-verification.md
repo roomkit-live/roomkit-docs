@@ -276,7 +276,7 @@ operations refuse by name until you implement them.
 
 ## Example
 
-[`examples/identity_verification.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/identity_verification.py)
+[`roomkit-examples/python/rooms/identity_verification.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/rooms/identity_verification.py)
 runs with mock providers: a held question answered once Alice passes the PIN
 page, a code replied in the conversation, and an advisor ending a verification.
 

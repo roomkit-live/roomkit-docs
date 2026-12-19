@@ -28,7 +28,7 @@ ai = AIChannel("ai-assistant", provider=provider, system_prompt="You are helpful
 kit.register_channel(ai)
 ```
 
-See `examples/deepseek_ai.py` for an interactive chat.
+See `roomkit-examples/python/models/deepseek_ai.py` for an interactive chat.
 
 ## Thinking
 

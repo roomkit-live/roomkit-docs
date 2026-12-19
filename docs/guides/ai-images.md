@@ -198,11 +198,11 @@ agent = AIChannel("assistant", provider=text_only_provider, describe_empty_event
 
 ## Example
 
-`examples/ai_image_reference.py` keeps a colour swatch in a private store,
+`roomkit-examples/python/agents/ai_image_reference.py` keeps a colour swatch in a private store,
 sends it by reference with a question, then asks a follow-up that needs the
 image again. Offline it shows what a mock model received on each turn; with
 `anthropic`, Claude names the colour, then the shape from the history.
 
-`examples/ai_attached_media.py` does the same with the swatch recorded in the
+`roomkit-examples/python/agents/ai_attached_media.py` does the same with the swatch recorded in the
 message's metadata: an `attached_media` reader names it, the model sees it on
 both turns, and the store keeps the message as its words and its metadata.

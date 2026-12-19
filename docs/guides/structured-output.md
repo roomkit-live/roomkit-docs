@@ -51,7 +51,7 @@ else:
 `response.content` stays a string. Turning it into a typed value (with
 `json.loads`, or a Pydantic model's `model_validate_json`) is the caller's work.
 
-A runnable version is in `examples/ai_response_schema.py`. It runs offline on
+A runnable version is in `roomkit-examples/python/agents/ai_response_schema.py`. It runs offline on
 the mock, or against Gemini, Anthropic, OpenAI or a local Ollama.
 
 ## The portable subset

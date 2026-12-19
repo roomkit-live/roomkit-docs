@@ -224,4 +224,4 @@ voice = VoiceChannel(
 
 ## Examples
 
-- [`examples/voice_neutts.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/voice_neutts.py) — complete local voice assistant with NeuTTS French voice cloning + sherpa-onnx STT/VAD + Ollama LLM.
+- [`roomkit-examples/python/voice/tts/voice_neutts.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/tts/voice_neutts.py) — complete local voice assistant with NeuTTS French voice cloning + sherpa-onnx STT/VAD + Ollama LLM.

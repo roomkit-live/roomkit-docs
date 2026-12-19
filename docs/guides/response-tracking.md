@@ -112,7 +112,7 @@ the same RFC section: response consumption.
 
 ## Example
 
-`examples/response_tracking.py` runs a question and an instruction through an
+`roomkit-examples/python/agents/response_tracking.py` runs a question and an instruction through an
 assistant and prints what each turn answers:
 
 ```

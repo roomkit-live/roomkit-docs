@@ -21,7 +21,7 @@ nova = AIChannel("nova", provider=provider, speak_policy=SpeaksWhenNamed())
 ```
 
 A runnable version, with two people and the three modes, is
-`examples/speaking_turns.py`.
+`roomkit-examples/python/conferencing/speaking_turns.py`.
 
 ## The three modes
 
@@ -168,7 +168,7 @@ async def raise_hand(event: SpeakDecisionEvent, ctx) -> HookResult:
 A SYNC hook on this trigger returns a `HookResult`: one that returns `None` is
 an unusable result, logged on every decision. A hook that only watches is
 registered `execution=HookExecution.ASYNC`. A runnable version is
-`examples/raise_hand_on_offer.py`.
+`roomkit-examples/python/conferencing/raise_hand_on_offer.py`.
 
 ## Testing
 
@@ -236,7 +236,7 @@ The thresholds were measured with Jev's calibrated probabilities. On
 `LLMClassifier` every probability is 0 or 1 and directness a whole level, which
 the same rules read without change, at the cost of a generation per turn. On
 `OpenAIClassifier` the judgments differ from Jev's: in
-`examples/speaking_judgments.py`, "Paul, do you have the September numbers?"
+`roomkit-examples/python/conferencing/speaking_judgments.py`, "Paul, do you have the September numbers?"
 read directness 0.57 and Nova spoke where she should have kept quiet; measure
 the policy on your own turns first. On `GeminiClassifier` the same example made
 Jev's eight decisions, though "just listen for now" read `listen_request` 0.57
@@ -314,7 +314,7 @@ reason `nothing to judge`. A classifier that fails lets the agent speak, reason
 `fallback`, as any policy. The classifier stays yours: close it when you are
 done.
 
-A runnable version is `examples/speaking_judgments.py`.
+A runnable version is `roomkit-examples/python/conferencing/speaking_judgments.py`.
 
 ## Answering only some people
 
@@ -352,7 +352,7 @@ nova = AIChannel(
   is answered whoever it came from.
 - `close()` closes the policy it wraps, and `forget_room()` reaches it too.
 
-A runnable version is `examples/answering_some_people.py`.
+A runnable version is `roomkit-examples/python/agents/answering_some_people.py`.
 
 ## Thinking while listening
 
@@ -512,7 +512,7 @@ model's reasoning during a turn.
 For tests, `MockThinker([Thought(...), ...], delay=0.0, error=None)` returns
 scripted thoughts in order (the last one repeats) and records each call.
 
-A runnable version is `examples/thinking_while_listening.py`.
+A runnable version is `roomkit-examples/python/conferencing/thinking_while_listening.py`.
 
 ## A cut answer
 
@@ -577,4 +577,4 @@ The record itself does not guess which part was heard: it keeps the text handed
 to speech, how long it played, and the share of its audio when that is known.
 The quote above is estimated where the model reads it.
 
-A runnable version, without audio, is `examples/resume_after_cut.py`.
+A runnable version, without audio, is `roomkit-examples/python/voice/assistants/resume_after_cut.py`.

@@ -76,5 +76,5 @@ async def on_ended(event) -> None:
 
 ## Example
 
-`examples/voice_session_ending.py` runs both endings on the mock provider, with
+`roomkit-examples/python/voice/assistants/voice_session_ending.py` runs both endings on the mock provider, with
 no key and no microphone.

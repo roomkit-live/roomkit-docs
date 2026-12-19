@@ -26,7 +26,7 @@ room = await kit.create_room(orchestration=Discussion(
 ```
 
 A runnable version, with scripted models and no keys, is
-`examples/discussion_group_chat.py`.
+`roomkit-examples/python/orchestration/discussion_group_chat.py`.
 
 ## Why a strategy
 
@@ -130,7 +130,7 @@ probability reaches `threshold` take it, likeliest first, at most
 `max_agents`; none reaching it, no agent does.
 
 On eight unaddressed messages to these four agents
-(`examples/discussion_dispatch.py`), the same six answers came from:
+(`roomkit-examples/python/orchestration/discussion_dispatch.py`), the same six answers came from:
 
 | | Turns | Silent turns | Time per decision |
 |---|---|---|---|
@@ -445,7 +445,7 @@ tools). An agent shows, and is named in `/listen @Dev`, `/talk` and `/task`,
 by its handle in the discussion; a card of your own keys an agent whose
 handle is not its channel id with `AgentCard("Dev", channel_id="agent:8e41…")`.
 A runnable version, with three Claude agents, is
-`examples/discussion_console.py`.
+`roomkit-examples/python/orchestration/discussion_console.py`.
 
 With a WebSocket channel as yours, the answer an agent is writing shows as it
 streams, under "writing…", until it is said. When an agent of the room has
@@ -531,7 +531,7 @@ of the process that uninstalls, so every process serving a room registers the
 same hooks. A result a closing process did not post, or whose post failed,
 stays kept and is posted at the next uninstall, after the room's later
 messages; a discussion never uninstalled never posts it. A runnable version
-with two simulated workers is `examples/discussion_two_workers.py`.
+with two simulated workers is `roomkit-examples/python/orchestration/discussion_two_workers.py`.
 
 ### Changing the agents
 

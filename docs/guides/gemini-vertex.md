@@ -124,4 +124,4 @@ What to expect from it:
 | Thinking | Inherited: `thinking_level` requests thought summaries, surfaced as `StreamThinkingDelta` |
 | Labels | `labels` rides every request as `GenerateContentConfig.labels`; Cloud Billing groups the charges by them. Vertex only: the Developer API refuses the field |
 
-See `examples/gemini_vertex_ai.py` for an end-to-end run.
+See `roomkit-examples/python/models/gemini_vertex_ai.py` for an end-to-end run.

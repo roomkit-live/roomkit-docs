@@ -211,7 +211,7 @@ The prompt block then carries both:
 
 Re-registering a skill clears either mark and makes it fully available again.
 
-See the [skill_visibility.py example](https://github.com/roomkit-live/roomkit/blob/main/examples/skill_visibility.py) for a runnable demo of all three states, including a recommender hook that surfaces an unlisted skill by name.
+See the [skill_visibility.py example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/skills/skill_visibility.py) for a runnable demo of all three states, including a recommender hook that surfaces an unlisted skill by name.
 
 ### Skills from a store, and an agent's subset
 
@@ -226,7 +226,7 @@ picked = registry.copy(["refunds"], marks=False)           # every copied skill 
 ```
 
 A copy finds every skill the source finds, one discovered but not yet loaded
-included (RFC §24.3). See `examples/agent_skills_in_memory.py`.
+included (RFC §24.3). See `roomkit-examples/python/tools/skills/agent_skills_in_memory.py`.
 
 ---
 
@@ -345,7 +345,7 @@ including for small catalogues; explicitly setting `tool_search=False` in that
 configuration is an error. Activation never declares unsupported provider tools.
 Skill bodies and references bypass the business-result length limit.
 
-See `examples/realtime_skills.py` for a bounded Live session with the bundled
+See `roomkit-examples/python/realtime/realtime_skills.py` for a bounded Live session with the bundled
 code-review skill, its unmodified reference, a trace and captured speech. Text
 input in this example exercises the Live protocol rather than speech recognition.
 
@@ -374,7 +374,7 @@ It reports what is *binding*, not what was ever called: keyed on the room, empty
 a room that has activated nothing (and for `None`), and a skill retired by the
 four-per-room limit drops out of it.
 
-See the [skill_active_manifest.py example](https://github.com/roomkit-live/roomkit/blob/main/examples/skill_active_manifest.py), which renders the same room's manifest with and without it.
+See the [skill_active_manifest.py example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/skills/skill_active_manifest.py), which renders the same room's manifest with and without it.
 
 ### Combining with user tools
 
@@ -587,7 +587,7 @@ skills/
         └── rollback.sh
 ```
 
-See the [agent_skills.py example](https://github.com/roomkit-live/roomkit/blob/main/examples/agent_skills.py) for a complete runnable demo.
+See the [agent_skills.py example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/skills/agent_skills.py) for a complete runnable demo.
 
 ## Keeping a local model's conversation cache warm
 

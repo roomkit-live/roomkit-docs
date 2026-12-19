@@ -133,5 +133,5 @@ bridging a provider's native threads to in-app threads is a separate concern.
 
 ## Example
 
-See [`examples/message_threading.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/message_threading.py)
+See [`roomkit-examples/python/messaging/message_threading.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/message_threading.py)
 for a complete, runnable walkthrough.

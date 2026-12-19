@@ -153,7 +153,7 @@ print("several people take part" in str(last.messages[-1].content))
 # True: the note rides the turn's notes, not the system prompt
 ```
 
-`examples/ai_multi_speaker.py` runs this end to end with no API key: one speaker (nothing changes), a second speaker (turns carry their names), and a third resolved through the participant record. `examples/ai_people_taking_part.py` runs a meeting where one of two people speaks: the first turn is labelled and the silent one is named.
+`roomkit-examples/python/agents/ai_multi_speaker.py` runs this end to end with no API key: one speaker (nothing changes), a second speaker (turns carry their names), and a third resolved through the participant record. `roomkit-examples/python/conferencing/ai_people_taking_part.py` runs a meeting where one of two people speaks: the first turn is labelled and the silent one is named.
 
 ## What this is not
 

@@ -1,5 +1,7 @@
 # Realtime Voice (Speech-to-Speech)
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 RoomKit's `RealtimeVoiceChannel` enables speech-to-speech AI conversations using providers like OpenAI Realtime API, Google Gemini Live, xAI Grok Realtime, and ElevenLabs Conversational AI. Audio flows directly between the client and the AI provider — no separate STT/TTS stages.
 
 `RealtimeVoiceChannel` is the 1:1 surface — one human, one session. The same providers also join multi-party meetings as the conference's intelligence, mixed N→1 onto one session per room: see [Speech-to-speech in a conference](conference.md#speech-to-speech-the-realtime-ai-as-a-participant) (RFC §12.10.12).
@@ -317,7 +319,7 @@ Ending a session cancels its in-flight tool tasks and rejects late calls. It
 does not cancel another session's tasks or undo external effects that have
 already occurred.
 
-The [realtime Tool Search example](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_tool_search.py)
+The [realtime Tool Search example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_tool_search.py)
 runs Gemini Live against 112 fictional tools, captures tool-call traces and
 speech, and verifies calendar and project operations in one connection. Its
 input is injected text; it checks the Live tool protocol rather than speech
@@ -471,7 +473,7 @@ share is priced apart again, so the two totals alone cannot say what a session
 spent its context on. A host that prices a call reads the breakdown; one that
 only logs a number does not have to.
 
-`examples/realtime_usage_accounting.py` runs the whole thing on the mock
+`roomkit-examples/python/realtime/realtime_usage_accounting.py` runs the whole thing on the mock
 provider — no key, no microphone — including what a poller misses.
 
 ---
@@ -579,7 +581,7 @@ suppression by default:
 
 ```bash
 OPENAI_API_KEY=... \
-    uv run python examples/realtime_voice_local_openai.py
+    uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai
 ```
 
 | Variable | Default | Description |
@@ -821,7 +823,7 @@ session = await channel.start_session(
 
 ### Direct camera sessions with GPT-Live 1.2
 
-[Run the local camera example](https://github.com/roomkit-live/roomkit/blob/main/examples/openai_live_webrtc.py)
+[Run the local camera example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/openai_live_webrtc.py)
 with `OPENAI_API_KEY` set on the server. Open `http://127.0.0.1:8787`, start
 the call and choose **Share camera**. Stopping the camera leaves the call
 connected. The example sends audio and video directly to OpenAI and incurs
@@ -896,8 +898,8 @@ instructions written in the target language steer the spoken language.
 
 ### Local speaker and microphone example
 
-`examples/realtime_voice_local_openai_live.py` (hosted backend, weather tools)
-and `examples/realtime_voice_local_openai_live_backend.py` (Claude backend,
+`roomkit-examples/python/realtime/realtime_voice_local_openai_live.py` (hosted backend, weather tools)
+and `roomkit-examples/python/realtime/realtime_voice_local_openai_live_backend.py` (Claude backend,
 three-step rebooking).
 
 ---
@@ -1028,10 +1030,10 @@ tools = [{"name": "charge_card", "description": "...", "parameters": {...},
 RoomKit downgrades the request there and says so in a warning rather than
 losing the session.
 
-`examples/realtime_background_tools_mic.py` is the one that makes it obvious:
+`roomkit-examples/python/realtime/realtime_background_tools_mic.py` is the one that makes it obvious:
 ask for a stock level out loud and you *hear* the agent keep talking through a
 six-second lookup, with every turn that overlapped the call marked in the
-terminal. `examples/realtime_background_tools.py` proves the same thing without
+terminal. `roomkit-examples/python/realtime/realtime_background_tools.py` proves the same thing without
 a microphone, for CI and for a machine with no audio device.
 
 A background call can be overtaken by the caller. Talk over the model while
@@ -1043,7 +1045,7 @@ arrives, and reports the call to `ON_TOOL_CALL`'s async observers with
 the same path, blocking or not: call ids are connection-scoped, and the new
 socket never issued them. Driving the provider directly, register
 `provider.on_tool_call_cancelled(callback)`, called as `(session, call_ids)`.
-`examples/realtime_tool_call_cancelled.py` walks the whole path on the mock
+`roomkit-examples/python/realtime/realtime_tool_call_cancelled.py` walks the whole path on the mock
 provider, with no key needed. The other providers have no such event, but
 fire the callback for the calls they drop themselves: ElevenLabs for a call
 its `tool_timeout_s` cuts, GPT-Live for the calls a restart drops, and every
@@ -1177,7 +1179,7 @@ provider_config = {
 ### Environment Variables (Example)
 
 ```bash
-XAI_API_KEY=xai-...  uv run python examples/realtime_voice_local_xai.py
+XAI_API_KEY=xai-...  uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai
 XAI_MODEL=grok-2-audio  # Model override
 XAI_VOICE=ara           # Voice override
 ```
@@ -1376,7 +1378,7 @@ ConvAI sends its agent text *before* the synthesis and marks no end of audio, so
 
 ```bash
 ELEVENLABS_API_KEY=xi-...  ELEVENLABS_AGENT_ID=agent_abc123 \
-    uv run python examples/realtime_voice_local_elevenlabs.py
+    uv run --locked --extra realtime-elevenlabs --extra local-audio python -m realtime.realtime_voice_local_elevenlabs
 
 # Optional overrides
 ELEVENLABS_VOICE_ID=voice-id    # Voice override
@@ -1512,7 +1514,7 @@ When a Gemini thinking model attaches a `thought_signature` to a function call,
 RoomKit preserves it and returns it unchanged with the function result. No
 special handling is required in the tool handler.
 
-Runnable end to end in `examples/realtime_deepgram_tools.py`.
+Runnable end to end in `roomkit-examples/python/realtime/realtime_deepgram_tools.py`.
 
 ### Mid-Session Reconfigure
 
@@ -1541,7 +1543,7 @@ stay open while the agent speaks:
 
 ```bash
 DEEPGRAM_API_KEY=... \
-    uv run python examples/realtime_voice_local_deepgram.py
+    uv run --locked --extra realtime-deepgram --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_deepgram
 ```
 
 Its audio-specific environment variables are:
@@ -1610,7 +1612,7 @@ with `base64_json`), and
 ```
 
 The transport iterates a `websockets` server connection; see
-`examples/realtime_voice_gemini.py` for a minimal server and browser page.
+`roomkit-examples/python/realtime/realtime_voice_gemini.py` for a minimal server and browser page.
 
 ### FastRTC WebRTC Transport
 
@@ -1917,8 +1919,8 @@ the same capture device from an AI channel. Use `"sequential"` or
 earlier local calls in the session. A sequential click lets an earlier
 capture finish. Its already delivered result cannot be withdrawn.
 
-Run the [voice example](https://github.com/roomkit-live/roomkit/blob/main/examples/realtime_desktop_observations.py)
-with `uv run python examples/realtime_desktop_observations.py` in the Python
+Run the [voice example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/desktop/realtime_desktop_observations.py)
+with `uv run --locked python -m desktop.realtime_desktop_observations` in the Python
 checkout. It uses a mock provider and transport. The audit shows
 `Contacts`, the provider receives a stale notice, and the caller requests
 a fresh read that returns `Alice`. RoomKit never retries the click.
@@ -1959,7 +1961,7 @@ voice = RealtimeVoiceChannel(
 A conference's provider takes one too, as `ConferenceRealtimeConfig(tool_policy=...)`;
 the mix names no participant, so only the base rules apply there, and the
 channel logs the role overrides it ignores. See
-`examples/realtime_tool_policy.py`.
+`roomkit-examples/python/realtime/realtime_tool_policy.py`.
 
 ## Session Lifecycle
 

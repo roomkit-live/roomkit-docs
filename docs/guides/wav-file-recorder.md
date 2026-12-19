@@ -241,4 +241,4 @@ Both can be used simultaneously. The recorder taps run at a fixed pipeline posit
 
 ## Example
 
-See [`examples/wav_recorder.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/wav_recorder.py) for a complete runnable example using mock providers.
+See [`roomkit-examples/python/voice/audio/wav_recorder.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/wav_recorder.py) for a complete runnable example using mock providers.

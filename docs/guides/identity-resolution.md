@@ -454,7 +454,7 @@ A re-join refreshes that one key and touches nothing else. Each bag keeps at mos
 serialized, first seen kept — so a participant that floods its own attributes can
 evict neither what the SFU asserted about it nor what it was already carrying.
 
-See `examples/conference_identity_provenance.py` for all of this end to end.
+See `roomkit-examples/python/conferencing/conference_identity_provenance.py` for all of this end to end.
 
 ### What an arrival does not do
 

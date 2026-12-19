@@ -50,7 +50,7 @@ it must be the public URL the provider called — behind a proxy, `request.url`
 is not it. And the signature covers the **raw body**: read the bytes before any
 framework parses and re-serialises them.
 
-`examples/webhook_signature_verification.py` runs the whole thing offline —
+`roomkit-examples/python/messaging/webhook_signature_verification.py` runs the whole thing offline —
 acceptance, a tampered body, a replay aimed at another URL, a missing header.
 
 For Telegram, configure one persistent `webhook_secret` on `TelegramConfig`.

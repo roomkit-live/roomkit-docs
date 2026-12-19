@@ -75,7 +75,7 @@ async with (
     # Or admit the CRM only: ToolPolicy(allow=["mcp__crm__*", "delete_records", "search_records"])
 ```
 
-`allow=["mcp__crm__*"]` alone admits nothing: the tool's own name fails it. Declared under their bare names, a server's tools still run on a server the policy admits: with the archive first in the chain and kept out, a bare `delete_records` runs on the CRM. Runnable: `examples/mcp_server_labels.py`.
+`allow=["mcp__crm__*"]` alone admits nothing: the tool's own name fails it. Declared under their bare names, a server's tools still run on a server the policy admits: with the archive first in the chain and kept out, a bare `delete_records` runs on the CRM. Runnable: `roomkit-examples/python/tools/mcp/mcp_server_labels.py`.
 
 ## MCPToolProvider
 
@@ -123,7 +123,7 @@ The provider lists its server's tools again when the listing it holds is stale:
 | speaks MCP 2026-07-28, `ttlMs` 0, announces nothing | at each turn |
 | reached by the handshake (an earlier revision) | on its `notifications/tools/list_changed` alone |
 
-A change announced while a listing is being read leaves it stale. A listing taken again is bounded by `connect_timeout`; one that fails keeps the tools held, with a warning, and is tried again at the next turn. A server that refuses to be listened to, ends the stream itself, or leaves it unacknowledged within `connect_timeout`, is not asked again: its listing is read by its time. A call of a tool the turn declared from a source goes to that source's own handler, not through the channel's `tool_handler` nor a turn's; a name two tool sources give is declared with the later one's definition, and that source alone serves it. `tools=mcp.get_tools()` keeps the tools as listed when the provider connected. Any object with `async current_tools()` and `as_tool_handler()` is a tool source (`roomkit.ToolSource`). A `RealtimeVoiceChannel` does not read one yet. A runnable version: [`examples/mcp_tool_source.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_tool_source.py).
+A change announced while a listing is being read leaves it stale. A listing taken again is bounded by `connect_timeout`; one that fails keeps the tools held, with a warning, and is tried again at the next turn. A server that refuses to be listened to, ends the stream itself, or leaves it unacknowledged within `connect_timeout`, is not asked again: its listing is read by its time. A call of a tool the turn declared from a source goes to that source's own handler, not through the channel's `tool_handler` nor a turn's; a name two tool sources give is declared with the later one's definition, and that source alone serves it. `tools=mcp.get_tools()` keeps the tools as listed when the provider connected. Any object with `async current_tools()` and `as_tool_handler()` is a tool source (`roomkit.ToolSource`). A `RealtimeVoiceChannel` does not read one yet. A runnable version: [`roomkit-examples/python/tools/mcp/mcp_tool_source.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_tool_source.py).
 
 A listed tool is its server's declaration: its description and its parameters reach the model as the server wrote them, in the request's tools rather than in a text of the runtime, so they are not framed as the server's instructions are (RFC §21.2). They are bounded, each with a warning naming the server: a description over 4,096 characters is cut at a word, a tool whose name is over 128 characters or whose parameters' schema is over 32 KiB is left out, a listing keeps 512 tools at most, and a name listed twice keeps its first definition.
 
@@ -137,7 +137,7 @@ async with MCPToolProvider.from_url(url, headers=headers, discover=False) as mcp
     html = result["contents"][0]["text"]
 ```
 
-`get_tools()` and `tool_meta()` are then empty, a gated `as_tool_handler()` serves no name (every call raises `UnservedToolCallError`), and no call is checked against an output schema; `call_tool()` and `call_tool_result()` still work. A runnable version: [`examples/mcp_read_resource.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_read_resource.py).
+`get_tools()` and `tool_meta()` are then empty, a gated `as_tool_handler()` serves no name (every call raises `UnservedToolCallError`), and no call is checked against an output schema; `call_tool()` and `call_tool_result()` still work. A runnable version: [`roomkit-examples/python/tools/mcp/mcp_read_resource.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_read_resource.py).
 
 #### Output schemas
 
@@ -165,7 +165,7 @@ The arguments are passed as a list, with no shell. The MCP SDK starts the server
 
 Entering waits `connect_timeout` seconds at most (60 by default) for the server's start, the protocol's negotiation and the listing of its tools, a first start that fetches its package included: past it, the server is stopped and entering raises `TimeoutError`, so a server that never answers does not hold the host. Raise it for a package that takes longer to fetch. When the provider is exited, the MCP SDK gives the server 2 seconds to exit once its input is closed, then sends it `SIGTERM`, then `SIGKILL` 2 seconds later.
 
-A runnable version with a local model and a small notes server: [`examples/mcp_stdio_tools.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_stdio_tools.py).
+A runnable version with a local model and a small notes server: [`roomkit-examples/python/tools/mcp/mcp_stdio_tools.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_stdio_tools.py).
 
 ### Parameters
 
@@ -338,7 +338,7 @@ relaying the frame's call. A name the provider did not keep, never listed or
 left out by `tool_filter`, has no known visibility: the host refuses it. Like `call_tool`, `call_tool_result` calls any tool the server
 has: `tool_filter` shapes what discovery offers the model, not what the host
 may call, so the host authorizes a frame's call itself. A runnable version:
-[`examples/mcp_apps_host.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_apps_host.py).
+[`roomkit-examples/python/tools/mcp/mcp_apps_host.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_apps_host.py).
 
 ### Questions a server asks: `question_handler=`
 
@@ -399,7 +399,7 @@ async with MCPToolProvider.from_url(ORDERS_URL, label="orders", question_handler
 
 On a connection of an earlier revision nothing is declared, and no question is
 answered. A runnable version:
-[`examples/mcp_question_handler.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_question_handler.py).
+[`roomkit-examples/python/tools/mcp/mcp_question_handler.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_question_handler.py).
 
 ### A tool call that runs as a task
 
@@ -435,7 +435,7 @@ agent = AIChannel(
 
 The turn waits for the task: there is no task in the background, and none is
 found again after a restart. A runnable version:
-[`examples/mcp_tasks.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_tasks.py).
+[`roomkit-examples/python/tools/mcp/mcp_tasks.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_tasks.py).
 
 ### Result serialization
 
@@ -559,4 +559,4 @@ The provider sends `tools/call` through the session's `send_request(request, res
 
 ## Example
 
-See [`examples/mcp_tool_provider.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_tool_provider.py) for a runnable demo showing `compose_tool_handlers` combining local and MCP-style tools with `AIChannel`.
+See [`roomkit-examples/python/tools/mcp/mcp_tool_provider.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_tool_provider.py) for a runnable demo showing `compose_tool_handlers` combining local and MCP-style tools with `AIChannel`.

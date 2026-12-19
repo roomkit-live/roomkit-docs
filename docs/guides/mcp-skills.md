@@ -1,5 +1,7 @@
 # Skills Served over MCP
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 An MCP server can publish [Agent Skills](agent-skills.md) beside its tools, under the MCP Skills extension (`io.modelcontextprotocol/skills`, [SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension)). RoomKit is a host for it: `SkillRegistry.add_mcp_server()` registers the skills a server publishes in the same registry as the host's own, and every channel that serves the registry serves them too (RFC §24.7).
 
 A served skill is someone else's content. RoomKit reads it lazily, checks it against what the server listed, sets it apart from the host's own instructions, and never runs code on its behalf without the host's approval.
@@ -196,15 +198,15 @@ Not supported yet: `resources/directory/read` for dynamic skills, and keeping fe
 
 ## Example
 
-[`examples/mcp_skills.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_skills.py) registers the skills huggingface.co/mcp serves, loads one and reads one of its files (no API key needed), then, with `--chat`, opens a CLI conversation with an agent that activates them:
+[`roomkit-examples/python/tools/mcp/mcp_skills.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_skills.py) registers the skills huggingface.co/mcp serves, loads one and reads one of its files (no API key needed), then, with `--chat`, opens a CLI conversation with an agent that activates them:
 
 ```bash
-uv run python examples/mcp_skills.py
-ANTHROPIC_API_KEY=sk-... uv run python examples/mcp_skills.py --chat
+uv run --locked --extra mcp python -m tools.mcp.mcp_skills
+ANTHROPIC_API_KEY=sk-... uv run --locked --extra mcp python -m tools.mcp.mcp_skills --chat
 ```
 
-[`examples/mcp_skill_by_uri.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/mcp_skill_by_uri.py) runs offline against a local server that lists no skill and names one by its URI in its instructions; a scripted model activates it by that URI:
+[`roomkit-examples/python/tools/mcp/mcp_skill_by_uri.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_skill_by_uri.py) runs offline against a local server that lists no skill and names one by its URI in its instructions; a scripted model activates it by that URI:
 
 ```bash
-uv run python examples/mcp_skill_by_uri.py
+uv run --locked --extra mcp python -m tools.mcp.mcp_skill_by_uri
 ```

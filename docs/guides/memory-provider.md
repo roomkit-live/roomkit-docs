@@ -169,4 +169,4 @@ Messages appear first in the context, followed by converted events, followed by 
 
 ## Example
 
-See [`examples/memory_provider.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/memory_provider.py) for a runnable demo showing default, summary, and custom memory providers.
+See [`roomkit-examples/python/agents/memory_provider.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/agents/memory_provider.py) for a runnable demo showing default, summary, and custom memory providers.

@@ -1,5 +1,7 @@
 # Room-Level Media Recording
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Muxes audio and video from multiple channels in a room into a single MP4 file. Unlike channel-level recorders (WAV, PyAV video) that capture a single stream, room-level recording combines all media tracks into one output — the production path for recording conversations with both voice and video.
 
 ## Installation
@@ -109,7 +111,7 @@ are reached by the organization they were started under only, and a missing
 room that records nothing raises `RoomNotFoundError`. Every end is announced with its result (`ON_RECORDING_STOPPED`, its
 `session` `None` and its `room_id` set): an explicit stop, `close_room`,
 `archive_room`, a room closed by its timer and `kit.close()` alike. See
-`examples/room_recording_on_demand.py`.
+`roomkit-examples/python/media/recording/room_recording_on_demand.py`.
 
 ## Configuration
 
@@ -326,7 +328,7 @@ async def on_stopped(event) -> None:
 
 A track that stayed silent reports nothing at all, since it produced no file. Both hooks are ASYNC: a recording already written is a fact, not a decision.
 
-A runnable end-to-end walkthrough, against the mock backend and recorder, is in [`examples/conference_recording_result.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/conference_recording_result.py).
+A runnable end-to-end walkthrough, against the mock backend and recorder, is in [`roomkit-examples/python/conferencing/conference_recording_result.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/conferencing/conference_recording_result.py).
 
 ## A/V sync
 
@@ -396,10 +398,10 @@ assert recorder.results[0].size_bytes > 0
 
 ## Example
 
-See [`examples/room_media_recorder.py`](https://github.com/roomkit-live/roomkit/blob/main/examples/room_media_recorder.py) for a complete runnable example with mic + webcam recording.
+See [`roomkit-examples/python/media/recording/room_media_recorder.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/recording/room_media_recorder.py) for a complete runnable example with mic + webcam recording.
 
 ```bash
-uv run python examples/room_media_recorder.py
-uv run python examples/room_media_recorder.py --duration 10 --fps 30
-uv run python examples/room_media_recorder.py --output ./my_recordings --device 0
+uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder
+uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder --duration 10 --fps 30
+uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder --output ./my_recordings --device 0
 ```

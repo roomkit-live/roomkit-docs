@@ -25,7 +25,7 @@ kit = RoomKit()
 kit.register_channel(AIChannel("assistant", provider=provider, system_prompt="You are helpful."))
 ```
 
-See `examples/minimax_ai.py` for a turn with a tool, then a second turn.
+See `roomkit-examples/python/models/minimax_ai.py` for a turn with a tool, then a second turn.
 
 ## On a server of your own
 

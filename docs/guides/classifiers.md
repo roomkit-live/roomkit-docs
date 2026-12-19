@@ -40,7 +40,7 @@ elif answers.yes("asks") >= 0.5 and answers.score("urgency") >= 1.5:
 ```
 
 A runnable version, on five turns of a meeting, is
-`examples/classifier_judgments.py`.
+`roomkit-examples/python/agents/classifier_judgments.py`.
 
 ## Questions
 
@@ -123,7 +123,7 @@ The models differ in quality and in licence. LiquidAI's d1 comes under the LFM
 Open License, which allows commercial use only below 10 million USD of annual
 revenue. The `vllm-sr/d3` family is Apache-2.0.
 
-With the decision rule of `examples/classifier_judgments.py`, four test turns
+With the decision rule of `roomkit-examples/python/agents/classifier_judgments.py`, four test turns
 (two of the example's, an urgent call to the room, a thanks) came out 4/4 with
 `gpt-6-luna`, 3/4 with Jev and `d3:2b`, and 2/4 with d1. On the example's own
 five turns, d1 takes the expected decision every time, twice for another

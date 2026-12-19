@@ -1,5 +1,7 @@
 # Agent Turns in Another Process (Redis)
 
+Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
 Every turn of an intelligence channel runs through a turn backend (RFC
 §10.6). With the default in-memory backend the turn runs in the kit's
 process. With `RedisTurnBackend` it runs on an executor in another process,
@@ -115,7 +117,7 @@ A turn or channel call of an agent the factory builds nothing for (it returns
 `None`) fails with `no_executor`, as when no executor declares the agent, and
 is not handed to another executor. The room's next turns go to that executor
 too, while it lives: every executor declaring a prefix must build every agent
-under it, from the same configuration. `examples/turns_executor_pool.py` runs
+under it, from the same configuration. `roomkit-examples/python/infrastructure/turns_executor_pool.py` runs
 two pool processes, agents created on the fly, and one pool killed mid-way.
 
 Upgrade every room owner process before you start executors that declare
@@ -237,7 +239,7 @@ What `submit_to` raises says what the host may do next:
 | `no_executor`, `request.handed` false | the executor is not served, closed, named in another process, or does not take the room's turns | handed to nobody: reserve another worker |
 | `executor_lost`, `request.handed` true | its process was handed the request and did not answer within `accept` | may have begun: never submit it elsewhere |
 
-`examples/turns_submit_to_executor.py` runs such a backend in one process.
+`roomkit-examples/python/infrastructure/turns_submit_to_executor.py` runs such a backend in one process.
 
 ## Liveness and failures
 
@@ -317,7 +319,7 @@ change. A publication, or a claim, that fails is tried again at a later look
 of the owner that made it (an owner closing lets go of the claims it could not
 publish), and a presence failure never fails the attach or the detach that
 caused it. `DiscussionConsole` shows an agent no executor serves as `offline`.
-`examples/agent_presence.py` runs it in one process.
+`roomkit-examples/python/rooms/agent_presence.py` runs it in one process.
 
 ## Errors across processes
 
@@ -444,21 +446,21 @@ services live in the `roomkit-providers-redis` crate.
 
 ## Runnable example
 
-`examples/turns_redis.py` runs the owner in one process and starts the
+`roomkit-examples/python/infrastructure/turns_redis.py` runs the owner in one process and starts the
 executor in a second one; it kills the executor mid-answer, shows the turn
 failing with `executor_lost`, and starts a new executor that takes the room's
 next turn. It uses Claude Haiku when `ANTHROPIC_API_KEY` is set, a scripted
 model otherwise.
 
 ```bash
-REDIS_URL=redis://localhost:6379 uv run python examples/turns_redis.py
+REDIS_URL=redis://localhost:6379 uv run --locked --extra redis python -m infrastructure.turns_redis
 ```
 
-`examples/turns_distributed_in_memory.py` runs two nodes of
+`roomkit-examples/python/infrastructure/turns_distributed_in_memory.py` runs two nodes of
 `DistributedTurnBackend` in one process, on the in-memory pair, behind a
 broker of its own that counts what it carries: a room's turn runs on the
 other node's executor, and the room lists that executor with its last beat.
 
 ```bash
-uv run python examples/turns_distributed_in_memory.py
+uv run --locked python -m infrastructure.turns_distributed_in_memory
 ```
