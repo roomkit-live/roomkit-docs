@@ -97,7 +97,7 @@ from roomkit.providers.openai import HostedReasoning, OpenAILiveProvider
 
 provider = OpenAILiveProvider(
     api_key="...",
-    model="gpt-live-1.1",
+    model="gpt-live-1.2",  # defaults to gpt-live-1.1
     delegation=HostedReasoning(model="gpt-5.6-terra", instructions="..."),
 )
 ```
@@ -105,8 +105,8 @@ provider = OpenAILiveProvider(
 A different API from OpenAI Realtime: full-duplex, no tools on the live model,
 reasoning delegated to a backend (RFC §12.4.1). `full_duplex` is `True`, so the
 channel runs no barge-in path; response and speech boundaries are synthesized
-from transcript deltas with `turn_gap_ms` of quiet. Supports `provider_config`
-metadata keys: `codec`, `history`. See the [guide](../guides/realtime-voice-providers.md#openai-gpt-live-full-duplex).
+from transcript deltas with `turn_gap_ms` of quiet. Session metadata accepts
+`codec`, `history` and `speech_eagerness` under `provider_config`. See the [guide](../guides/realtime-voice-providers.md#openai-gpt-live-full-duplex).
 
 Install with: `pip install roomkit[realtime-openai]`
 

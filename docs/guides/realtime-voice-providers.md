@@ -670,7 +670,7 @@ provider_config = {
 
 ## OpenAI GPT-Live (full-duplex)
 
-GPT-Live (`gpt-live-1.1`, `gpt-live-1`) is a different API from OpenAI
+GPT-Live (`gpt-live-1.2`, `gpt-live-1.1`, `gpt-live-1`) is a different API from OpenAI
 Realtime. The model listens and speaks at the same time, handles being
 interrupted by itself, and holds no tools: it *delegates* reasoning and tool
 use to a backend model while the conversation continues (RFC §12.4.1).
@@ -682,7 +682,7 @@ from roomkit.providers.openai import HostedReasoning, OpenAILiveProvider
 
 provider = OpenAILiveProvider(
     api_key="sk-...",
-    model="gpt-live-1.1",                  # default
+    model="gpt-live-1.2",                  # defaults to gpt-live-1.1
     delegation=HostedReasoning(            # OpenAI runs the backend model
         model="gpt-5.6-terra",
         instructions="You are the backend of a voice assistant. ...",
@@ -714,7 +714,7 @@ Install with `pip install roomkit[realtime-openai]` (the `websockets` extra).
 - **The session is fixed at start.** Model, instructions, voice, audio format
   and delegation mode are set once by `session.start`. `reconfigure()` appends
   a changed system prompt to the instructions and, in hosted mode, updates the
-  backend's tools without replacing the session; a voice or codec change
+  backend's tools without replacing the session; a change in voice, codec or speech eagerness
   reconnects, and the hosted calls still open on the old connection are
   reported cancelled. `supports_mid_session_reconfigure` is `False`, so skills default to
   `inline_full`.
@@ -803,20 +803,40 @@ policy, RoomKit sends your system prompt alone.
 
 ### provider_config keys
 
-`codec` (`pcm`, `pcmu`, `pcma`) and `history` (a list of `{"role", "text"}`
-text messages seeding the session, at most 128).
+Pass settings in the session metadata. To give the caller more time to
+finish a thought, use a low [speech eagerness](https://developers.openai.com/api/docs/guides/live-conversations).
+
+```python
+session = await channel.start_session(
+    room_id, participant_id, connection,
+    metadata={"provider_config": {"speech_eagerness": "low"}},
+)
+```
+
+- `speech_eagerness` controls when the model starts replying. Choose `low`,
+  `medium` (server default) or `high` for earlier replies. A change restarts
+  the upstream session. The local `turn_gap_ms` still groups transcript deltas.
+- `codec` chooses `pcm`, `pcmu` or `pcma`.
+- `history` seeds the session with up to 128 `{"role", "text"}` messages.
+
+### Caller audio in hosted delegations
+
+To let an audio-capable Responses model hear the caller's tone, configure
+`HostedReasoning(model="gpt-6.3-astra", extra={"include_input_audio": True})`
+when creating the provider. This [opt-in setting](https://developers.openai.com/api/docs/guides/live-delegation)
+shares up to 15 seconds from the latest caller turn with each delegated
+request. Client delegation continues to use the RoomKit transcript.
 
 ### Voices, pace and tone
 
 The voice is fixed for the session (`voice=` on the channel or in the
 session metadata); changing it means a new session, which is what
-`reconfigure(voice=...)` does. Twenty-three voices: marin (default) and cedar,
-plus regional ones — quartz, ripple (Australian), vesper (British), willow,
-stone (Irish), gleam, meridian (North American), delta, cinder (Southern US),
-beacon (Filipino), bossa, tempo (Brazilian Portuguese) — and nine for other
-languages: nuri, juni, flitz (German), brise, sillage (French), nira (Hindi),
-harema, shida (Japanese), noeul (Korean). `available_voices()` lists them
-with language and gender. Custom voices from your own recording exist on the
+`reconfigure(voice=...)` does. Use `OpenAILiveProvider.available_voices()` to list the
+33 built-in voices in the offline catalogue with language and gender.
+They include `brise` and `sillage` for French, `senda` and `lino` for Spanish
+from Spain, `tanyang` and `bailin` for Mandarin, `yaz` and `orkun` for Turkish,
+`noeul` and `sandeul` for Korean, `aabha` for Indian English, and `yomna` and
+`nader` for Egyptian Arabic. Custom voices from your own recording exist on the
 API but need OpenAI's approval.
 
 There is no speed parameter. Delivery is steered through the instructions,

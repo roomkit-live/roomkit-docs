@@ -363,10 +363,13 @@ malformed duration.
 `StreamTextDelta`. Gemini takes a thinking level or a token budget, never both,
 and the turn outranks the configuration on what it states:
 
-- `GeminiConfig(thinking_level=...)` — `minimal`, `low`, `medium`, `high`, for
-  Gemini 3.x models. A turn's `reasoning_effort` replaces it, and reaches a
-  model with no configured level when the catalogue says the model takes levels
-  (every Gemini 3 model; Gemini 2.5 refuses one). `minimal` goes as `low` to a
+- `GeminiConfig(thinking_level=...)` sets the level for the provider.
+  [Gemini Helium](https://aistudio.google.com/docs/thinking?generate-content=true)
+  (`gemini-helium`) accepts `minimal`, `low`, `medium`, `high` (default)
+  and `xhigh`. Choose `minimal` for low-latency routing or `xhigh` for
+  complex tasks with a generous output budget. A turn's `reasoning_effort`
+  overrides the configured level. RoomKit uses the closest level in the
+  model's catalogue entry. Gemini 2.5 only accepts token budgets. `minimal` goes as `low` to a
   model that refuses it: measured on 2026-09-30, `gemini-3.8-flash` and
   `gemini-3.1-pro-preview`
 - `thinking_budget` (per turn, from the channel) — a token budget, for Gemini 2.5.
@@ -385,8 +388,8 @@ from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
 
 provider = GeminiAIProvider(GeminiConfig(
     api_key="...",
-    model="gemini-3.8-flash",
-    thinking_level="high",
+    model="gemini-helium",
+    thinking_level="low",
 ))
 ```
 
