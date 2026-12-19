@@ -3779,13 +3779,13 @@ if result.fallback:
 
 ### Email Channel
 
-Email transport with threading support:
+For Elastic Email, install `roomkit-providers>=0.2.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
 
 ```python
 from roomkit import EmailChannel
-from roomkit.providers.elasticemail import ElasticEmailConfig, ElasticEmailProvider
+from roomkit_providers.email.elasticemail import ElasticEmail, ElasticEmailConfig
 
-provider = ElasticEmailProvider(ElasticEmailConfig(
+provider = ElasticEmail(ElasticEmailConfig(
     api_key="...",
     from_email="support@example.com",
     from_name="Support Team",
@@ -3793,9 +3793,9 @@ provider = ElasticEmailProvider(ElasticEmailConfig(
 email = EmailChannel("email-channel", provider=provider)
 ```
 
-The recipient email is read from `binding.metadata["email_address"]`. Available providers: ElasticEmail and SendGrid. Their `base_url` may point at another endpoint (a local fake under test) under the rule every messaging provider's API host follows: HTTPS, or plain HTTP to this machine only, since the API key rides every request.
+The recipient email is read from `binding.metadata["email_address"]`. The channel supports Elastic Email and SendGrid. Their `base_url` may point at another endpoint (a local fake under test) under the rule every messaging provider's API host follows: HTTPS, or plain HTTP to this machine only, since the API key rides every request.
 
-`SendGridProvider` and `ElasticEmailProvider` send an event as one email, a composite's parts in order, one line of the plain text and one block of the HTML each (RMK-2415):
+`SendGridProvider` and `ElasticEmail` send an event as one email, a composite's parts in order, one line of the plain text and one block of the HTML each (RMK-2415):
 
 | Part | Plain text | HTML | Attached |
 |------|------------|------|----------|

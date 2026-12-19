@@ -154,7 +154,7 @@ All transport channels (SMS, RCS, Email, WhatsApp, Messenger, HTTP) use the unif
 | `WebSocketChannel` | Transport | Direct class | Built-in (callback-based) |
 | `SMSChannel` | Transport | `SMSChannel()` factory | VoiceMeUp, Twilio, Telnyx, Sinch |
 | `RCSChannel` | Transport | `RCSChannel()` factory | Twilio RCS, Telnyx RCS |
-| `EmailChannel` | Transport | `EmailChannel()` factory | ElasticEmail, SendGrid (scaffolded) |
+| `EmailChannel` | Transport | `EmailChannel()` factory | Elastic Email (roomkit-providers), SendGrid |
 | `MessengerChannel` | Transport | `MessengerChannel()` factory | Facebook Messenger |
 | `WhatsAppChannel` | Transport | `WhatsAppChannel()` factory | WhatsApp Business (mock only) |
 | `HTTPChannel` | Transport | `HTTPChannel()` factory | Generic webhook |
@@ -489,7 +489,7 @@ Voice providers use the same **lazy dependency loading** pattern as other provid
 | Twilio | `httpx2` (core) | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
 | Telnyx | `httpx2` (core) | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
 | Sinch | `httpx2` (core) | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
-| ElasticEmail | `httpx2` (core) | Email | Email delivery |
+| Elastic Email | `roomkit-providers` | Email | Email delivery |
 | SendGrid | `httpx2` (core) | Email | Email delivery |
 | Facebook Messenger | `httpx2` (core) | Messenger | Delivery and webhook parsing |
 
