@@ -102,6 +102,12 @@ provider = OpenAILiveProvider(
 )
 ```
 
+For a browser-owned GPT-Live 1.2 camera session, call
+`await provider.negotiate_webrtc(WebRTCOffer(sdp, video=True))` with
+`WebRTCOffer` from `roomkit.voice.realtime`. See the
+[direct WebRTC guide](../guides/realtime-voice-providers.md#direct-camera-sessions-with-gpt-live-12)
+for the media path, access controls and lifecycle.
+
 A different API from OpenAI Realtime: full-duplex, no tools on the live model,
 reasoning delegated to a backend (RFC §12.4.1). `full_duplex` is `True`, so the
 channel runs no barge-in path; response and speech boundaries are synthesized

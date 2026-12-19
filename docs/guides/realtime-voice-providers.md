@@ -819,6 +819,42 @@ session = await channel.start_session(
 - `codec` chooses `pcm`, `pcmu` or `pcma`.
 - `history` seeds the session with up to 128 `{"role", "text"}` messages.
 
+### Direct camera sessions with GPT-Live 1.2
+
+[Run the local camera example](https://github.com/roomkit-live/roomkit/blob/main/examples/openai_live_webrtc.py)
+with `OPENAI_API_KEY` set on the server. Open `http://127.0.0.1:8787`, start
+the call and choose **Share camera**. Stopping the camera leaves the call
+connected. The example sends audio and video directly to OpenAI and incurs
+[Live usage charges](https://developers.openai.com/api/docs/models/gpt-live-1.2).
+
+For your own application, authenticate the caller, rate-limit the endpoint
+and authorize video on the server. Use HTTPS outside localhost. Accept only
+the SDP from the peer. Keep the key, instructions and model selection on
+the server. With the provider above, exchange the completed offer once.
+
+```python
+from roomkit.voice.realtime import WebRTCOffer
+
+offer = WebRTCOffer(caller_sdp, video=True)
+answer = await provider.negotiate_webrtc(offer, voice="senda")
+# Return only answer.session_id and answer.sdp to this caller with Cache-Control: no-store.
+```
+
+The default offer accepts audio and a data channel. For video, add a
+send-only H.264-capable transceiver before creating the offer. Wait for ICE
+gathering to finish. Apply the answer and wait for `session.started` on
+the event channel. The HTTP exchange already started the session.
+On user action, attach a camera track with `sender.replaceTrack(track)`.
+Detach with `replaceTrack(null)` and stop the track when sharing ends.
+An audio-only call requires a new offer and session to add video.
+See the [OpenAI WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc).
+
+The caller's peer receives all events, handles any client delegation and
+closes the connection. Use hosted reasoning for a peer without a delegation
+handler. Direct signaling creates no RoomKit room session. Its media bypass
+room hooks, the tool gate and recording. Use the managed WebSocket audio
+path when those controls are required. Treat the SDP as private.
+
 ### Caller audio in hosted delegations
 
 To let an audio-capable Responses model hear the caller's tone, configure
