@@ -14,7 +14,7 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 | **AI - OpenAI** | openai SDK | >= 3, < 4 (optional) |
 | **AI - Gemini** | google-genai | >= 3.2, < 4 (optional) |
 | **AI - Mistral** | mistralai | >= 2.0, < 4 (optional) |
-| **SMS, MMS, RCS, Twilio WhatsApp and email** | roomkit-providers | >= 0.2.0 (optional) |
+| **SMS, MMS, RCS, Messenger, Twilio WhatsApp and email** | roomkit-providers | >= 0.2.0 (optional) |
 | **Phone Validation** | phonenumbers | >= 8.13 (optional) |
 | **Voice - FastRTC** | fastrtc + numpy | latest (optional) |
 | **Voice - STT** | Deepgram (deepgram-sdk) | >= 6.0.0 (optional) |

@@ -3802,13 +3802,13 @@ Elastic Email attaches a `data:` picture as any other file, shown in no body, si
 
 ### Messenger Channel
 
-Facebook Messenger integration with rich interactive elements:
+Install `roomkit-providers>=0.2.0` for Facebook Messenger. The [Messenger guide](api/providers-messenger.md) covers webhook signatures, batch handling and existing SDK imports.
 
 ```python
 from roomkit import MessengerChannel
-from roomkit.providers.messenger import FacebookMessengerProvider, MessengerConfig
+from roomkit_providers.messenger.facebook import FacebookMessenger, MessengerConfig
 
-provider = FacebookMessengerProvider(MessengerConfig(
+provider = FacebookMessenger(MessengerConfig(
     page_access_token="...",
     app_secret="...",
 ))
