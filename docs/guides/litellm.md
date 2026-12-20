@@ -1,5 +1,16 @@
 # LiteLLM Proxy Provider
 
+For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+and use [the native client](../api/providers-ai.md#native-chat-clients).
+
+```python
+from roomkit_providers.llm.litellm import LiteLLM, LiteLLMConfig
+```
+
+Run `uv run --locked --extra providers python -m models.litellm_ai`
+from `roomkit-examples/python` after setting up the model and its credentials.
+The SDK integration below remains available for existing applications.
+
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
 [LiteLLM](https://docs.litellm.ai) is best known as a Python library, but its **proxy** is a different thing: a self-hosted **AI gateway** that fronts 100+ upstream providers behind one OpenAI-compatible endpoint, adding **virtual keys, per-key budgets, rate limits, and central routing**. Enterprises deploy it so applications never hold vendor keys — they hold a gateway key with a budget.

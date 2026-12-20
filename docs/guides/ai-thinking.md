@@ -223,9 +223,9 @@ Models served via Ollama or vLLM (DeepSeek-R1, QwQ, etc.) emit reasoning inside 
 - **History**: the reasoning stays out of the next Chat Completions request (Ollama's native provider sends its API's own `thinking` field). A generic server would read it as text the model said, and its prompt cache would not survive it: measured on a real Qwen, the same conversation processed 137,000 tokens in 116 s with it and 46,000 in 43 s without. It still reaches `AIThinkingPart`, the hooks and `publish_thinking_text`. DeepSeek, [MiniMax](minimax.md) and [Kimi](kimi.md) (`reasoning_content`) and Cerebras (`reasoning`) read it in a field of their own, which their providers send. A server whose documentation asks for its reasoning back in a field (`reasoning_content` on Z.ai's GLM) gets it once `OpenAIConfig(thinking_field="reasoning_content")` names that field: a round or an answer that reasoned carries it there. Nothing is sent unless the field is named, since strict servers refuse a field they do not know
 
 ```python
-from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+from roomkit_providers.llm.vllm import VLLMConfig, VLLM
 
-provider = create_vllm_provider(VLLMConfig(
+provider = VLLM(VLLMConfig(
     base_url="http://localhost:11434/v1",
     api_key="ollama",
     model="deepseek-r1:8b",
@@ -324,9 +324,9 @@ When `api_key` is `None`, the SDK still falls back to the `OLLAMA_API_KEY`
 environment variable.
 
 ```python
-from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig
+from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 
-provider = OllamaAIProvider(OllamaConfig(
+provider = Ollama(OllamaConfig(
     host="https://ollama.example.com",
     model="deepseek-r1:8b",
     api_key="sk-...",                 # → Authorization: Bearer sk-...
@@ -387,9 +387,9 @@ and the turn outranks the configuration on what it states:
   reasoning on for a model that does not reason by default
 
 ```python
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
+from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
-provider = GeminiAIProvider(GeminiConfig(
+provider = Gemini(GeminiConfig(
     api_key="...",
     model="gemini-helium",
     thinking_level="low",
@@ -531,9 +531,9 @@ on every tool turn, which for an agent with tools is nearly every turn. The
 host that knows its server states it on the config:
 
 ```python
-from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
-provider = OpenAIAIProvider(
+provider = OpenAI(
     OpenAIConfig(
         api_key="...",
         base_url="https://api.inceptionlabs.ai/v1",

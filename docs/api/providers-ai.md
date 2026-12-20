@@ -1,5 +1,63 @@
 # AI Providers
 
+## Native chat clients
+
+Install both packages with `pip install roomkit "roomkit-providers>=0.2.0"`.
+The clients implement `AIProvider`. Import a client and its configuration
+from the same module, for example `OpenAI` and `OpenAIConfig`. The client
+also accepts the matching RoomKit configuration when migrating an existing app.
+
+```python
+import os
+
+from roomkit import AIChannel
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
+
+provider = OpenAI(OpenAIConfig(api_key=os.environ["OPENAI_API_KEY"], model="gpt-6.2-sol"))
+channel = AIChannel("assistant", provider=provider)
+```
+
+The application owns the client. Call `await provider.close()` after all
+channels using it have stopped. Pass gateway URLs and credentials explicitly.
+If your application enforces an outbound policy through `transport=`, keep
+that SDK client and the policy together. The native clients own their HTTP
+connections.
+
+| SDK constructor | Native module | Client |
+| --- | --- | --- |
+| `AnthropicAIProvider` | `roomkit_providers.llm.anthropic` | `Anthropic` |
+| `AzureAIProvider` | `roomkit_providers.llm.azure` | `AzureAI` |
+| `CerebrasAIProvider` | `roomkit_providers.llm.cerebras` | `Cerebras` |
+| `DeepSeekAIProvider` | `roomkit_providers.llm.deepseek` | `DeepSeek` |
+| `GeminiAIProvider` | `roomkit_providers.llm.gemini` | `Gemini` |
+| `GeminiVertexProvider` | `roomkit_providers.llm.vertex` | `GeminiVertex` |
+| `KimiAIProvider` | `roomkit_providers.llm.kimi` | `Kimi` |
+| `LiteLLMAIProvider` | `roomkit_providers.llm.litellm` | `LiteLLM` |
+| `LlamaCppAIProvider` | `roomkit_providers.llm.llamacpp` | `LlamaCpp` |
+| `MetaAIProvider` | `roomkit_providers.llm.meta` | `Meta` |
+| `MiniMaxAIProvider` | `roomkit_providers.llm.minimax` | `MiniMax` |
+| `MistralAIProvider` | `roomkit_providers.llm.mistral` | `Mistral` |
+| `OllamaAIProvider` | `roomkit_providers.llm.ollama` | `Ollama` |
+| `OpenAIAIProvider` | `roomkit_providers.llm.openai` | `OpenAI` |
+| `OpenRouterAIProvider` | `roomkit_providers.llm.openrouter` | `OpenRouter` |
+| `PolarGridAIProvider` | `roomkit_providers.llm.polargrid` | `PolarGrid` |
+| `QwenAIProvider` | `roomkit_providers.llm.qwen` | `Qwen` |
+| `create_vllm_provider` | `roomkit_providers.llm.vllm` | `VLLM` |
+| `XAIAIProvider` | `roomkit_providers.llm.xai` | `XAI` |
+
+In [roomkit-examples](https://github.com/roomkit-live/roomkit-examples/tree/main/python/models),
+run these from `python/` without an account. Both servers listen on loopback.
+
+```bash
+uv run --locked --extra providers python -m models.providers.local_server
+uv run --locked --extra providers python -m models.openai_responses_token_source
+```
+
+The SDK reference below covers the individual integrations and their optional
+dependencies. For new chat integrations use the native imports above.
+
+## SDK reference
+
 ::: roomkit.providers.ai.AIProvider
 
 ::: roomkit.providers.ai.AIContext

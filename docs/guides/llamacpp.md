@@ -1,5 +1,16 @@
 # Local LLM with llama.cpp
 
+For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+and use [the native client](../api/providers-ai.md#native-chat-clients).
+
+```python
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
+```
+
+Run `uv run --locked --extra providers python -m tools.agent_tools.llamacpp_tools`
+from `roomkit-examples/python` after setting up the model and its credentials.
+The SDK integration below remains available for existing applications.
+
 `LlamaCppAIProvider` runs an open-weights model on your own machine, with nothing to install or start beside your application. You name a model; RoomKit downloads the [llama.cpp](https://github.com/ggml-org/llama.cpp) build that fits the machine (CUDA, Metal or CPU), downloads the model, starts `llama-server` on a local port, and stops it when the provider closes.
 
 Tool calling works out of the box: the server renders each model's own chat template (`--jinja`), so tools reach the model in the format it was trained on, and RoomKit reads the calls back through the same OpenAI-compatible path it uses for vLLM.

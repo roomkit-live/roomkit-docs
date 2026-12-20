@@ -1,5 +1,16 @@
 # Qwen Provider
 
+For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+and use [the native client](../api/providers-ai.md#native-chat-clients).
+
+```python
+from roomkit_providers.llm.qwen import Qwen, QwenConfig
+```
+
+Run `uv run --locked --extra providers python -m models.qwen_ai`
+from `roomkit-examples/python` after setting up the model and its credentials.
+The SDK integration below remains available for existing applications.
+
 [Alibaba Cloud Model Studio](https://www.alibabacloud.com/help/en/model-studio/) serves the **Qwen** lineup behind an OpenAI-compatible Chat Completions API. RoomKit's catalog lists `qwen3.7-max`, `qwen3.7-plus`, `qwen3.6-flash` and `qwen3-vl-plus`, with 1M-token context windows on most of the line and image input on all but the flagship.
 
 Because Model Studio speaks the OpenAI API verbatim, RoomKit's provider is a thin subclass of `OpenAIAIProvider`: message building, tool calling and streaming all come for free. Four things are Qwen's own, and they are what the subclass exists for.

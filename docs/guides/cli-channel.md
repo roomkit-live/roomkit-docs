@@ -373,7 +373,7 @@ cli = CLIChannel("cli", console=console_enabled())
 Try it:
 
 ```bash
-CONSOLE=1 uv run --locked --extra ollama python -m models.ollama_ai                  # AI model banner
+CONSOLE=1 uv run --locked --extra console --extra providers python -m models.ollama_ai                  # AI model banner
 CONSOLE=1 uv run --locked --extra console --extra providers python -m orchestration.orchestration_swarm_cli    # orchestration room
 CONSOLE=1 uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code            # external coding agent
 ```

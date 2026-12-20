@@ -1,5 +1,16 @@
 # OpenRouter Provider
 
+For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+and use [the native client](../api/providers-ai.md#native-chat-clients).
+
+```python
+from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig
+```
+
+Run `uv run --locked --extra providers python -m models.openrouter_ai`
+from `roomkit-examples/python` after setting up the model and its credentials.
+The SDK integration below remains available for existing applications.
+
 [OpenRouter](https://openrouter.ai) is an aggregator that exposes **300+ models** from Anthropic, OpenAI, Google, Meta, DeepSeek, Mistral, xAI, Qwen, and more — all behind a **single API key** and the OpenAI-compatible Chat Completions API. Use it to switch models (or providers) by changing one slug, without managing a key per vendor.
 
 Because OpenRouter speaks the OpenAI API verbatim, RoomKit's provider is a thin subclass of `OpenAIAIProvider`: message building, tool calling, streaming, and reasoning all come for free. Only the routing endpoint, app-attribution headers, and model discovery differ.

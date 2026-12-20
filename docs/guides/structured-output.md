@@ -20,7 +20,7 @@ import json
 
 from roomkit import ResponseSchemaError
 from roomkit.providers.ai import AIContext, AIMessage
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
+from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
 TRIAGE = {
     "type": "object",
@@ -33,7 +33,7 @@ TRIAGE = {
     "additionalProperties": False,
 }
 
-provider = GeminiAIProvider(GeminiConfig(api_key="..."))
+provider = Gemini(GeminiConfig(api_key="..."))
 context = AIContext(
     system_prompt="You triage customer support messages.",
     messages=[AIMessage(role="user", content="I was charged twice for March.")],

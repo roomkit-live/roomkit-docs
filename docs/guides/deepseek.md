@@ -1,5 +1,16 @@
 # DeepSeek Provider
 
+For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+and use [the native client](../api/providers-ai.md#native-chat-clients).
+
+```python
+from roomkit_providers.llm.deepseek import DeepSeek, DeepSeekConfig
+```
+
+Run `uv run --locked --extra providers python -m models.deepseek_ai`
+from `roomkit-examples/python` after setting up the model and its credentials.
+The SDK integration below remains available for existing applications.
+
 [DeepSeek](https://platform.deepseek.com) serves two models — `deepseek-v4-pro` and `deepseek-v4-flash` — behind an OpenAI-compatible Chat Completions API. Both are tool-capable, carry a 1M-token context window, and think by default.
 
 Because DeepSeek speaks the OpenAI API verbatim, RoomKit's provider is a thin subclass of `OpenAIAIProvider`: message building, tool calling, streaming and model discovery all come for free. Three things are DeepSeek's own, and they are what the subclass exists for.

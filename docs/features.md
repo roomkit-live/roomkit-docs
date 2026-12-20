@@ -1932,9 +1932,9 @@ See `roomkit-examples/python/models/ai_router_local_or_hosted.py`.
 `pip install roomkit[llamacpp]`, then one line:
 
 ```python
-from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 
-provider = LlamaCppAIProvider(LlamaCppConfig(model="unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"))
+provider = LlamaCpp(LlamaCppConfig(model="unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"))
 ```
 
 - **Nothing to install or start** -- the first request (or `await provider.start()`) downloads the pinned llama.cpp build (llama.cpp's latest stable release) for this OS, CPU and GPU driver, verifies its SHA-256, downloads the model into the Hugging Face cache, and starts `llama-server` on a free local port; `close()` stops it
@@ -2722,9 +2722,9 @@ class VisionAIProvider(AIProvider):
         return AIResponse(content="I can see the image!")
 
 # Gemini has built-in vision support
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
+from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
-gemini = GeminiAIProvider(GeminiConfig(api_key="..."))
+gemini = Gemini(GeminiConfig(api_key="..."))
 assert gemini.supports_vision is True  # All Gemini models support vision
 ```
 

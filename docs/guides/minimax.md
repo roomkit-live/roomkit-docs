@@ -1,5 +1,16 @@
 # MiniMax Provider
 
+For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+and use [the native client](../api/providers-ai.md#native-chat-clients).
+
+```python
+from roomkit_providers.llm.minimax import MiniMax, MiniMaxConfig
+```
+
+Run `uv run --locked --extra providers python -m models.minimax_ai`
+from `roomkit-examples/python` after setting up the model and its credentials.
+The SDK integration below remains available for existing applications.
+
 [MiniMax](https://platform.minimax.io) serves `MiniMax-M3.1-Flash` and `MiniMax-M3`, and publishes its weights, behind an OpenAI-compatible Chat Completions API. RoomKit's provider is a thin subclass of `OpenAIAIProvider`. Its reason to exist is a model's reasoning: MiniMax asks for it back in a tool loop, and RoomKit sends none to a generic server.
 
 ## Install
