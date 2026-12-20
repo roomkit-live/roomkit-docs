@@ -73,8 +73,8 @@ the model or request settings. Renewable token sources are still called for
 each request.
 
 The native package version determines model support and request options.
-Model listings preserve values reported by the
-metadata from the RoomKit catalog.
+Model listings preserve the values reported by the client. RoomKit fills
+missing metadata from its offline catalog.
 
 - The SDK constructors refuse a native fallback that would ignore a vendor
   gateway or an implicit switch to Vertex. Keep the vendor SDK for these
