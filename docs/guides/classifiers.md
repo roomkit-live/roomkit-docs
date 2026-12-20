@@ -39,8 +39,15 @@ elif answers.yes("asks") >= 0.5 and answers.score("urgency") >= 1.5:
     ...  # urgent, and nobody was asked
 ```
 
-A runnable version, on five turns of a meeting, is
-`roomkit-examples/python/agents/classifier_judgments.py`.
+Run the [meeting example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/agents/classifier_judgments.py)
+from `roomkit-examples/python`. The first command replays scripted judgments.
+The second uses a local model and downloads it on first use. You can set
+`LLAMACPP_MODEL` to the path of an existing decision model in GGUF format.
+
+```bash
+uv run --locked python -m agents.classifier_judgments
+CLASSIFIER=llamacpp uv run --locked --extra llamacpp python -m agents.classifier_judgments
+```
 
 ## Questions
 
@@ -78,7 +85,29 @@ or none: anything that keeps it from answering (a refused request, an answer it
 cannot read, the end of its wait) raises `ClassifierError`. Decide in your code
 what a failure means; a speak policy, for instance, lets the agent speak.
 
+## Native decision clients
+
+The examples use `roomkit-providers>=0.3.1` for live decisions. The question
+and answer types still come from `roomkit`. Choose a client by setting
+`CLASSIFIER` and running the meeting example with `--extra providers`.
+
+| `CLASSIFIER` | Native client | Settings |
+|---|---|---|
+| `jev` | `roomkit_providers.classifiers.jev.JevClassifier` | `TYPESAFE_API_KEY` |
+| `openai` | `roomkit_providers.classifiers.openai.OpenAIClassifier` | `OPENAI_API_KEY` |
+| `gemini` | `roomkit_providers.classifiers.gemini.GeminiClassifier` | `GEMINI_API_KEY` |
+| `system-one` | `roomkit_providers.classifiers.system_one.SystemOneClassifier` | `SYSTEM_ONE_URL`, `SYSTEM_ONE_MODEL`, optional `SYSTEM_ONE_API_KEY` |
+| `llamacpp` | `roomkit_providers.classifiers.llamacpp.LlamaCppClassifier` | Optional `LLAMACPP_MODEL` |
+
+The example selects `gemini-decision-1` explicitly to keep its original
+model. The native client defaults to `gemini-decision-2`. The OpenAI and
+Gemini decision examples stop if configured with a custom chat gateway
+they cannot honor. For `CLASSIFIER=anthropic`, the SDK's `LLMClassifier`
+asks the native Anthropic chat client for a structured response.
+
 ## Implementations
+
+These installation options apply to the SDK imports under `roomkit`.
 
 | Classifier | Probabilities | Latency | Needs |
 |------------|---------------|---------|-------|
@@ -86,7 +115,7 @@ what a failure means; a speak policy, for instance, lets the agent speak.
 | `OpenAIClassifier(api_key=None, *, model="gpt-6-luna", timeout=3.0, client=None)` | probabilities from OpenAI's Decisions API, often near 0 or 1; OpenAI advises calibrating thresholds on labelled data | ~150–450 ms for the whole call | `pip install roomkit[openai]`, `OPENAI_API_KEY` |
 | `GeminiClassifier(api_key=None, *, model="gemini-decision-1", timeout=3.0, client=None)` | calibrated, as Google documents them; a yes/no one stays within [0.01, 0.99] | ~250–450 ms for the whole call, network included | `pip install roomkit[gemini]`, a Gemini API key |
 | `SystemOneClassifier(base_url=None, *, model=None, api_key=None, timeout=10.0, client=None)` | the decision model's own, through any server with a System One API (below) | from ~50 ms on a local GPU to ~800 ms, by server and model | `pip install roomkit[typesafe]`, the server |
-| `LlamaCppClassifier(config, *, timeout=30.0)` | the decision model's own; RoomKit runs `llama-server` itself | ~50 ms per call on a GPU with d1 | `pip install roomkit[typesafe]` |
+| `LlamaCppClassifier(config, *, timeout=30.0)` | the decision model's own; RoomKit runs `llama-server` itself | ~50 ms per call on a GPU with d1 | `pip install roomkit[llamacpp]` |
 | `LLMClassifier(provider, *, timeout=10.0, max_tokens=1000)` | 0 or 1: the model picks one answer per question | a generation (about 1 s on Claude Haiku 5.5) | an AI provider whose `supports_response_schema` is true |
 | `MockClassifier(answers=None, *, error=None)` | as scripted | none | — |
 
@@ -140,24 +169,29 @@ The model is required: without it the TypeSafe SDK would send its own
 default, a TypeSafe model another server does not have. A `client` you pass
 sends its own model when you give none.
 
-**`LlamaCppClassifier`** runs a decision model itself through llama.cpp, the
-way [`LlamaCppAIProvider`](llamacpp.md) runs a chat model. The first question,
-or `await classifier.start()`, downloads the pinned llama.cpp build and the
-model, and starts `llama-server` on a free local port. Then it asks the
-server's System One API. `close()` stops the server. A server that cannot
-start is a `ClassifierError`. The first question waits for that start, which
-`LlamaCppConfig.startup_timeout` bounds, not `timeout`: call `start()` before
-the first turn to keep the download off it.
+**`LlamaCppClassifier`** runs a decision model through the same managed
+server as [llama.cpp chat](llamacpp.md). Install
+`pip install roomkit "roomkit-providers>=0.3.1"` and use the native client.
 
 ```python
-from roomkit import LlamaCppClassifier
-from roomkit.providers.llamacpp import LlamaCppConfig
+from roomkit_providers.classifiers.llamacpp import LlamaCppClassifier
+from roomkit_providers.llm.llamacpp import LlamaCppConfig
 
 classifier = LlamaCppClassifier(LlamaCppConfig(model="LiquidAI/d1-2B-GGUF:Q8_0"))
 ```
 
-`LlamaCppConfig` is the provider's, and `max_tokens` and `enable_thinking` do
-not apply. Some decision models read their whole prompt in one batch: vllm-d3,
+On the SDK's `main` branch, `roomkit[llamacpp]` installs the runtime for
+existing `from roomkit import LlamaCppClassifier` applications. Use
+`roomkit[typesafe]` for the SDK's `SystemOneClassifier` with an existing server.
+
+The first question or `await classifier.start()` loads the pinned build and
+model on a free local port. Call `start()` before the first turn to avoid a
+download during the conversation. `LlamaCppConfig.startup_timeout` bounds startup.
+The classifier's `timeout` applies to the decision request. A failed start
+raises `ClassifierError`. Call `await classifier.close()` to stop the server.
+
+The chat options `max_tokens` and `enable_thinking` do not apply to classification.
+Some decision models read their whole prompt in one batch: vllm-d3,
 laya, clef and d1-omni. Give them a batch that holds it, for example
 `extra_args=["-b", "8192", "-ub", "8192"]`.
 

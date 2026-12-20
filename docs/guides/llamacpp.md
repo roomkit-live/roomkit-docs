@@ -1,6 +1,6 @@
 # Local LLM with llama.cpp
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.3.1`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -9,27 +9,30 @@ from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 
 Run `uv run --locked --extra providers python -m tools.agent_tools.llamacpp_tools`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+The examples below use that same native client. Existing applications on
+RoomKit's `main` branch can keep importing `LlamaCppAIProvider` and
+`LlamaCppConfig` from `roomkit.providers.llamacpp` with the `roomkit[llamacpp]`
+extra. Install this extra explicitly when upgrading from `roomkit[all]` or
+`roomkit[providers]`.
 
-`LlamaCppAIProvider` runs an open-weights model on your own machine, with nothing to install or start beside your application. You name a model; RoomKit downloads the [llama.cpp](https://github.com/ggml-org/llama.cpp) build that fits the machine (CUDA, Metal or CPU), downloads the model, starts `llama-server` on a local port, and stops it when the provider closes.
-
-Tool calling works out of the box: the server renders each model's own chat template (`--jinja`), so tools reach the model in the format it was trained on, and RoomKit reads the calls back through the same OpenAI-compatible path it uses for vLLM.
+The provider fetches a [llama.cpp](https://github.com/ggml-org/llama.cpp)
+build for this machine and the requested GGUF model. It runs `llama-server`
+on a loopback port and uses the model's own chat template for tool calls.
+The [System One classifier](classifiers.md) can also manage a decision model.
 
 ## Install
 
 ```bash
-pip install roomkit[llamacpp]
+pip install roomkit "roomkit-providers>=0.3.1"
 ```
-
-That is the only step. No Ollama, no Docker, no compiler.
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 
-provider = LlamaCppAIProvider(
+provider = LlamaCpp(
     LlamaCppConfig(model="unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M")
 )
 
@@ -39,7 +42,9 @@ kit.register_channel(AIChannel("ai", provider=provider, system_prompt="You are h
 
 `model` is the only required setting. It is either a Hugging Face reference `repo:quant` (a GGUF repository and the quantization to take from it), or the path of a local `.gguf` file.
 
-Call `await provider.start()` at startup if you do not want the first user message to wait for the model to load. `await provider.close()` stops the server: the provider is yours, so `kit.close()` leaves it running for the other channels you may have handed it to (a server still running when the interpreter exits is stopped then).
+Call `await provider.start()` before the first turn to load the model in advance.
+Use `await provider.close()` in a `finally` block when the last channel using
+the provider has finished. The application owns the server lifetime.
 
 A runnable version with two tools: [`roomkit-examples/python/tools/agent_tools/llamacpp_tools.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/agent_tools/llamacpp_tools.py).
 
@@ -51,10 +56,12 @@ A runnable version with two tools: [`roomkit-examples/python/tools/agent_tools/l
 | Download the model (`llama-server -hf`) | the Hugging Face cache, `~/.cache/huggingface/hub` | depends on the model: ~2.5 GB for a 4B Q4 |
 | Load the model, answer `/health` | GPU memory, or RAM | ~20 s for a 4B model |
 
-The next runs reuse both caches and start in seconds. The llama.cpp download and the chosen variant are logged at `INFO` on the `roomkit.providers.llamacpp` logger; the server's own output, model download progress included, is logged at `DEBUG` on the same logger.
+Subsequent runs reuse both caches. The child receives a limited environment.
+For private models, you can download the GGUF ahead of time and supply its
+local path. The server's raw output is excluded from startup errors.
 
 !!! note "Pinned and verified"
-    RoomKit downloads one exact llama.cpp release, pinned in the package with the SHA-256 of every archive. A download whose checksum does not match is refused and nothing from it is extracted or run. Upgrading RoomKit is how the pinned build moves forward.
+    RoomKit downloads one exact llama.cpp release, pinned in the package with the SHA-256 of every archive. A download whose checksum does not match is refused and nothing from it is extracted or run. Upgrade `roomkit-providers` to pick up a newer pinned build.
 
 ## Choosing a model
 
@@ -173,22 +180,23 @@ LlamaCppConfig(model="…", extra_args=["--threads", "8"])
 
 ## Troubleshooting
 
-**The first start takes minutes.** The model is downloading: the server reports its progress on the `roomkit.providers.llamacpp` logger at `DEBUG`. Raise `startup_timeout` for a large model on a slow link.
+**The first start takes minutes.** Allow time for both downloads. Increase
+`startup_timeout` for a large model or a slow link.
 
-**`llama-server exited with code N`.** The error carries the last lines the server printed: a model reference that does not exist, a file that is not a GGUF, not enough memory. Fix what it says; to see the whole output, set the `roomkit.providers.llamacpp` logger to `DEBUG`. A `.gguf` path that does not exist and a configured `port` already in use are refused before the server starts.
+**The server exits during startup.** Check the model path, GGUF compatibility,
+available memory and any custom `binary` or `extra_args`. A missing local file
+or a busy port is reported before launch. The error includes the exit status
+when the process exits early.
 
-**It runs on the CPU although there is a GPU.** The log names the variant it picked and, when it falls back to the CPU, why. The CUDA build is chosen from the CUDA version `nvidia-smi` reports; force `variant="linux-x64-cuda-13"` (or 12) if detection picked the CPU build.
+**It runs on the CPU although there is a GPU.** Check the CUDA version in
+`nvidia-smi`. Set `variant="linux-x64-cuda-13"` or `"linux-x64-cuda-12"` if
+you need to select a specific compatible build.
 
-**Out of GPU memory.** Lower `gpu_layers`, choose a smaller quantization, or a smaller `context_size`.
+**Out of GPU memory.** Lower `gpu_layers`, choose a smaller quantization or
+reduce `context_size`.
 
-**A `llama-server` process is left after a crash.** The provider stops the server on `close()` and when Python exits normally. The server stays in Python's process group, so Ctrl+C or a closed terminal stops it too; a Python process killed on its own (`kill -9 <pid>`, or `kill <pid>` with no handler) cannot clean up. Find the leftover by the port the provider logged (`ss -ltnp | grep <port>`) and stop that process.
+## Updating the pinned build
 
-## Maintainers: moving the pinned build
-
-```bash
-make update-llamacpp                # llama.cpp's latest stable release
-make update-llamacpp BUILD=v0.8.0   # a given stable release
-make update-llamacpp BUILD=b11960   # or a given nightly build
-```
-
-The provider pins llama.cpp's latest stable release. A stable release (`vX.Y.Z`) carries no binaries: its `nightly-tag.txt` names the `bNNNN` build it is, and the script pins that build's archives. It rewrites `src/roomkit/providers/llamacpp/_builds.py` with every variant's archive and SHA-256 from the GitHub release. Run the provider tests, then try the new build on a GPU machine before releasing.
+The [native provider](https://github.com/roomkit-live/roomkit-providers/tree/main/crates/roomkit-providers-llamacpp)
+owns build selection, archive checksums and installation. Maintain the pins
+there. To try a custom build on one machine, set `binary` in `LlamaCppConfig`.

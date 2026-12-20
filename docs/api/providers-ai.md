@@ -48,8 +48,8 @@ connections.
 ### Keeping SDK imports
 
 The constructors in the first column accept the same RoomKit configuration
-objects as before. The SDK on `main` always routes Mistral and Ollama to
-the native clients, even when `mistralai` or `ollama` is installed. On
+objects as before. The SDK on `main` always routes llama.cpp, Mistral and
+Ollama to their native clients, even with vendor SDKs installed. On
 RoomKit 0.126.0, use the direct imports in the table to select the native
 clients.
 
