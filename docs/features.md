@@ -4016,19 +4016,48 @@ its delivery kept (see [Edits and Deletes](#edits-and-deletes)).
 
 ### HTTP Webhook Channel
 
-Generic webhook transport for custom integrations:
+Install `roomkit-providers>=0.2.0` for outbound delivery and inbound parsing.
+The SDK still supplies the channel, `HTTPProvider` and `MockHTTPProvider`.
+Existing imports from `roomkit.providers.http` remain available.
 
 ```python
 from roomkit import HTTPChannel
-from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
 
-provider = WebhookHTTPProvider(HTTPProviderConfig(
-    webhook_url="https://example.com/webhook",
-))
-http = HTTPChannel("http-channel", provider=provider)
+config = HTTPProviderConfig(webhook_url="https://api.example.com/messages")
+http = HTTPChannel("webhook", provider=WebhookHTTP(config))
 ```
 
-Recipient ID read from `binding.metadata["recipient_id"]`. Includes `parse_http_webhook()` for inbound webhook parsing. A subclass sends another body or signs another way by overriding `build_payload(event, to, text)` and `build_headers(body)`, and reads its settings through `config`; `transport=` carries the POST (an outbound policy, an `httpx2.MockTransport`): an `httpx2.AsyncBaseTransport`, the provider's client running on httpx2; one built on httpx raises `TypeError` when the provider is built.
+Attach the channel with `metadata={"recipient_id": "user-123"}`. Authenticate
+incoming requests in your application before calling
+`parse_http_webhook(payload, channel_id="webhook")`. The parser does not
+authenticate the sender. Recreate the provider after changing its endpoint
+or credentials.
+
+The configuration rejects private, loopback, link-local, reserved and
+multicast addresses. DNS can change after validation. To check the address
+at connection time, keep the SDK adapter and supply your own
+`httpx2.AsyncBaseTransport`. This also works with `httpx2.MockTransport`
+in tests. Every POST then goes through that transport. A transport built
+on `httpx` raises `TypeError`.
+
+```python
+from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider
+
+config = HTTPProviderConfig(webhook_url="https://api.example.com/messages")
+provider = WebhookHTTPProvider(config, transport=my_transport)
+```
+
+Override `build_payload(event, to, text)` to change the request body and
+`build_headers(body)` to sign the serialized body. The default uses the
+configured headers and adds `X-RoomKit-Signature` (HMAC-SHA256) when
+`secret` is set.
+
+```python
+class SlackWebhook(WebhookHTTP):
+    def build_payload(self, event, to, text):
+        return {"text": text}
+```
 
 ### CLI Channel
 
