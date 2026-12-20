@@ -158,8 +158,10 @@ The default `connect_timeout` is 5 s, the same as the OpenAI and Anthropic
 SDKs' own. It applies to every config in `roomkit.providers` backed by httpx
 or httpx2: the AI providers (OpenAI and its derivatives, Azure, Anthropic,
 Gemini and Gemini on Vertex, Ollama, vLLM, PolarGrid), the image providers,
-and the SMS,
-RCS, email, Telegram, Messenger and webhook transports. `AnamConfig.timeout`
+and the HTTP webhook adapter with an explicit `httpx2` transport.
+For default HTTP delivery, SMS, RCS, email, Telegram and Messenger, the
+native client in `roomkit-providers` handles the configured timeouts.
+`AnamConfig.timeout`
 has no counterpart because it bounds the SDK's connect call itself, not an
 HTTP client.
 
