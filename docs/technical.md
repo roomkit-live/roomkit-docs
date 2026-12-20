@@ -14,7 +14,7 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 | **AI - OpenAI** | openai SDK | >= 3, < 4 (optional) |
 | **AI - Gemini** | google-genai | >= 3.2, < 4 (optional) |
 | **AI - Mistral** | mistralai | >= 2.0, < 4 (optional) |
-| **SMS, MMS, RCS, Messenger, Twilio WhatsApp and email** | roomkit-providers | >= 0.2.0 (optional) |
+| **SMS, MMS, RCS, Messenger, Telegram, Twilio WhatsApp and email** | roomkit-providers | >= 0.2.0 (optional) |
 | **Phone Validation** | phonenumbers | >= 8.13 (optional) |
 | **Voice - FastRTC** | fastrtc + numpy | latest (optional) |
 | **Voice - STT** | Deepgram (deepgram-sdk) | >= 6.0.0 (optional) |
@@ -320,7 +320,7 @@ class TTSCancelledEvent:
 
 | Enum | Values |
 |---|---|
-| `ChannelType` | `sms`, `mms`, `rcs`, `email`, `whatsapp`, `websocket`, `ai`, `voice`, `push`, `messenger`, `webhook`, `system` |
+| `ChannelType` | `sms`, `mms`, `rcs`, `email`, `whatsapp`, `websocket`, `ai`, `voice`, `push`, `messenger`, `telegram`, `webhook`, `system` |
 | `ChannelCategory` | `transport`, `intelligence` |
 | `ChannelDirection` | `inbound`, `outbound`, `bidirectional` |
 | `EventDirection` | `inbound`, `outbound` (an event's `source.direction`; never both ways) |
@@ -811,7 +811,7 @@ fail_under = 90                 # 90% minimum coverage required
 
 ### Testing Patterns
 
-- **Mock providers** ship with the library (`MockAIProvider`, `MockSMSProvider`, `MockEmailProvider`, `MockHTTPProvider`, `MockMessengerProvider`, `MockWhatsAppProvider`, `MockRCSProvider`, `MockIdentityResolver`, `MockSTTProvider`, `MockTTSProvider`, `MockVoiceBackend`)
+- **Mock providers** ship with the library (`MockAIProvider`, `MockSMSProvider`, `MockEmailProvider`, `MockHTTPProvider`, `MockMessengerProvider`, `MockTelegramProvider`, `MockWhatsAppProvider`, `MockRCSProvider`, `MockIdentityResolver`, `MockSTTProvider`, `MockTTSProvider`, `MockVoiceBackend`)
 - **Shared fixtures** in `conftest.py` provide `InMemoryStore`, pre-built rooms, and event/binding factory helpers (`make_event()`, `make_binding()`)
 - **All tests are async** using `pytest-asyncio` with `asyncio_mode="auto"`
 - **Integration tests** cover multi-channel flows, AI chain depth limiting, identity resolution, cross-channel delivery, and dynamic channel attachment

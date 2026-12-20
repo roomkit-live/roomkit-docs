@@ -1,14 +1,20 @@
 # Telegram Provider
 
-Install with: `pip install roomkit[telegram]` (bundles `telegramify-markdown`,
-used to render Markdown into Telegram entities).
+Install `pip install "roomkit[telegram]"` or add `roomkit-providers>=0.2.0`
+to an existing RoomKit installation. The SDK's `providers` and `all` extras
+do not install the native package. The SDK supplies `TelegramChannel`,
+`TelegramProvider`, `TelegramConfig` and `MockTelegramProvider` on their own.
+
+New applications can import `TelegramBot`, `TelegramBotAPI`, `TelegramConfig`
+and the webhook readers from `roomkit_providers.telegram.botapi`. Existing
+`roomkit.providers.telegram` imports still work. The SDK adapters delegate
+delivery and parsing to the native package and return the SDK's public types.
+Recreate the client after rotating its bot token.
 
 ## Markdown & Rich Messages
 
-The provider renders outbound Markdown into native Telegram formatting via
-`telegramify-markdown`. By default it sends text with **message entities**
-(bold, code, links, etc.); if the converter is unavailable or conversion fails,
-it falls back to sending the raw text unformatted.
+The native client renders Markdown as Telegram **message entities**
+(bold, code, links and other formatting). It needs no Python formatter.
 
 Set `rich_messages=True` on `TelegramConfig` to opt in to **Bot API 10.1 Rich
 Messages** — native tables and headings — for text sends. Each send tries the
@@ -21,7 +27,7 @@ a later one's failure does. A timeout or a lost connection stays retryable, so
 a binding's `retry_policy` may still send the text again:
 
 ```python
-from roomkit.providers.telegram import TelegramConfig
+from roomkit_providers.telegram.botapi import TelegramConfig
 
 config = TelegramConfig(
     bot_token="...",
@@ -114,8 +120,8 @@ if file_path:
     data = await provider.download_file(file_path)  # bytes
 ```
 
-Both return `None` on failure and log a warning that never contains the URL —
-every Bot API URL embeds the bot token. The same rule applies to every API
+Both return `None` on failure. The SDK adapter also logs a warning without
+the URL, which embeds the bot token. The same rule applies to every API
 transport error: its safe exception class is returned, never `str(exc)` with
 the token-bearing URL. Telegram caps Bot API downloads at
 **20 MB** and refuses larger files at the `getFile` step, so `get_file()`
@@ -127,7 +133,7 @@ attachment, is the application's choice of engine and policy.
 
 ## The Bot API surface
 
-`TelegramBotProvider` is `TelegramBotAPI` plus the rendering of a `RoomEvent`.
+`TelegramBot` and its SDK adapter `TelegramBotProvider` provide `TelegramBotAPI` plus the rendering of a `RoomEvent`.
 The API half is what an application needs *around* its sends — registering a
 webhook, identifying its own bot, acknowledging a button press, rewriting a
 message it already sent — so it never writes a second HTTP client for a token
@@ -136,12 +142,14 @@ the provider already holds.
 ```python
 import os
 
+from roomkit_providers.telegram.botapi import TelegramBot, TelegramConfig
+
 config = TelegramConfig(
-    bot_token="...",
+    bot_token=os.environ["TELEGRAM_BOT_TOKEN"],
     # Generate this once and persist it in a secret manager.
     webhook_secret=os.environ["TELEGRAM_WEBHOOK_SECRET"],
 )
-provider = TelegramBotProvider(config)
+provider = TelegramBot(config)
 
 me = await provider.get_me()
 if not me.success:

@@ -14,6 +14,7 @@ graph TB
         RCS_EXT["RCS (Twilio, Telnyx)"]
         EMAIL_EXT["Email (ElasticEmail, SendGrid)"]
         MSG_EXT["Facebook Messenger"]
+        TG_EXT["Telegram Bot API"]
         WA_EXT["WhatsApp"]
         HTTP_EXT["HTTP Webhooks"]
         AI_EXT["AI APIs (Anthropic, OpenAI, Gemini)"]
@@ -40,6 +41,7 @@ graph TB
         RCS_CH["RCSChannel"]
         EMAIL_CH["EmailChannel"]
         MSG_CH["MessengerChannel"]
+        TG_CH["TelegramChannel"]
         WA_CH["WhatsAppChannel"]
         HTTP_CH["HTTPChannel"]
         AI_CH["AIChannel"]
@@ -64,6 +66,7 @@ graph TB
     RCS_EXT --> RCS_CH
     EMAIL_EXT --> EMAIL_CH
     MSG_EXT --> MSG_CH
+    TG_EXT --> TG_CH
     WA_EXT --> WA_CH
     HTTP_EXT --> HTTP_CH
     AI_EXT --> AI_CH
@@ -74,6 +77,7 @@ graph TB
     RCS_CH --> IR
     EMAIL_CH --> IR
     MSG_CH --> IR
+    TG_CH --> IR
     HTTP_CH --> IR
     VOICE_CH --> IR
 
@@ -89,6 +93,7 @@ graph TB
     ER --> RCS_CH
     ER --> EMAIL_CH
     ER --> MSG_CH
+    ER --> TG_CH
     ER --> WA_CH
     ER --> HTTP_CH
     ER --> AI_CH
@@ -147,7 +152,7 @@ Channels bridge external systems and the RoomKit event pipeline. Two categories 
 - **Transport** channels push events to external recipients via `deliver()`.
 - **Intelligence** channels react to events by generating content via `on_event()`.
 
-All transport channels (SMS, RCS, Email, WhatsApp, Messenger, HTTP) use the unified `TransportChannel` class, configured via factory functions with channel-specific capabilities. Only `WebSocketChannel` and `AIChannel` have dedicated implementations.
+All transport channels (SMS, RCS, Email, WhatsApp, Messenger, Telegram, HTTP) use the unified `TransportChannel` class, configured via factory functions with channel-specific capabilities. Only `WebSocketChannel` and `AIChannel` have dedicated implementations.
 
 | Channel | Category | Factory | Provider(s) |
 |---|---|---|---|
@@ -156,6 +161,7 @@ All transport channels (SMS, RCS, Email, WhatsApp, Messenger, HTTP) use the unif
 | `RCSChannel` | Transport | `RCSChannel()` factory | Twilio RCS, Telnyx RCS (roomkit-providers) |
 | `EmailChannel` | Transport | `EmailChannel()` factory | Elastic Email and SendGrid (roomkit-providers) |
 | `MessengerChannel` | Transport | `MessengerChannel()` factory | Facebook Messenger (roomkit-providers) |
+| `TelegramChannel` | Transport | `TelegramChannel()` factory | Telegram Bot API (roomkit-providers) |
 | `WhatsAppChannel` | Transport | `WhatsAppChannel()` factory | WhatsApp Business (mock only) |
 | `HTTPChannel` | Transport | `HTTPChannel()` factory | Generic webhook |
 | `AIChannel` | Intelligence | Direct class | Anthropic Claude, OpenAI GPT, Google Gemini |
@@ -492,6 +498,7 @@ Voice providers use the same **lazy dependency loading** pattern as other provid
 | Elastic Email | `roomkit-providers` | Email | Email delivery |
 | SendGrid | `roomkit-providers` | Email | Email delivery |
 | Facebook Messenger | `roomkit-providers` | Messenger | Delivery, signature verification and webhook parsing |
+| Telegram Bot API | `roomkit-providers` | Telegram | Delivery, message updates, webhook verification and parsing |
 
 All external providers use **lazy dependency loading** -- the SDK is only imported when the specific provider class is instantiated. This keeps the core library lightweight with only `pydantic`, `pyyaml` (skill frontmatter) and `httpx2` (the HTTP client) as hard dependencies.
 

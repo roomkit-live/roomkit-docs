@@ -3836,13 +3836,14 @@ Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stor
 
 ### Telegram Channel
 
-Telegram Bot integration over the Bot API:
+Install `roomkit-providers>=0.2.0` for [Telegram delivery and webhook parsing](api/providers-telegram.md).
+The SDK also accepts `pip install "roomkit[telegram]"`.
 
 ```python
 from roomkit import TelegramChannel
-from roomkit.providers.telegram import TelegramBotProvider, TelegramConfig
+from roomkit_providers.telegram.botapi import TelegramBot, TelegramConfig
 
-provider = TelegramBotProvider(TelegramConfig(bot_token="YOUR_BOT_TOKEN"))
+provider = TelegramBot(TelegramConfig(bot_token="YOUR_BOT_TOKEN"))
 kit.register_channel(TelegramChannel("telegram-main", provider=provider))
 ```
 
@@ -3878,7 +3879,7 @@ a path and `download_file(path)` returns the bytes, both `None` on failure and
 capped by Telegram at 20 MB. What happens to those bytes — transcription,
 storage — is the application's call.
 
-`TelegramBotProvider` is `TelegramBotAPI` plus that rendering. The API half is
+`TelegramBot` (also available through the SDK adapter `TelegramBotProvider`) is `TelegramBotAPI` plus that rendering. The API half is
 the Bot API surface an application needs around its sends — `get_me`,
 `get_updates`, `set_webhook`, `delete_webhook`, `leave_chat`, `send_message`,
 `send_force_reply`, `send_chat_action`, `answer_callback_query`,
