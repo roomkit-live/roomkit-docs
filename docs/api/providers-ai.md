@@ -67,7 +67,18 @@ Several clients, including Azure and vLLM, share the `openai` dependency.
 Use the second and third columns directly when the choice must be
 independent of other installed integrations. The choice happens at
 construction. An error never triggers a second attempt through another client.
+The native client reads its configuration once. Build a new client to change
+the model or request settings. Renewable token sources are still called for
+each request.
 
+The native package version determines model support and request options. For
+example, use the Google SDK for Gemini Helium reasoning levels with version
+0.2.0 of the native package. Model listings preserve values reported by the
+client and fill missing metadata from the RoomKit catalog.
+
+- The SDK constructors refuse a native fallback that would ignore a vendor
+  gateway or an implicit switch to Vertex. Keep the vendor SDK for these
+  settings or pass an explicit `base_url` for OpenAI and Anthropic.
 - Keep the corresponding SDK extra for a custom `transport=` or an application
   subclass that overrides provider hooks.
 - The PolarGrid region catalog remains available offline. Calling
