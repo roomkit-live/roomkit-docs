@@ -154,7 +154,7 @@ All transport channels (SMS, RCS, Email, WhatsApp, Messenger, HTTP) use the unif
 | `WebSocketChannel` | Transport | Direct class | Built-in (callback-based) |
 | `SMSChannel` | Transport | `SMSChannel()` factory | VoiceMeUp, Twilio, Telnyx, Sinch |
 | `RCSChannel` | Transport | `RCSChannel()` factory | Twilio RCS, Telnyx RCS |
-| `EmailChannel` | Transport | `EmailChannel()` factory | Elastic Email (roomkit-providers), SendGrid |
+| `EmailChannel` | Transport | `EmailChannel()` factory | Elastic Email and SendGrid (roomkit-providers) |
 | `MessengerChannel` | Transport | `MessengerChannel()` factory | Facebook Messenger |
 | `WhatsAppChannel` | Transport | `WhatsAppChannel()` factory | WhatsApp Business (mock only) |
 | `HTTPChannel` | Transport | `HTTPChannel()` factory | Generic webhook |
@@ -490,7 +490,7 @@ Voice providers use the same **lazy dependency loading** pattern as other provid
 | Telnyx | `httpx2` (core) | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
 | Sinch | `httpx2` (core) | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
 | Elastic Email | `roomkit-providers` | Email | Email delivery |
-| SendGrid | `httpx2` (core) | Email | Email delivery |
+| SendGrid | `roomkit-providers` | Email | Email delivery |
 | Facebook Messenger | `httpx2` (core) | Messenger | Delivery and webhook parsing |
 
 All external providers use **lazy dependency loading** -- the SDK is only imported when the specific provider class is instantiated. This keeps the core library lightweight with only `pydantic`, `pyyaml` (skill frontmatter) and `httpx2` (the HTTP client) as hard dependencies.

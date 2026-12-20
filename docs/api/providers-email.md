@@ -1,13 +1,14 @@
 # Email Providers
 
-## Elastic Email
+Install both delivery providers with `pip install "roomkit-providers>=0.2.0"`.
+The SDK alone supports configuration validation and `MockEmailProvider`. Existing
+applications can keep importing `SendGridConfig` and `SendGridProvider` from
+`roomkit.providers.sendgrid`, or `ElasticEmailConfig` and `ElasticEmailProvider`
+from `roomkit.providers.elasticemail`. Constructing either provider loads the
+optional package. Each provider reads its configuration once. Create a new
+provider when rotating a key or changing the sender.
 
-Install the delivery package with `pip install "roomkit-providers>=0.2.0"`.
-Existing code can keep importing `ElasticEmailConfig` and `ElasticEmailProvider` from
-`roomkit.providers.elasticemail`. The SDK validates the configuration on its own
-and loads the provider when you construct `ElasticEmailProvider`.
-The provider reads the configuration once. Create a new provider when rotating
-the API key or changing the sender.
+## Elastic Email
 
 ```python
 import os
@@ -25,6 +26,26 @@ channel = EmailChannel("email-main", provider=ElasticEmail(config))
 Set `email_address` and `subject` in the channel binding's metadata. The
 [Elastic Email example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/elasticemail.py)
 checks the delivery result and prints the transaction ID. Running it sends one real email.
+
+## SendGrid
+
+```python
+import os
+
+from roomkit import EmailChannel
+from roomkit_providers.email.sendgrid import SendGrid, SendGridConfig
+
+config = SendGridConfig(
+    api_key=os.environ["SENDGRID_API_KEY"],
+    from_email=os.environ["EMAIL_FROM"],
+)
+channel = EmailChannel("email-main", provider=SendGrid(config))
+```
+
+The [SendGrid example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/sendgrid.py)
+uses the same binding metadata and sends one real email. A successful request
+returns the `X-Message-Id` header as `provider_message_id` when present. Acceptance
+by SendGrid does not guarantee delivery to the inbox.
 
 ## Channel contract and test provider
 

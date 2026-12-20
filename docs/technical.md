@@ -1029,7 +1029,6 @@ await kit.attach_channel("room-1", "ai-bot",
 The following providers have implementations but may need enhancement:
 
 - **WhatsApp** -- Mock provider only; no production WhatsApp Business API integration
-- **SendGrid Email** -- `SendGridConfig` exists, provider not yet implemented
 
 ### Storage Layer
 

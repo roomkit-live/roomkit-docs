@@ -3779,7 +3779,7 @@ if result.fallback:
 
 ### Email Channel
 
-For Elastic Email, install `roomkit-providers>=0.2.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
+For SendGrid or Elastic Email, install `roomkit-providers>=0.2.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
 
 ```python
 from roomkit import EmailChannel
@@ -3795,7 +3795,7 @@ email = EmailChannel("email-channel", provider=provider)
 
 The recipient email is read from `binding.metadata["email_address"]`. The channel supports Elastic Email and SendGrid. Their `base_url` may point at another endpoint (a local fake under test) under the rule every messaging provider's API host follows: HTTPS, or plain HTTP to this machine only, since the API key rides every request.
 
-`SendGridProvider` and `ElasticEmail` send an event as one email, a composite's parts in order, one line of the plain text and one block of the HTML each (RMK-2415):
+`SendGrid` and `ElasticEmail` send an event as one email, a composite's parts in order, one line of the plain text and one block of the HTML each (RMK-2415):
 
 | Part | Plain text | HTML | Attached |
 |------|------------|------|----------|
