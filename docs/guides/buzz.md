@@ -115,30 +115,26 @@ under the same `ignore_own` policy as messages.
 
 ## Outbound messages
 
-`provider.send(event, to=channel_uuid)` publishes `RoomEvent.content` as a Buzz
-channel message (kind 9) over the relay's HTTP bridge, signed with the agent's
-key. It returns a `ProviderResult` carrying the Nostr `event_id`. Because sends
-use the HTTP bridge, they succeed even while the inbound WebSocket is
-reconnecting.
+`await provider.send(event, to=channel_uuid)` publishes the text as a signed
+kind-9 message through the relay's HTTP bridge. The native sender can publish
+before the WebSocket starts and while it reconnects. On success,
+`result.provider_message_id` contains the Nostr event ID.
 
-A send never raises; a failed one says why in `ProviderResult.error`:
-
-| Case | `error` |
-|------|---------|
-| The source has no client yet | `buzz_not_ready` |
-| No text to send | `empty_message` |
-| The relay does not accept the event | the relay's reason (`duplicate: …`), or `not_accepted` when it gives none (or answers no JSON object) |
-| The bridge answers an HTTP error | `HTTP bridge error <status> on <path>: <body>` |
-| The request fails (connection refused or reset, timeout) | the error's words, or its type's name when it has none (`ReadTimeout`) |
+Check `result.success` before using the ID. A normal refusal sets
+`result.error`, for example `empty_message` or the relay's rejection reason.
+A malformed response can raise `ValueError`, and a provider failure can raise
+`roomkit.providers.ai.ProviderError`. Handle each delivery independently so
+that a failed reaction still allows a threaded reply. Avoid logging the
+response body or exception details, which can contain message data.
 
 To reply **in a thread**, set `channel_data.thread_id` to the thread-root
 Nostr event id (the `thread_id` the inbound parser produced, or the message's
 own `external_id` to start a thread under it) — the provider passes it as a
 NIP-10 `reply_to`. A `thread_id` that is not a Nostr event id (64 hex digits)
 names no message to reply to: the message is sent on its own. To react, call
-`provider.send_reaction(target_event_id, emoji)`; retract with
-`provider.remove_reaction(reaction_event_id)` (the id a successful
-`send_reaction` returned).
+`await provider.send_reaction(target_event_id, emoji)`; retract with
+`await provider.remove_reaction(reaction_event_id)` using the successful
+reaction result's `provider_message_id`.
 
 ## Voice: huddles
 
@@ -299,10 +295,10 @@ reports no status after the stop; the connection is closed once the goodbye is
 said. A proxy the source cannot use (named by the proxy environment variables),
 a relay URL it refuses and a redirect it will not follow are named in its error
 without the user and password written before their host, and `repr(BuzzConfig)`
-shows the relay URL the same way. A relay URL may carry credentials
-(`wss://user:password@relay`), which websockets sends as Basic auth and logs,
-with the rest of the opening request, at DEBUG: keep the `websockets` logger
-above DEBUG where such a URL is used. `BuzzConfig.leave_on_stop`
+shows the relay URL the same way. Avoid logging relay URLs with credentials.
+If you use the SDK's `BuzzRelaySource` with BuzzKit, keep the Python
+`websockets` logger above DEBUG to avoid logging the opening request.
+`BuzzConfig.leave_on_stop`
 opts into a NIP-29 leave (kind 9022) when the source stops — leave it off for private
 channels, where an admin granted the membership and self-join cannot get it
 back.
