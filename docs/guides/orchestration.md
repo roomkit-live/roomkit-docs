@@ -82,6 +82,40 @@ Each agent's `handoff_conversation` tool lists all other agents as targets. Ther
 
 ### Supervisor
 
+#### Routing images to selected workers (Python)
+
+A one-pass supervisor answers photos and mixed messages itself by default.
+To ask a vision specialist as well, select its channel ID when setting up the team.
+
+```python
+from roomkit import RoomKit, Supervisor
+
+kit = RoomKit(orchestration=Supervisor(
+    supervisor=assistant,
+    workers=[vision, researcher],
+    strategy="parallel",
+    auto_delegate=True,
+    refine_task=False,
+    media_workers=[vision.channel_id],
+))
+```
+
+For a photo with a question, both workers receive the author's words. Only
+`vision` gets the image. For a photo without words, only `vision` runs.
+The supervisor receives the original input and the workers' results together.
+A vision-capable provider is required to interpret pixels. Pick workers whose
+providers may receive this data. Their replies can describe what they saw.
+
+A host may also use `await kit.delegate(room_id, "vision", "Read the label",
+wait=True, images=[photo])` with a `MediaContent` image. The worker sees
+the newest four supported images at most, subject to its own limits.
+Private references resolve under the parent room's permissions. Image bytes
+stay out of the child task record and the status bus. The parent keeps its
+usual history. This mode requires private inline tasks with no shared
+channels or structured retries. Realtime voice sessions use their own tools.
+
+#### Delegation modes
+
 A supervisor agent talks to the user and delegates tasks to worker agents. Workers run in isolated child rooms (via `kit.delegate()`) and are NOT attached to the parent room. The framework controls the execution flow — agents only need to know their role, not how orchestration works.
 
 > **Principle**: The agent decides the content. The framework decides the flow.
@@ -262,6 +296,7 @@ The `WaitForIdle` strategy waits for both the AI to finish speaking AND the user
 | `strategy` | `None` | `"sequential"` / `"parallel"` / `None` — how workers execute |
 | `auto_delegate` | `False` | `True` = framework triggers workers automatically |
 | `async_delivery` | `False` | `True` = workers run in background, results handed back to the calling session |
+| `media_workers` | `()` | IDs allowed to receive images in private parallel one-pass mode (Python) |
 | `refine_task` | `True` | Supervisor extracts topic before sending to workers (sync mode) |
 | `refine_instruction` | `None` | Custom topic extraction instruction |
 | `delegation_message` | `"I'm dispatching..."` | Message injected when workers start (async mode) |
@@ -353,7 +388,7 @@ kit = RoomKit(
 
 A producing agent generates output, reviewers evaluate it, and the cycle repeats until all reviewers approve or `max_iterations` is reached. The framework controls the flow — agents just produce content.
 
-A message the loop's tasks cannot carry (a photo, a text with a photo, or an empty text) is answered by the producer alone, as a one-pass supervisor answers it: the loop's tasks carry text only, and the producer's own channel sees the media. Elsewhere outside the AI channel (a delegated worker's brief, the speak and dispatch classifiers, a discussion's notes, scoring, a memory's summary) a message reads as its text and each media as its label: `[Media: …]`, a voice message's transcript (else `[Voice message: …]`), `[Video: …]`. A discussion's addressing and a memory's search read the author's words alone, captions and transcripts included, never a file name.
+A message the loop's tasks cannot carry (a photo, a text with a photo, or an empty text) is answered by the producer alone, as a one-pass supervisor answers it by default: the loop's tasks carry text only, and the producer's own channel sees the media. Elsewhere outside the AI channel (a delegated worker's brief, the speak and dispatch classifiers, a discussion's notes, scoring, a memory's summary) a message reads as its text and each media as its label: `[Media: …]`, a voice message's transcript (else `[Voice message: …]`), `[Video: …]`. A discussion's addressing and a memory's search read the author's words alone, captions and transcripts included, never a file name.
 
 ```python
 from roomkit import Agent, Loop, RoomKit
