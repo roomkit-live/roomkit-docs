@@ -5,8 +5,7 @@ RoomKit supports 4 SMS providers (Twilio, Telnyx, Sinch, VoiceMeUp) and 2 RCS pr
 Install `pip install "roomkit-providers>=0.2.0"` for SMS and MMS delivery,
 webhook parsing and verification. The SDK alone provides `SMSChannel`,
 `SMSProvider`, `MockSMSProvider`, phone utilities and configuration validation.
-RCS still uses the SDK providers. Twilio WhatsApp shares Twilio's SMS client
-and needs the same optional package.
+Twilio WhatsApp and both RCS providers use the same optional package.
 
 See the [SMS API](../api/providers-sms.md) for existing SDK imports and the [offline examples](https://github.com/roomkit-live/roomkit-examples/tree/main/python/messaging).
 
@@ -293,71 +292,68 @@ When using `roomkit-providers==0.2.0` directly, split MMS diagnostics can includ
 
 ## RCS Providers
 
-RCS (Rich Communication Services) extends SMS with rich content support — buttons, cards, read receipts, and typing indicators.
+Use the native providers for RCS text and media. See the [RCS API](../api/providers-rcs.md)
+for SDK compatibility and fallback behavior.
 
 ### Twilio RCS
 
 ```python
-from __future__ import annotations
+import os
 
-from roomkit.channels import RCSChannel
-from roomkit.providers.twilio import TwilioRCSConfig, TwilioRCSProvider
+from roomkit import RCSChannel
+from roomkit_providers.rcs.twilio import TwilioRCS, TwilioRCSConfig
 
-provider = TwilioRCSProvider(
-    TwilioRCSConfig(
-        account_sid="ACxxxxxxxxxx",
-        auth_token="your-auth-token",
-        messaging_service_sid="MGxxxxxxxxxx",    # Must be RCS-enabled
-        timeout=10.0,
-    )
-)
-
-rcs = RCSChannel("rcs-main", provider=provider, fallback=True)
-kit.register_channel(rcs)
+provider = TwilioRCS(TwilioRCSConfig(
+    account_sid=os.environ["TWILIO_ACCOUNT_SID"],
+    auth_token=os.environ["TWILIO_AUTH_TOKEN"],
+    messaging_service_sid=os.environ["TWILIO_MESSAGING_SERVICE_SID"],
+))
+kit.register_channel(RCSChannel("rcs-main", provider=provider, fallback=True))
 ```
 
-**SMS fallback**: When `fallback=True` (default), recipients without RCS automatically receive SMS instead.
+Use an RCS-enabled Messaging Service. Pass `fallback=False` for RCS-only
+delivery. Use Twilio's status callback to determine the final channel.
+For incoming messages, configure the exact public webhook URL in advance
+and verify the signature before parsing the form.
 
 ```python
-from __future__ import annotations
+from fastapi import Request, Response
+from roomkit_providers.rcs.twilio import parse_twilio_rcs_webhook
 
-from roomkit.providers.twilio import parse_twilio_rcs_webhook
+public_url = os.environ["TWILIO_RCS_WEBHOOK_URL"]
 
 @app.post("/webhook/twilio-rcs")
 async def rcs_webhook(request: Request):
+    body = await request.body()
+    signature = request.headers.get("X-Twilio-Signature", "")
+    if not signature or not provider.verify_signature(body, signature, url=public_url):
+        return Response(status_code=403)
     payload = dict(await request.form())
     inbound = parse_twilio_rcs_webhook(payload, channel_id="rcs-main")
-    if inbound:
-        await kit.process_inbound(inbound)
+    await kit.process_inbound(inbound)
     return Response(content="<Response/>", media_type="application/xml")
 ```
 
 ### Telnyx RCS
 
-Includes RCS capability checking — verify if a phone number supports RCS before sending.
+Telnyx can check a number's capability. The current `/v2/messages` endpoint
+cannot enforce `fallback=False`, even after a successful check.
 
 ```python
-from __future__ import annotations
+import os
 
-from roomkit.channels import RCSChannel
-from roomkit.providers.telnyx import TelnyxRCSConfig, TelnyxRCSProvider
+from roomkit import RCSChannel
+from roomkit_providers.rcs.telnyx import TelnyxRCS, TelnyxRCSConfig
 
-provider = TelnyxRCSProvider(
+telnyx = TelnyxRCS(
     TelnyxRCSConfig(
-        api_key="KEYxxxxxxxxxx",
-        agent_id="your-rcs-agent-id",          # After brand verification
-        messaging_profile_id="xxxxxxxxxx",
-        timeout=10.0,
+        api_key=os.environ["TELNYX_API_KEY"],
+        agent_id=os.environ["TELNYX_AGENT_ID"],
     ),
-    public_key="your-public-key",
+    public_key=os.environ["TELNYX_PUBLIC_KEY"],
 )
-
-# TelnyxRCSConfig(api_base_url=...) points it at another host, as for SMS
-
-# Check if a number supports RCS before sending
-can_rcs = await provider.check_capability("+15559999999")
-if can_rcs:
-    rcs = RCSChannel("rcs-main", provider=provider)
+can_rcs = await telnyx.check_capability("+15559999999")
+rcs = RCSChannel("rcs-telnyx", provider=telnyx)
 ```
 
 ### RCS Channel Capabilities

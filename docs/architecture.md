@@ -153,7 +153,7 @@ All transport channels (SMS, RCS, Email, WhatsApp, Messenger, HTTP) use the unif
 |---|---|---|---|
 | `WebSocketChannel` | Transport | Direct class | Built-in (callback-based) |
 | `SMSChannel` | Transport | `SMSChannel()` factory | VoiceMeUp, Twilio, Telnyx, Sinch (roomkit-providers) |
-| `RCSChannel` | Transport | `RCSChannel()` factory | Twilio RCS, Telnyx RCS |
+| `RCSChannel` | Transport | `RCSChannel()` factory | Twilio RCS, Telnyx RCS (roomkit-providers) |
 | `EmailChannel` | Transport | `EmailChannel()` factory | Elastic Email and SendGrid (roomkit-providers) |
 | `MessengerChannel` | Transport | `MessengerChannel()` factory | Facebook Messenger |
 | `WhatsAppChannel` | Transport | `WhatsAppChannel()` factory | WhatsApp Business (mock only) |
@@ -486,8 +486,8 @@ Voice providers use the same **lazy dependency loading** pattern as other provid
 | Provider | SDK | Channel | Features |
 |---|---|---|---|
 | VoiceMeUp | `roomkit-providers` | SMS/MMS | Delivery, webhook ingestion, MMS aggregation |
-| Twilio | `roomkit-providers` for SMS and MMS, SDK for RCS | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
-| Telnyx | `roomkit-providers` for SMS and MMS, SDK for RCS | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
+| Twilio | `roomkit-providers` | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
+| Telnyx | `roomkit-providers` | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
 | Sinch | `roomkit-providers` | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
 | Elastic Email | `roomkit-providers` | Email | Email delivery |
 | SendGrid | `roomkit-providers` | Email | Email delivery |
@@ -503,7 +503,7 @@ All external providers use **lazy dependency loading** -- the SDK is only import
 
 - **Python 3.12+** (tested on 3.12 and 3.13)
 - **AsyncIO** event loop (all I/O is async/await)
-- No OS-level dependencies, no compiled extensions (optional: PyNaCl for Telnyx signature verification)
+- The optional `roomkit-providers` extension handles Twilio and Telnyx messaging and signature verification
 
 ### Deployment Topology
 

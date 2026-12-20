@@ -3736,13 +3736,13 @@ pass your provider to the same channel factory. See the
 
 ### RCS Channel
 
-Rich Communication Services (RCS) for enhanced messaging with fallback to SMS:
+Install `roomkit-providers>=0.2.0` for [RCS delivery and webhooks](api/providers-rcs.md).
 
 ```python
 from roomkit import RCSChannel
-from roomkit.providers.telnyx import TelnyxRCSConfig, TelnyxRCSProvider
+from roomkit_providers.rcs.telnyx import TelnyxRCSConfig, TelnyxRCS
 
-provider = TelnyxRCSProvider(TelnyxRCSConfig(
+provider = TelnyxRCS(TelnyxRCSConfig(
     api_key="KEY...",
     agent_id="your-rcs-agent-id",
 ))
@@ -3760,21 +3760,15 @@ The channel cuts a text to 8000 characters. Twilio takes 1600 characters of a
 body and Telnyx 3072 of a text: `TwilioRCSProvider` and `TelnyxRCSProvider` cut
 a longer text to their vendor's limit, with RFC §6.6's `...`.
 
-**RCS features:**
-- Rich text and buttons
-- Templates
-- Location sharing
-- Read receipts
-- Automatic SMS fallback when RCS is unavailable
+Twilio accepts `fallback=False` for RCS-only delivery. Telnyx uses the same
+request either way. Query Telnyx before sending if the number's capability
+matters.
 
 ```python
-# Check RCS capability before sending
-can_rcs = await rcs_provider.check_capability("+15551234567")
-
-# Send with or without fallback
-result = await rcs_provider.send(event, to="+15551234567", fallback=True)
-if result.fallback:
-    print("Message sent via SMS fallback")
+if await provider.check_capability("+15551234567"):
+    result = await provider.send(event, to="+15551234567")
+    if result.success and result.fallback:
+        print("The provider reported SMS fallback")
 ```
 
 ### Email Channel

@@ -3,8 +3,7 @@
 Install `pip install "roomkit-providers>=0.2.0"` for SMS and MMS delivery,
 webhook parsing and verification. The SDK alone provides `SMSChannel`,
 `SMSProvider`, `MockSMSProvider`, phone utilities and configuration validation.
-RCS still uses the SDK providers. Twilio WhatsApp shares Twilio's SMS client
-and needs the same optional package.
+Twilio WhatsApp and both RCS providers use the same optional package.
 
 Existing imports such as `roomkit.providers.twilio.TwilioSMSProvider` and
 `roomkit.providers.sms.extract_sms_meta` continue to work with the package
