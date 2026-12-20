@@ -381,7 +381,7 @@ A tool result whose call was refused, failed, blocked, served by nothing or
 cancelled goes to Anthropic with `is_error` set on its `tool_result` block;
 the text the model reads is the same as on any other provider.
 
-### Usage
+#### Usage
 
 ```python
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
@@ -393,7 +393,7 @@ provider = AnthropicAIProvider(config)
 ai_channel = AIChannel("ai", provider=provider)
 ```
 
-### Per-request credentials
+#### Per-request credentials
 
 The configured key remains the default. In a multi-tenant host where a caller
 uses their own Anthropic subscription, a `BEFORE_AI_GENERATION` hook can select

@@ -10,7 +10,7 @@ RoomKit provides two FastRTC-based voice backends for browser-to-server real-tim
 ## Installation
 
 ```bash
-pip install roomkit[fastrtc]
+pip install "roomkit[fastrtc]" roomkit-providers
 ```
 
 This installs the WebRTC and audio dependencies, including aiortc and numpy,

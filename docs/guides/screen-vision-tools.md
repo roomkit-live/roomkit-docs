@@ -19,6 +19,7 @@ Agent decides to look
 
 ```bash
 # Screen capture tools
+pip install roomkit-providers         # Anthropic chat client
 pip install roomkit[screen-capture]    # mss (screenshot)
 
 # Webcam capture tools

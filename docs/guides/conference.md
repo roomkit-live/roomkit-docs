@@ -435,7 +435,7 @@ who may cut the bot off mid-answer is policy, not accident — see
 
 The deterministic version of all of this — including a handoff holding an
 answer back, and both loop protections measured — is
-[`roomkit-examples/python/conferencing/conference_ai_meeting.py`][example-ai]; export `ANTHROPIC_API_KEY`
+[`roomkit-examples/python/conferencing/conference_ai_meeting.py`][example-ai]. Include `--extra providers` and export `ANTHROPIC_API_KEY`
 before running [`roomkit-examples/python/conferencing/conference_livekit.py`][example-livekit] and the
 same loop runs live: you talk, the bot talks back.
 

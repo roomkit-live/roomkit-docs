@@ -155,10 +155,13 @@ it, raise `max_tokens`, lower `reasoning_effort`, or set
 
 ### Anthropic (native extended thinking)
 
-`Anthropic` uses the native extended thinking API. When `thinking_budget` is set:
+The native `Anthropic` client selects the thinking mode for the model.
 
-- The API receives `thinking: {type: "enabled", budget_tokens: N}`
-- Temperature is automatically set to 1 (required by the API)
+- For Claude Opus 5 above, a positive `thinking_budget` enables adaptive
+  thinking with a summarized display. The model controls how much to think.
+- On models with manual budgets, the request carries
+  `thinking: {type: "enabled", budget_tokens: N}`.
+- The client omits temperature when thinking is enabled.
 - Thinking blocks include a `signature` for round-trip fidelity
 - `AIThinkingPart` is preserved verbatim in conversation history (Anthropic requires this)
 - Each block of a response is kept as its own part, with its own signature, and a

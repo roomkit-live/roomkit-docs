@@ -12,7 +12,7 @@ commits and the broadcasts stay where they were; for the room, a turn
 elsewhere is an `on_event` that returns a stream.
 
 ```bash
-pip install roomkit[redis]
+pip install "roomkit[redis]" roomkit-providers
 docker run --rm -d -p 6379:6379 redis:7
 ```
 
@@ -455,7 +455,7 @@ next turn. It uses Claude Haiku when `ANTHROPIC_API_KEY` is set, a scripted
 model otherwise.
 
 ```bash
-REDIS_URL=redis://localhost:6379 uv run --locked --extra redis python -m infrastructure.turns_redis
+REDIS_URL=redis://localhost:6379 uv run --locked --extra redis --extra providers python -m infrastructure.turns_redis
 ```
 
 `roomkit-examples/python/infrastructure/turns_distributed_in_memory.py` runs two nodes of

@@ -202,7 +202,7 @@ Not supported yet: `resources/directory/read` for dynamic skills, and keeping fe
 
 ```bash
 uv run --locked --extra mcp python -m tools.mcp.mcp_skills
-ANTHROPIC_API_KEY=sk-... uv run --locked --extra mcp python -m tools.mcp.mcp_skills --chat
+ANTHROPIC_API_KEY=sk-... uv run --locked --extra mcp --extra providers python -m tools.mcp.mcp_skills --chat
 ```
 
 [`roomkit-examples/python/tools/mcp/mcp_skill_by_uri.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/tools/mcp/mcp_skill_by_uri.py) runs offline against a local server that lists no skill and names one by its URI in its instructions; a scripted model activates it by that URI:

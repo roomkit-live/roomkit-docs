@@ -18,8 +18,8 @@ block, modify or observe it.
 pip install roomkit
 ```
 
-Providers with third-party SDKs come as extras, for example
-`pip install "roomkit[anthropic]"`, `"roomkit[postgres]"` or `"roomkit[mcp]"`.
+For the native chat clients, also install `pip install "roomkit-providers>=0.2.0"`.
+Optional SDK integrations include `"roomkit[postgres]"` and `"roomkit[mcp]"`.
 The library needs Python 3.12 or later.
 
 ## Minimal example
@@ -72,7 +72,7 @@ asyncio.run(main())
 ```
 
 It prints `browser <- Hi! How can I help?`. Replace the mock with
-`Anthropic`, `OpenAIAIProvider` or another provider, and the socket
+[`Anthropic`](api/providers-ai.md#anthropic-provider), `OpenAIAIProvider` or another provider, and the socket
 with `SMSChannel` or any other channel: the room code does not change.
 
 In a server, the host generates the connection id (a UUID per socket, never
