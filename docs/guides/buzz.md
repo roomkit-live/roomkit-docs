@@ -2,29 +2,24 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-RoomKit talks to [Block's **Buzz**](https://github.com/block/buzz) — a
-Nostr-based team workspace — through a **Nostr identity** (a keypair) that holds
-a persistent, authenticated connection to the community's **relay**. Like
-Discord, it is wired as a **source + provider pair** sharing one connection, via
-the [`buzzkit`](https://pypi.org/project/buzzkit/) client:
-
-- [`BuzzRelaySource`][roomkit.sources.buzz.BuzzRelaySource] owns the
-  `buzzkit.BuzzClient`, authenticates (NIP-42), subscribes to a channel, and
-  emits messages into RoomKit.
-- [`BuzzProvider`][roomkit.providers.buzz.relay.BuzzProvider] reuses that client
-  to publish replies over the relay's HTTP bridge.
-
-A RoomKit **Room** maps to a Buzz **channel**; the agent's Nostr keypair is a
-first-class, cryptographically-signed member of the community.
+[Buzz](https://github.com/block/buzz) is a Nostr-based team workspace.
+For text and reactions, use the native pair from `roomkit_providers.buzz.relay`.
+`BuzzRelay` authenticates the agent, subscribes to one community channel and
+passes messages to RoomKit. `Buzz(source)` signs replies with the same identity
+and publishes them over the relay's HTTP bridge. RoomKit's `BuzzChannel` routes
+the conversation to a room.
 
 ## Install
 
 ```bash
-pip install roomkit[buzz]
+pip install roomkit "roomkit-providers>=0.2.0"
 ```
 
-`buzzkit` provides the Nostr bindings (Schnorr signing, event building) and the
-async relay client.
+For a new key that still needs an invite, install `roomkit[buzz]` for the
+[`buzzkit` client](https://pypi.org/project/buzzkit/). Voice huddles also use
+that extra. Existing integrations that access `BuzzRelaySource.client` can
+keep the SDK pair. The native relay exposes no BuzzKit client. Send messages
+and reactions through its paired `Buzz` provider.
 
 ## Join the community
 
@@ -49,15 +44,14 @@ Then copy the target channel's UUID from the Buzz app.
 
 ```python
 from roomkit import BuzzChannel, RoomKit
-from roomkit.providers.buzz import BuzzConfig, BuzzProvider
-from roomkit.sources import BuzzRelaySource
+from roomkit_providers.buzz.relay import Buzz, BuzzConfig, BuzzRelay
 
 config = BuzzConfig(
     relay_url="wss://your-community.communities.buzz.xyz",
     private_key="nsec1...",                     # the agent's Nostr secret
 )
-source = BuzzRelaySource(config, "buzz-main", relay_channel_id="<channel-uuid>")
-provider = BuzzProvider(source)                 # reuses the source's client
+source = BuzzRelay(config, "buzz-main", relay_channel_id="<channel-uuid>")
+provider = Buzz(source)
 
 kit = RoomKit()
 kit.register_channel(BuzzChannel("buzz-main", provider=provider))
@@ -77,7 +71,7 @@ at delivery time.
 ## Inbound messages
 
 Each Nostr event is parsed by
-[`parse_buzz_event`][roomkit.sources.buzz.parse_buzz_event] into a RoomKit
+`roomkit_providers.buzz.relay.parse_buzz_event` into a RoomKit
 `InboundMessage`:
 
 - **Text** (kind-9 stream message) → `TextContent`.
@@ -109,7 +103,7 @@ def on_relay_event(data: dict) -> None:
     # or {"action": "remove", "user_id": ..., "reaction_event_id": ..., ...}
     ...
 
-source = BuzzRelaySource(config, "buzz-main",
+source = BuzzRelay(config, "buzz-main",
                          relay_channel_id=CHANNEL, on_event=on_relay_event)
 ```
 
@@ -147,6 +141,8 @@ names no message to reply to: the message is sent on its own. To react, call
 `send_reaction` returned).
 
 ## Voice: huddles
+
+Use the SDK configuration below with `roomkit[buzz]` for huddle audio.
 
 Buzz **huddles** are live voice calls: when someone starts one in a channel,
 the relay creates an **ephemeral channel** and announces it on the parent
@@ -233,10 +229,13 @@ an optional inactivity bound, and intentional stops that stay stopped.
 configured `RoomKit`:
 
 ```python
-from roomkit.providers.buzz import BuzzAgent, BuzzConfig
+import sys
+
+from roomkit.providers.buzz import BuzzAgent
+from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 config = BuzzConfig.from_env()          # BUZZ_PRIVATE_KEY / BUZZ_RELAY_URL / BUZZ_AUTH_TAG
-source = BuzzRelaySource(config, "buzz-main", relay_channel_id="<channel-uuid>")
+source = BuzzRelay(config, "buzz-main", relay_channel_id="<channel-uuid>")
 # ... register BuzzChannel, rooms, hooks as above (do NOT attach_source) ...
 
 agent = BuzzAgent(kit, [source], exit_after_inactivity=7200)
@@ -246,7 +245,7 @@ sys.exit(0)                             # clean exit — supervisors must not re
 
 What each piece does:
 
-- **Owner commands** (`buzzkit>=0.3.0`). With `obey_owner_commands=True`
+- **Owner commands**. With `obey_owner_commands=True`
   (default), a kind-9 message whose trimmed content is exactly `!shutdown`,
   `!cancel` or `!rotate`, mentioning the agent, from the **proven** owner, is
   consumed before the pipeline — the AI never answers its own stop command.
@@ -313,6 +312,11 @@ to a single relay channel.
 
 ## Runnable examples
 
+Use `--extra buzz` for all three examples or `--extra providers` for text
+alone. The echo examples reply only to live text in the configured channel.
+A reply to a top-level message starts a thread. Further replies keep the
+thread root. The bot also reacts to each live message.
+
 See [`roomkit-examples/python/messaging/buzz_agent.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/buzz_agent.py)
 for a first-class agent (owner `!shutdown`, signals, inactivity bound, clean
 exit) driven by the reserved env triplet:
@@ -321,7 +325,7 @@ exit) driven by the reserved env triplet:
 BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
 BUZZ_PRIVATE_KEY=nsec1... \
 BUZZ_AUTH_TAG='["auth","<owner-pubkey>","","<sig>"]' \
-BUZZ_CHANNEL_ID=<channel-uuid> \
+BUZZ_CHANNEL_ID='<channel-uuid>' \
 uv run --locked --extra buzz python -m messaging.buzz_agent
 ```
 
@@ -330,8 +334,8 @@ is the minimal end-to-end echo bot:
 
 ```bash
 BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
-BUZZ_NSEC=nsec1... \
-BUZZ_CHANNEL_ID=<channel-uuid> \
+BUZZ_PRIVATE_KEY=nsec1... \
+BUZZ_CHANNEL_ID='<channel-uuid>' \
 uv run --locked --extra buzz python -m messaging.buzz_bot
 ```
 
@@ -341,7 +345,7 @@ for a speech-to-speech huddle agent (Gemini Live):
 ```bash
 GEMINI_API_KEY=... \
 BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
-BUZZ_NSEC=nsec1... \
-BUZZ_CHANNEL_ID=<channel-uuid> \
+BUZZ_PRIVATE_KEY=nsec1... \
+BUZZ_CHANNEL_ID='<channel-uuid>' \
 uv run --locked --extra buzz --extra realtime-gemini python -m voice.assistants.buzz_voice_agent
 ```
