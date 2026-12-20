@@ -14,15 +14,15 @@ to JSON. Keep application objects and binary metadata outside those events.
 
 ## Webhook Integration (Recommended)
 
-Authenticate the request before decoding it. This handler receives a verified payload. It uses the VoiceMeUp instance for split MMS and the common metadata reader for other messages.
+Authenticate the request before decoding it. The SDK adapter protects split MMS diagnostics when using version 0.2.0 of the native package. This handler receives a verified payload. It uses the VoiceMeUp instance for split MMS and the common metadata reader for other messages.
 
 ```python
 from roomkit import RoomKit
 from roomkit_providers.sms import extract_sms_meta
-from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
+from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
 
 kit = RoomKit()
-voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
 
 async def handle_verified_sms(provider: str, payload: dict):
     channel_id = f"sms-{provider}"
@@ -161,15 +161,15 @@ Both webhooks have **different `sms_hash` values**, making correlation non-trivi
 
 ### Automatic MMS Aggregation
 
-`VoiceMeUpSMS.parse_inbound()` handles MMS aggregation, in a buffer of
+`VoiceMeUpSMSProvider.parse_inbound()` handles MMS aggregation, in a buffer of
 its own per provider instance. When the first webhook arrives (text + `.mms.html`), it buffers the message and returns `None`. When the second webhook arrives (image), it merges them and returns a complete `InboundMessage`.
 
 **Usage example**:
 
 ```python
-from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
+from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
 
-voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
 
 # Optional: configure timeout behavior (default: 5s)
 voicemeup.configure_mms(
@@ -177,8 +177,8 @@ voicemeup.configure_mms(
     on_timeout=handle_orphaned_text,  # Called if image never arrives
 )
 
-@app.post("/webhooks/sms/voicemeup/inbound")
-async def voicemeup_webhook(payload: dict):
+async def handle_verified_voicemeup(payload: dict):
+    """Accept only requests authenticated at your ingress."""
     message = voicemeup.parse_inbound(payload, channel_id="sms")
 
     if message is None:

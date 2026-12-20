@@ -136,7 +136,7 @@ provider = TelnyxSMS(
 from __future__ import annotations
 
 from fastapi import Request, Response
-from roomkit_providers.sms.telnyx import parse_telnyx_webhook
+from roomkit_providers.sms import extract_sms_meta
 
 @app.post("/webhook/telnyx")
 async def telnyx_webhook(request: Request):
@@ -150,9 +150,8 @@ async def telnyx_webhook(request: Request):
         return Response(status_code=403)
 
     payload = await request.json()
-    inbound = parse_telnyx_webhook(payload, channel_id="sms-main", strict=True)
-    if inbound:
-        await kit.process_inbound(inbound)
+    meta = extract_sms_meta("telnyx", payload)
+    await kit.process_webhook(meta, channel_id="sms-main")
 
     return {"status": "ok"}
 ```
@@ -259,9 +258,9 @@ VoiceMeUp sends MMS as **two separate webhooks** — a text/metadata wrapper fir
 ```python
 from __future__ import annotations
 
-from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
+from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
 
-provider = VoiceMeUpSMS(VoiceMeUpConfig(...))
+provider = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
 
 # Configure MMS aggregation
 async def on_mms_timeout(msg):

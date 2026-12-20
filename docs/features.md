@@ -3643,14 +3643,14 @@ RoomKit supports MMS (Multimedia Messaging Service) through SMS providers. When 
 | Twilio | Single webhook with all media URLs |
 | Sinch | Single webhook with media array |
 | Telnyx | Single webhook with media array |
-| VoiceMeUp | **Split webhooks** - automatic aggregation in `VoiceMeUpSMS.parse_inbound()` |
+| VoiceMeUp | **Split webhooks** - automatic aggregation in `VoiceMeUpSMSProvider.parse_inbound()` |
 
-**VoiceMeUp MMS handling**: VoiceMeUp sends MMS as two separate webhooks (text + metadata, then image). `VoiceMeUpSMS.parse_inbound()` buffers and merges them into a single event:
+**VoiceMeUp MMS handling**: VoiceMeUp sends MMS as two separate webhooks (text + metadata, then image). `VoiceMeUpSMSProvider.parse_inbound()` buffers and merges them into a single event:
 
 ```python
-from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
+from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
 
-voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
 
 # Configure timeout for split MMS aggregation
 async def handle_orphaned_mms(message):
@@ -3658,9 +3658,8 @@ async def handle_orphaned_mms(message):
 
 voicemeup.configure_mms(timeout_seconds=5.0, on_timeout=handle_orphaned_mms)
 
-# Webhook handler
-@app.post("/webhooks/sms/voicemeup")
-async def voicemeup_webhook(payload: dict):
+async def handle_verified_voicemeup(payload: dict):
+    """Accept only requests authenticated at your ingress."""
     message = voicemeup.parse_inbound(payload, channel_id="sms")
     if message:  # None if buffered (waiting for second part)
         await kit.process_inbound(message)  # still valid for text/SMS inbound
@@ -5606,11 +5605,9 @@ sequenceDiagram
 External systems deliver text messages to RoomKit via `process_inbound()`:
 
 ```python
-# From a FastAPI webhook handler
-@app.post("/webhook/sms")
-async def sms_webhook(request: Request):
-    payload = await request.json()
-    message = voicemeup.parse_inbound(payload, channel_id="sms")  # a VoiceMeUpSMS
+async def handle_verified_sms(payload: dict):
+    """Use the configured VoiceMeUpSMSProvider after authenticating the request."""
+    message = voicemeup.parse_inbound(payload, channel_id="sms")
     if message:
         result = await kit.process_inbound(message)
         return {"status": "ok", "blocked": result.blocked}
@@ -5691,7 +5688,7 @@ Built-in webhook parsers for provider-specific payloads:
 - `parse_telnyx_rcs_webhook()` -- Telnyx RCS webhooks
 - `parse_twilio_webhook()` -- Twilio SMS webhooks (form-encoded)
 - `parse_twilio_rcs_webhook()` -- Twilio RCS webhooks
-- `VoiceMeUpSMS.parse_inbound()` -- VoiceMeUp SMS webhooks (with MMS aggregation)
+- `VoiceMeUpSMSProvider.parse_inbound()` -- VoiceMeUp SMS webhooks (with MMS aggregation)
 - `parse_messenger_webhook()` -- Facebook Messenger webhooks
 - `parse_teams_webhook()` -- Microsoft Teams Bot Framework Activities (messages)
 - `parse_teams_activity()` -- Microsoft Teams Activity metadata extraction (all types)
