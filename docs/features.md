@@ -4907,8 +4907,8 @@ RoomKit provides a unified webhook handling method that automatically routes inb
 ```python
 from roomkit_providers.sms import extract_sms_meta
 
-@app.post("/webhooks/sms/{provider}")
-async def sms_webhook(provider: str, payload: dict):
+async def process_verified_sms(provider: str, payload: dict):
+    """Call after verifying the raw request with the configured provider."""
     meta = extract_sms_meta(provider, payload)
     await kit.process_webhook(meta, channel_id=f"sms-{provider}")
     return {"ok": True}

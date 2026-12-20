@@ -74,22 +74,21 @@ Twilio sends **form-encoded** webhooks (unlike other providers which use JSON):
 ```python
 from __future__ import annotations
 
+from fastapi import Request, Response
 from roomkit_providers.sms.twilio import parse_twilio_webhook
 
-# In your web framework (e.g., FastAPI)
+PUBLIC_WEBHOOK_URL = "https://example.com/webhook/twilio"
 @app.post("/webhook/twilio")
 async def twilio_webhook(request: Request):
-    payload = dict(await request.form())
-
-    # Verify signature (recommended)
     is_valid = provider.verify_signature(
         payload=await request.body(),
-        signature=request.headers.get("X-Twilio-Signature"),
-        url=str(request.url),
+        signature=request.headers.get("X-Twilio-Signature", ""),
+        url=PUBLIC_WEBHOOK_URL,
     )
     if not is_valid:
         return Response(status_code=403)
 
+    payload = dict(await request.form())
     inbound = parse_twilio_webhook(payload, channel_id="sms-main")
     if inbound:
         await kit.process_inbound(inbound)
@@ -136,19 +135,21 @@ provider = TelnyxSMS(
 ```python
 from __future__ import annotations
 
+from fastapi import Request, Response
 from roomkit_providers.sms.telnyx import parse_telnyx_webhook
 
 @app.post("/webhook/telnyx")
 async def telnyx_webhook(request: Request):
-    payload = await request.json()
-
     # Verify ED25519 signature
     is_valid = provider.verify_signature(
         payload=await request.body(),
-        signature=request.headers.get("Telnyx-Signature-ed25519"),
-        timestamp=request.headers.get("Telnyx-Timestamp"),
+        signature=request.headers.get("Telnyx-Signature-ed25519", ""),
+        timestamp=request.headers.get("Telnyx-Timestamp", ""),
     )
+    if not is_valid:
+        return Response(status_code=403)
 
+    payload = await request.json()
     inbound = parse_telnyx_webhook(payload, channel_id="sms-main", strict=True)
     if inbound:
         await kit.process_inbound(inbound)
@@ -158,7 +159,7 @@ async def telnyx_webhook(request: Request):
 
 **Webhook events**: `message.received`, `message.sent`, `message.delivered`, `message.failed`
 
-**Signature**: ED25519 — more secure than HMAC. Requires `PyNaCl` library.
+The native SMS provider verifies Ed25519 signatures using the public key passed to `TelnyxSMS`.
 
 ---
 
@@ -197,17 +198,19 @@ provider = SinchSMS(
 ```python
 from __future__ import annotations
 
+from fastapi import Request, Response
 from roomkit_providers.sms.sinch import parse_sinch_webhook
 
 @app.post("/webhook/sinch")
 async def sinch_webhook(request: Request):
-    payload = await request.json()
-
     is_valid = provider.verify_signature(
         payload=await request.body(),
-        signature=request.headers.get("X-Sinch-Signature"),
+        signature=request.headers.get("X-Sinch-Signature", ""),
     )
+    if not is_valid:
+        return Response(status_code=403)
 
+    payload = await request.json()
     inbound = parse_sinch_webhook(payload, channel_id="sms-main")
     if inbound:
         await kit.process_inbound(inbound)
@@ -262,14 +265,13 @@ provider = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 # Configure MMS aggregation
 async def on_mms_timeout(msg):
-    logger.warning(f"MMS image never arrived for {msg.sender_id}")
+    logger.warning("MMS image never arrived")
 
 provider.configure_mms(timeout_seconds=5.0, on_timeout=on_mms_timeout)
 
 
-@app.post("/webhook/voicemeup")
-async def voicemeup_webhook(request: Request):
-    payload = await request.json()
+async def process_verified_voicemeup(payload: dict):
+    """Call only after authenticating the request at your ingress."""
 
     # Returns None if buffering (waiting for second part)
     # Returns InboundMessage when complete
@@ -279,6 +281,8 @@ async def voicemeup_webhook(request: Request):
 
     return {"status": "ok"}
 ```
+
+When using `roomkit-providers==0.2.0` directly, split MMS diagnostics can include phone numbers. Use the updated Git binding or the SDK compatibility class for this feature.
 
 **Long messages**: Auto-segmented at 1000 characters.
 
