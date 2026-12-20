@@ -1,81 +1,126 @@
-# Meta Model API Providers
+# Meta Model API providers
 
-Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+The Meta integrations live in [roomkit-providers](https://github.com/roomkit-live/roomkit-providers/tree/main/crates/roomkit-providers-meta).
+The Python examples on this page use that package's native extension.
+The Rust crate is `roomkit_providers_meta`. Build from the matching source
+revision for features marked unreleased in the package changelog.
 
-The [Meta Model API](https://dev.meta.ai/docs/overview) serves chat, image and speech
-models RoomKit uses, on one key (`https://api.meta.ai/v1`, sent as a bearer token; Meta's docs
-name it `MODEL_API_KEY`, RoomKit's examples read `META_API_KEY`):
+Keep the hosted key on your server. The examples read `META_API_KEY`.
+[Meta's documentation](https://dev.meta.ai/docs/overview) uses `MODEL_API_KEY`.
 
-| Model | RoomKit provider | What it does | Extra |
-|-------|------------------|--------------|-------|
-| `muse-spark-1.3` (and 1.2, 1.1), `muse-wonder-1.0` (preview), `muse-ember-1.0` | `MetaAIProvider` | Chat, tools, images in, 1M-token window | `roomkit[meta]` |
-| `muse-image-1.0` | `MetaImageProvider` | Image generation and editing | `roomkit[meta]` |
-| `muse-voice-transcribe-1.0` | `MetaSTTProvider` | Streaming and batch speech-to-text, with speaker labels | `roomkit[meta-stt]` |
-
-Each provider sits with the contract it implements: the chat and image providers in
-`roomkit.providers.meta`, the STT beside the other recognisers in
-`roomkit.voice.stt.meta`. Meta has no text-to-speech and no speech-to-speech
-model. `muse-glimmer-30b` is open weights and not served by the API: reach it
-through a self-hosted server with the vLLM, llama.cpp or Ollama providers.
-
-The account needs a payment method before any billable call: without one every
-request answers `402 billing_not_configured`, and the realtime STT socket closes
-with 1008.
+| Task | Python module under `roomkit_providers` | Provider |
+|---|---|---|
+| Hosted chat, vision and tools | `llm.meta` | `Meta` |
+| Local Glimmer 1.5 | `llm.muse_inference` | `MuseInference` |
+| Image generation and edits | `image.meta` | `MetaImage` |
+| Video generation, media understanding and segmentation | `media.meta` | `MetaMedia` |
+| Batch and streaming transcription | `stt.meta` | `MetaSttProvider` |
+| Speech-to-speech with optional reasoning | `realtime.meta` | `MetaRealtimeProvider` |
 
 ## Muse Spark, Wonder and Ember (chat)
 
 ```python
+import os
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.meta import MetaAIProvider, MetaConfig
+from roomkit_providers.llm.meta import Meta, MetaConfig
 
-provider = MetaAIProvider(MetaConfig(api_key="...", reasoning_effort="low"))
-
+key = os.environ["META_API_KEY"]
+provider = Meta(MetaConfig(api_key=key, model="muse-ember-1.1", reasoning_effort="low"))
 kit = RoomKit()
-kit.register_channel(AIChannel("assistant", provider=provider, system_prompt="..."))
+kit.register_channel(AIChannel("assistant", provider=provider))
 ```
 
-`MetaAIProvider` subclasses `OpenAIAIProvider` on Meta's Chat Completions:
-message building, tool calls, streaming, usage (reasoning and cached tokens) and
-errors are inherited. What is Meta's own:
+The hosted chat default is `muse-spark-1.3`. Select `muse-ember-1.1` for
+[flat pricing](https://dev.meta.ai/docs/pricing-rate-limits) across the full
+1,048,576-token window. Per million tokens, input costs $0.07, cached input
+$0.002 and output $0.35. Ember 1.0 retains its long-context rate above
+200,000 input tokens. The catalogue also includes Spark 1.1, 1.2 and 1.3
+and Wonder 1.0 preview.
 
-- **Reasoning cannot be turned off.** `reasoning_effort` takes `minimal`, `low`,
-  `medium`, `high` or `xhigh` (`max` too on Wonder and Ember) and rides every request, tool turns included —
-  it is the only lever over the cost and latency of a turn. `"none"` is refused
-  by the service and sent as `"minimal"`. Measured on a one-line answer
-  (2026-09-27): 3.0 s at `minimal`, 4.6 s at `low`; streaming at `low` showed
-  its first text after ~7 s, the reasoning coming first. The reasoning is
-  counted in `reasoning_tokens`, never returned.
-- **`list_models()`** keeps the `muse-spark-*`, `muse-wonder-*` and `muse-ember-*` ids: Meta's
-  `/v1/models` also lists the image, speech and segmentation models.
-- **Contributor ids** (`muse-spark-1.3-contributor`, `-1.2-contributor`) cost
-  $0.10 / $0.20 per million tokens instead of $1.25 / $4.25, because Meta trains
-  its models on their prompts and completions. They are never a default.
-- **Muse Wonder** (`MetaConfig(model="muse-wonder-1.0")`) is Meta's preview
-  model above Muse Spark: the same window, tools and image input, reasoning from
-  `minimal` to `max` (`"none"` refused, sent as `"minimal"` as for Spark), at
-  $4.00 / $20.00 per million tokens ($0.20 cached), Standard mode only, with no
-  contributor id.
-- **Muse Ember** (`MetaConfig(api_key="...", model="muse-ember-1.0")`) has the
-  same 1,048,576-token window, tools and image input, with reasoning from
-  `minimal` to `max`. It is Standard-only: $0.10 input / $0.50 output per million
-  tokens, $0.004 for cached input. Above 200,000 input tokens, including cache
-  hits, all token rates triple for the whole request. The catalog's
-  `pricing.cost_for(usage)` applies this tier automatically.
-  [Meta's pricing](https://dev.meta.ai/docs/pricing-rate-limits) was verified on 2026-11-09.
+- Hosted Muse models always reason. An off request selects `minimal`.
+  Use `low`, `medium`, `high` or `xhigh` to increase the budget.
+  Ember and Wonder also support `max`.
+- `list_models()` keeps the hosted chat models returned by the endpoint.
+  [Contributor variants](https://dev.meta.ai/help/policies-and-privacy/contributor-tier)
+  retired on December 16, 2026. Select a standard model explicitly.
 
-`roomkit-examples/python/models/meta_ai.py` is a terminal chat on it (`--effort minimal` for speed).
-Select Ember with `uv run --locked --extra meta python -m models.meta_ai --model muse-ember-1.0 --effort max`.
+From [roomkit-examples/python](https://github.com/roomkit-live/roomkit-examples/tree/main/python),
+run `uv run --locked --extra providers python -m models.meta_ai --effort low`.
+
+## Local Glimmer 1.5
+
+Start [Muse Inference](https://dev.meta.ai/docs/muse-glimmer/muse-inference)
+on the model host. `MuseInference(MuseInferenceConfig())` uses the local
+`glimmer_1_5` deployment at `http://127.0.0.1:8000/v1` without a hosted key.
+Use `low`, `medium`, `high` or `xhigh`. The client defaults to `low` and maps
+an off request to `low`. Set `AIContext.temperature` to 1.0 for
+[Meta's recommended sampling](https://dev.meta.ai/docs/muse-glimmer/settings).
+Only enable `vision=True` with an image-capable export and use inline images.
+
+For GGUF, use `roomkit_providers.llm.llamacpp`. The managed server selects
+a compatible build for filenames or repositories containing `Glimmer-1.5`.
+Pass `--mmproj` and the projector path in `extra_args` for vision.
 
 ## Muse Image
 
-`MetaImageProvider` is covered in [Image Generation](image-generation.md): its
-web search, image search and shell tools are sent **off** unless asked, `size`
-sets the aspect ratio only, and the default format is WebP.
+```python
+from roomkit_providers.image.meta import MetaImage, MetaImageConfig
+
+images = MetaImage(MetaImageConfig(api_key=key, model="muse-image-2.0"))
+```
+
+[Muse Image 2.0](https://dev.meta.ai/docs/muse-image) takes exact dimensions
+or `auto`. Use a ratio from 1:4 to 4:1 and 262,144 to 4,608,000 pixels after
+rounding each side up to a multiple of 16. The returned size stays exact.
+Request up to ten outputs or supply up to ten references. Pass
+`AIImagePart(url="meta-file://file-abc123")` for a previously uploaded file.
+The default `muse-image-1.0` uses the ratio only and keeps its tool,
+moderation and reasoning settings.
+
+## Video and multimodal input
+
+```python
+from roomkit_providers.media import VideoRequest
+from roomkit_providers.media.meta import MetaMedia, MetaMediaConfig
+
+media = MetaMedia(MetaMediaConfig(api_key=key))
+
+async def submit():
+    job = await media.create(VideoRequest(prompt="A boat crosses a lake", duration=6))
+    return job.id
+
+async def resume(saved_id):
+    job = await media.wait(saved_id)
+    if job.status == "failed":
+        return job.error
+    return await media.download(job.id)
+```
+
+Persist the id after submission. Only `create` starts a new render.
+A timeout stops polling and leaves the remote job available for `get` or
+`wait`. [Muse Video 2](https://dev.meta.ai/docs/muse-video) renders MP4
+at 720p for 4 to 30 seconds. Check the input clip requirements before
+referencing a previous video.
+
+Use `media.stream("Summarize", [{"file": "file-abc123"}])` to ask about an
+uploaded document. The [Responses API](https://dev.meta.ai/docs/media-understanding)
+also accepts image, video and audio inputs.
+[Segment Anything 3.1](https://dev.meta.ai/docs/sam/segmenting) takes one
+concept and one image or clip. Select `model="sam-3.1"` and collect the raw
+box and mask tokens in order. An empty result means no matches.
 
 ## Muse Voice Transcribe (speech-to-text)
 
-`MetaSTTProvider` is covered in
-[STT & TTS Providers](stt-tts-providers.md#meta-muse-voice-transcribe-cloud-api-streaming-batch):
-the `ENDPOINTING` mode lets the model end each turn itself (about 550 ms of
-silence), and `DIARIZATION` labels each turn's speaker, which a continuous
-`VoiceChannel` carries into the room.
+`MetaSttProvider(MetaSttConfig(api_key=key, language_bias=["French"]))`
+supports PCM16 passages and streaming audio. Choose `ENDPOINTING` for
+automatic turns, `PUSH_TO_TALK` for a final result at the end of input,
+or `DIARIZATION` for speaker labels. The stream reports partial text,
+speech boundaries and final segments.
+
+## Muse Realtime Voice
+
+[Realtime Voice](https://dev.meta.ai/docs/muse-realtime-voice) uses mono
+24 kHz PCM16. Set `preseeded_history` to earlier `role` and `text` pairs.
+With `delegation="RESPONSES"`, `responses_instructions` guides the hosted
+reasoning model. With `delegation="CLIENT"`, the channel supplies the
+reasoning backend. Call `await provider.close()` when finished.
