@@ -3592,13 +3592,13 @@ The `WebSocketChannel` is the only transport channel with a dedicated class (not
 
 ### SMS Channel
 
-SMS transport with 1600-character limit and provider abstraction:
+Install `roomkit-providers>=0.2.0` for Twilio, Telnyx, Sinch and VoiceMeUp. The SDK supplies the channel and its 1600-character limit.
 
 ```python
 from roomkit import SMSChannel
-from roomkit.providers.telnyx import TelnyxConfig, TelnyxSMSProvider
+from roomkit_providers.sms.telnyx import TelnyxConfig, TelnyxSMS
 
-provider = TelnyxSMSProvider(TelnyxConfig(
+provider = TelnyxSMS(TelnyxConfig(
     api_key="KEY...",
     from_number="+15551234567",
 ))
@@ -3613,8 +3613,8 @@ extension table (`€`, `[`, `]`, `{`, `}`, `|`, `~`, `^`, `\`, form feed) takin
 two, or UTF-16 code units once the text holds one character outside GSM-7 (an
 emoji, `ê`), an emoji taking two. Twilio and Telnyx take less than 1600 of some
 texts, so their provider cuts the text again, with the same `...` (RFC §6.6),
-to what its vendor takes: `TwilioSMSProvider` 1600 septets or 1600 units, as
-Twilio's API takes them, `TelnyxSMSProvider` 1530 septets or 670 units. A cut
+to what its vendor takes: `TwilioSMS` 1600 septets or 1600 units, as
+Twilio's API takes them, `TelnyxSMS` 1530 septets or 670 units. A cut
 to the units' limit that keeps only GSM-7 characters goes out in septets, so
 the text is cut to the septets' limit instead. A carrier may still refuse a
 long UCS-2 SMS that Twilio's API took, which Twilio reports later (`30019`);
@@ -3643,14 +3643,14 @@ RoomKit supports MMS (Multimedia Messaging Service) through SMS providers. When 
 | Twilio | Single webhook with all media URLs |
 | Sinch | Single webhook with media array |
 | Telnyx | Single webhook with media array |
-| VoiceMeUp | **Split webhooks** - automatic aggregation in `VoiceMeUpSMSProvider.parse_inbound()` |
+| VoiceMeUp | **Split webhooks** - automatic aggregation in `VoiceMeUpSMS.parse_inbound()` |
 
-**VoiceMeUp MMS handling**: VoiceMeUp sends MMS as two separate webhooks (text + metadata, then image). `VoiceMeUpSMSProvider.parse_inbound()` buffers and merges them into a single event:
+**VoiceMeUp MMS handling**: VoiceMeUp sends MMS as two separate webhooks (text + metadata, then image). `VoiceMeUpSMS.parse_inbound()` buffers and merges them into a single event:
 
 ```python
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
-voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 # Configure timeout for split MMS aggregation
 async def handle_orphaned_mms(message):
@@ -3670,7 +3670,8 @@ async def voicemeup_webhook(payload: dict):
 **SMS Utilities:**
 
 ```python
-from roomkit.providers.sms import WebhookMeta, extract_sms_meta, normalize_phone
+from roomkit.providers.sms import WebhookMeta, normalize_phone
+from roomkit_providers.sms import extract_sms_meta
 
 # Extract normalized metadata from any provider's webhook payload
 meta: WebhookMeta = extract_sms_meta("twilio", payload)
@@ -3688,10 +3689,10 @@ normalized = normalize_phone("418-555-1234", "CA")  # "+14185551234"
 **Webhook signature verification:**
 
 ```python
-# Telnyx (ED25519, requires pynacl)
-from roomkit.providers.telnyx import TelnyxConfig, TelnyxSMSProvider
+# Telnyx SMS (Ed25519)
+from roomkit_providers.sms.telnyx import TelnyxConfig, TelnyxSMS
 
-telnyx = TelnyxSMSProvider(
+telnyx = TelnyxSMS(
     TelnyxConfig(api_key="KEY...", from_number="+15551234567"),
     public_key="your-telnyx-public-key-base64",
 )
@@ -3702,9 +3703,9 @@ is_valid = telnyx.verify_signature(
 )
 
 # Twilio (HMAC-SHA1)
-from roomkit.providers.twilio import TwilioConfig, TwilioSMSProvider
+from roomkit_providers.sms.twilio import TwilioConfig, TwilioSMS
 
-twilio = TwilioSMSProvider(TwilioConfig(
+twilio = TwilioSMS(TwilioConfig(
     account_sid="AC...", auth_token="...", from_number="+15551234567"
 ))
 is_valid = twilio.verify_signature(
@@ -3986,7 +3987,7 @@ Requires `pip install roomkit[buzz]` (buzzkit>=0.3.2). See the
 
 ### WhatsApp Channel
 
-WhatsApp Business integration, through Twilio's Messages API:
+The SDK's Twilio WhatsApp adapter uses the same native Messages client as SMS. Install `roomkit-providers>=0.2.0` before creating this provider.
 
 ```python
 from roomkit import WhatsAppChannel
@@ -4904,7 +4905,7 @@ The meeting's whole surface reaches hooks: `ON_CONFERENCE_PARTICIPANT_JOINED`/`_
 RoomKit provides a unified webhook handling method that automatically routes inbound messages and delivery status updates:
 
 ```python
-from roomkit.providers.sms import extract_sms_meta
+from roomkit_providers.sms import extract_sms_meta
 
 @app.post("/webhooks/sms/{provider}")
 async def sms_webhook(provider: str, payload: dict):
@@ -5609,7 +5610,7 @@ External systems deliver text messages to RoomKit via `process_inbound()`:
 @app.post("/webhook/sms")
 async def sms_webhook(request: Request):
     payload = await request.json()
-    message = voicemeup.parse_inbound(payload, channel_id="sms")  # a VoiceMeUpSMSProvider
+    message = voicemeup.parse_inbound(payload, channel_id="sms")  # a VoiceMeUpSMS
     if message:
         result = await kit.process_inbound(message)
         return {"status": "ok", "blocked": result.blocked}
@@ -5690,7 +5691,7 @@ Built-in webhook parsers for provider-specific payloads:
 - `parse_telnyx_rcs_webhook()` -- Telnyx RCS webhooks
 - `parse_twilio_webhook()` -- Twilio SMS webhooks (form-encoded)
 - `parse_twilio_rcs_webhook()` -- Twilio RCS webhooks
-- `VoiceMeUpSMSProvider.parse_inbound()` -- VoiceMeUp SMS webhooks (with MMS aggregation)
+- `VoiceMeUpSMS.parse_inbound()` -- VoiceMeUp SMS webhooks (with MMS aggregation)
 - `parse_messenger_webhook()` -- Facebook Messenger webhooks
 - `parse_teams_webhook()` -- Microsoft Teams Bot Framework Activities (messages)
 - `parse_teams_activity()` -- Microsoft Teams Activity metadata extraction (all types)

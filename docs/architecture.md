@@ -152,7 +152,7 @@ All transport channels (SMS, RCS, Email, WhatsApp, Messenger, HTTP) use the unif
 | Channel | Category | Factory | Provider(s) |
 |---|---|---|---|
 | `WebSocketChannel` | Transport | Direct class | Built-in (callback-based) |
-| `SMSChannel` | Transport | `SMSChannel()` factory | VoiceMeUp, Twilio, Telnyx, Sinch |
+| `SMSChannel` | Transport | `SMSChannel()` factory | VoiceMeUp, Twilio, Telnyx, Sinch (roomkit-providers) |
 | `RCSChannel` | Transport | `RCSChannel()` factory | Twilio RCS, Telnyx RCS |
 | `EmailChannel` | Transport | `EmailChannel()` factory | Elastic Email and SendGrid (roomkit-providers) |
 | `MessengerChannel` | Transport | `MessengerChannel()` factory | Facebook Messenger |
@@ -485,10 +485,10 @@ Voice providers use the same **lazy dependency loading** pattern as other provid
 
 | Provider | SDK | Channel | Features |
 |---|---|---|---|
-| VoiceMeUp | `httpx2` (core) | SMS/MMS | Delivery, webhook ingestion, MMS aggregation |
-| Twilio | `httpx2` (core) | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
-| Telnyx | `httpx2` (core) | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
-| Sinch | `httpx2` (core) | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
+| VoiceMeUp | `roomkit-providers` | SMS/MMS | Delivery, webhook ingestion, MMS aggregation |
+| Twilio | `roomkit-providers` for SMS and MMS, SDK for RCS | SMS/MMS, RCS | Delivery, signature verification (HMAC-SHA1) |
+| Telnyx | `roomkit-providers` for SMS and MMS, SDK for RCS | SMS/MMS, RCS | Delivery, capability check, signature verification (ED25519) |
+| Sinch | `roomkit-providers` | SMS/MMS | Delivery, signature verification (HMAC-SHA1) |
 | Elastic Email | `roomkit-providers` | Email | Email delivery |
 | SendGrid | `roomkit-providers` | Email | Email delivery |
 | Facebook Messenger | `httpx2` (core) | Messenger | Delivery and webhook parsing |

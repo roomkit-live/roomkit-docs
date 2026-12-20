@@ -1,19 +1,30 @@
 # SMS Providers
 
+Install `pip install "roomkit-providers>=0.2.0"` for SMS and MMS delivery,
+webhook parsing and verification. The SDK alone provides `SMSChannel`,
+`SMSProvider`, `MockSMSProvider`, phone utilities and configuration validation.
+RCS still uses the SDK providers. Twilio WhatsApp shares Twilio's SMS client
+and needs the same optional package.
+
+Existing imports such as `roomkit.providers.twilio.TwilioSMSProvider` and
+`roomkit.providers.sms.extract_sms_meta` continue to work with the package
+installed. A provider reads its settings at construction. Recreate it after
+rotating credentials. The direct imports below serialize the entire event
+to JSON. Keep application objects and binary metadata outside those events.
+
 ## Webhook Integration (Recommended)
 
-The simplest way to handle SMS webhooks from any provider is using `extract_sms_meta()` combined with `kit.process_webhook()`:
+Authenticate the request before decoding it. This handler receives a verified payload. It uses the VoiceMeUp instance for split MMS and the common metadata reader for other messages.
 
 ```python
 from roomkit import RoomKit
-from roomkit.providers.sms import extract_sms_meta
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms import extract_sms_meta
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
 kit = RoomKit()
-voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
-@app.post("/webhooks/sms/{provider}/inbound")
-async def sms_webhook(provider: str, payload: dict):
+async def handle_verified_sms(provider: str, payload: dict):
     channel_id = f"sms-{provider}"
 
     # VoiceMeUp needs special handling for MMS aggregation
@@ -27,10 +38,7 @@ async def sms_webhook(provider: str, payload: dict):
     # All other providers: generic path
     meta = extract_sms_meta(provider, payload)
 
-    if meta.is_inbound:
-        await kit.process_inbound(meta.to_inbound(channel_id))
-    elif meta.is_status:
-        await kit.process_delivery_status(meta.to_status())
+    await kit.process_webhook(meta, channel_id=channel_id)
 
     return {"ok": True}
 ```
@@ -50,7 +58,7 @@ async def track_delivery(status: DeliveryStatus):
         logger.error("Message %s failed: %s", status.message_id, status.error_message)
 ```
 
-## Base Classes
+## SDK contracts and compatibility classes
 
 ::: roomkit.providers.sms.SMSProvider
 
@@ -100,16 +108,16 @@ A cut to the units' limit that keeps only GSM-7 characters goes out in septets,
 so the text is cut to the septets' limit instead, before its first character
 outside GSM-7: `"a" * 1000 + "ê"` reaches Telnyx as `"a" * 1000 + "..."`.
 Twilio's API refuses a body past 1600 characters (`21617`), and
-`TwilioSMSProvider` cuts an SMS in UCS-2 to 1600 units, as the API takes it; a
+`TwilioSMS` cuts an SMS in UCS-2 to 1600 units, as the API takes it; a
 carrier may still refuse a long UCS-2 SMS, which Twilio reports later
 (`30019`), once the send has succeeded. Telnyx refuses an
 SMS past the segments its destination takes (ten by default, up to 25 with some
 aggregators) unless its messaging profile turns on `auto_chunk_long_messages`,
-which splits it into several messages; `TelnyxSMSProvider` sees neither, and
+which splits it into several messages; `TelnyxSMS` sees neither, and
 cuts to ten segments all the same.
 
-An MMS (a message with media) is no SMS: `TwilioSMSProvider` cuts its text to
-the 1600 characters Twilio takes, unsegmented, and `TelnyxSMSProvider` sends it
+An MMS (a message with media) is no SMS: `TwilioSMS` cuts its text to
+the 1600 characters Twilio takes, unsegmented, and `TelnyxSMS` sends it
 as the channel cut it, Telnyx documenting no limit for it.
 
 ## Sinch
@@ -153,15 +161,15 @@ Both webhooks have **different `sms_hash` values**, making correlation non-trivi
 
 ### Automatic MMS Aggregation
 
-`VoiceMeUpSMSProvider.parse_inbound()` handles MMS aggregation, in a buffer of
+`VoiceMeUpSMS.parse_inbound()` handles MMS aggregation, in a buffer of
 its own per provider instance. When the first webhook arrives (text + `.mms.html`), it buffers the message and returns `None`. When the second webhook arrives (image), it merges them and returns a complete `InboundMessage`.
 
 **Usage example**:
 
 ```python
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
-voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 # Optional: configure timeout behavior (default: 5s)
 voicemeup.configure_mms(

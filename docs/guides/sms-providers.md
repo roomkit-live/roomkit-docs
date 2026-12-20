@@ -2,6 +2,14 @@
 
 RoomKit supports 4 SMS providers (Twilio, Telnyx, Sinch, VoiceMeUp) and 2 RCS providers (Twilio RCS, Telnyx RCS). All providers implement the `SMSProvider` or `RCSProvider` ABC and use async HTTP communication.
 
+Install `pip install "roomkit-providers>=0.2.0"` for SMS and MMS delivery,
+webhook parsing and verification. The SDK alone provides `SMSChannel`,
+`SMSProvider`, `MockSMSProvider`, phone utilities and configuration validation.
+RCS still uses the SDK providers. Twilio WhatsApp shares Twilio's SMS client
+and needs the same optional package.
+
+See the [SMS API](../api/providers-sms.md) for existing SDK imports and the [offline examples](https://github.com/roomkit-live/roomkit-examples/tree/main/python/messaging).
+
 ## Quick Start
 
 ```python
@@ -9,9 +17,9 @@ from __future__ import annotations
 
 from roomkit import RoomKit
 from roomkit.channels import SMSChannel
-from roomkit.providers.twilio import TwilioConfig, TwilioSMSProvider
+from roomkit_providers.sms.twilio import TwilioConfig, TwilioSMS
 
-provider = TwilioSMSProvider(
+provider = TwilioSMS(
     TwilioConfig(
         account_sid="ACxxxxxxxxxx",
         auth_token="your-auth-token",
@@ -37,9 +45,9 @@ The most widely used SMS provider. Supports SMS, MMS, and Messaging Services.
 ```python
 from __future__ import annotations
 
-from roomkit.providers.twilio import TwilioConfig, TwilioSMSProvider
+from roomkit_providers.sms.twilio import TwilioConfig, TwilioSMS
 
-provider = TwilioSMSProvider(
+provider = TwilioSMS(
     TwilioConfig(
         account_sid="ACxxxxxxxxxx",
         auth_token="your-auth-token",
@@ -66,7 +74,7 @@ Twilio sends **form-encoded** webhooks (unlike other providers which use JSON):
 ```python
 from __future__ import annotations
 
-from roomkit.providers.twilio import parse_twilio_webhook
+from roomkit_providers.sms.twilio import parse_twilio_webhook
 
 # In your web framework (e.g., FastAPI)
 @app.post("/webhook/twilio")
@@ -102,9 +110,9 @@ Modern API with ED25519 signature verification and JSON webhooks.
 ```python
 from __future__ import annotations
 
-from roomkit.providers.telnyx import TelnyxConfig, TelnyxSMSProvider
+from roomkit_providers.sms.telnyx import TelnyxConfig, TelnyxSMS
 
-provider = TelnyxSMSProvider(
+provider = TelnyxSMS(
     TelnyxConfig(
         api_key="KEYxxxxxxxxxx",
         from_number="+15551234567",
@@ -128,7 +136,7 @@ provider = TelnyxSMSProvider(
 ```python
 from __future__ import annotations
 
-from roomkit.providers.telnyx import parse_telnyx_webhook
+from roomkit_providers.sms.telnyx import parse_telnyx_webhook
 
 @app.post("/webhook/telnyx")
 async def telnyx_webhook(request: Request):
@@ -161,9 +169,9 @@ Regional API endpoints for compliance and low latency.
 ```python
 from __future__ import annotations
 
-from roomkit.providers.sinch import SinchConfig, SinchSMSProvider
+from roomkit_providers.sms.sinch import SinchConfig, SinchSMS
 
-provider = SinchSMSProvider(
+provider = SinchSMS(
     SinchConfig(
         service_plan_id="your-plan-id",
         api_token="your-api-token",
@@ -189,7 +197,7 @@ provider = SinchSMSProvider(
 ```python
 from __future__ import annotations
 
-from roomkit.providers.sinch import parse_sinch_webhook
+from roomkit_providers.sms.sinch import parse_sinch_webhook
 
 @app.post("/webhook/sinch")
 async def sinch_webhook(request: Request):
@@ -220,9 +228,9 @@ Canadian provider with unique split-webhook MMS handling and long message auto-s
 ```python
 from __future__ import annotations
 
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
-provider = VoiceMeUpSMSProvider(
+provider = VoiceMeUpSMS(
     VoiceMeUpConfig(
         username="your-username",
         auth_token="your-auth-token",
@@ -248,9 +256,9 @@ VoiceMeUp sends MMS as **two separate webhooks** — a text/metadata wrapper fir
 ```python
 from __future__ import annotations
 
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
-provider = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+provider = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 # Configure MMS aggregation
 async def on_mms_timeout(msg):
@@ -382,7 +390,7 @@ The `extract_sms_meta()` utility normalizes webhooks across all providers:
 ```python
 from __future__ import annotations
 
-from roomkit.providers.sms import extract_sms_meta
+from roomkit_providers.sms import extract_sms_meta
 
 meta = extract_sms_meta("twilio", payload)     # or "telnyx", "sinch", "voicemeup"
 
