@@ -3904,19 +3904,23 @@ precedes the mention. See the
 
 ### Discord Channel
 
-Discord bot integration via the gateway (`discord.py`). Unlike webhook-based
-channels, a Discord bot keeps a persistent gateway connection for inbound and
-uses REST for outbound, so it is wired as a **source + provider pair** sharing
-a single `discord.Client` (like WhatsApp-personal):
+`DiscordGateway` receives messages over a persistent WebSocket. `DiscordBot`
+uses the same session to send replies and reactions over the REST API.
+Install `roomkit[discord]` or add `roomkit-providers>=0.2.0` to your RoomKit application.
+
+Existing imports of `DiscordGatewaySource` and `DiscordBotProvider` remain available.
+The SDK source's `client` property exposes the native gateway while active.
+Migrate direct calls on `discord.Client` to `provider.send(event, to=channel_id)`
+and `provider.send_reaction(channel_id, message_id, emoji)`. Custom parsers receive
+a `DiscordMessage` view with the message fields the default parser uses.
 
 ```python
 from roomkit import DiscordChannel
-from roomkit.providers.discord import DiscordBotProvider, DiscordConfig
-from roomkit.sources import DiscordGatewaySource
+from roomkit_providers.discord.bot import DiscordBot, DiscordConfig, DiscordGateway
 
 config = DiscordConfig(bot_token="YOUR_BOT_TOKEN")
-source = DiscordGatewaySource(config, channel_id="discord-main")
-provider = DiscordBotProvider(source)        # reuses the source's client
+source = DiscordGateway(config, channel_id="discord-main")
+provider = DiscordBot(source)
 
 kit.register_channel(DiscordChannel("discord-main", provider=provider))
 await kit.attach_source("discord-main", source)

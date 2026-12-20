@@ -2,24 +2,15 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-RoomKit talks to Discord through a **bot** that holds a persistent
-connection to the Discord **gateway**. Unlike webhook-based channels (Teams,
-Telegram), a Discord bot receives messages over a long-lived WebSocket and
-sends replies over the REST API — both through a single `discord.Client`.
+`DiscordGateway` receives messages over a persistent WebSocket. `DiscordBot`
+uses the same session to send replies and reactions over the REST API.
+Install `roomkit[discord]` or add `roomkit-providers>=0.2.0` to your RoomKit application.
 
-That single connection is why Discord is wired as a **source + provider pair**
-sharing one client, mirroring the WhatsApp-personal integration:
-
-- [`DiscordGatewaySource`][roomkit.sources.discord.DiscordGatewaySource] owns
-  the `discord.Client`, receives messages, and emits them into RoomKit.
-- [`DiscordBotProvider`][roomkit.providers.discord.bot.DiscordBotProvider]
-  reuses that client to send messages back out.
-
-## Install
-
-```bash
-pip install roomkit[discord]
-```
+Existing imports of `DiscordGatewaySource` and `DiscordBotProvider` remain available.
+The SDK source's `client` property exposes the native gateway while active.
+Migrate direct calls on `discord.Client` to `provider.send(event, to=channel_id)`
+and `provider.send_reaction(channel_id, message_id, emoji)`. Custom parsers receive
+a `DiscordMessage` view with the message fields the default parser uses.
 
 ## Create the bot
 
@@ -51,12 +42,11 @@ the invite worked.
 
 ```python
 from roomkit import DiscordChannel, RoomKit
-from roomkit.providers.discord import DiscordBotProvider, DiscordConfig
-from roomkit.sources import DiscordGatewaySource
+from roomkit_providers.discord.bot import DiscordBot, DiscordConfig, DiscordGateway
 
 config = DiscordConfig(bot_token="YOUR_BOT_TOKEN")
-source = DiscordGatewaySource(config, channel_id="discord-main")
-provider = DiscordBotProvider(source)        # reuses the source's client
+source = DiscordGateway(config, channel_id="discord-main")
+provider = DiscordBot(source)
 
 kit = RoomKit()
 kit.register_channel(DiscordChannel("discord-main", provider=provider))
@@ -138,7 +128,7 @@ async def on_discord_event(reaction: dict[str, str]) -> None:
     # {"action": "add"|"remove", "emoji", "user_id", "message_id", "channel_id"}
     print(reaction)
 
-source = DiscordGatewaySource(config, channel_id="discord-main", on_event=on_discord_event)
+source = DiscordGateway(config, channel_id="discord-main", on_event=on_discord_event)
 
 # outbound
 await provider.send_reaction(channel_id="123...", message_id="456...", emoji="🔥")
