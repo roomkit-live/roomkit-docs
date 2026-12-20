@@ -52,7 +52,7 @@ A platform changes a message by the id it gave it, not by RoomKit's event id
 `WhatsAppPersonalChannel` declare `supports_edit`, `supports_delete` and
 `changes_by_provider_message_id` when their provider's
 `changes_by_provider_message_id` is true: `TelegramBotProvider`,
-`BotFrameworkTeamsProvider` and `WhatsAppPersonalProvider`; the mocks declare
+`BotFrameworkTeams` and its SDK adapter `BotFrameworkTeamsProvider`, and `WhatsAppPersonalProvider`; the mocks declare
 neither change.
 
 Such a channel's delivery of a message keeps the platform's ids on the
@@ -68,7 +68,7 @@ when the platform can make it:
 | Delete | its delivery left at least one id, a send that failed part way through included | `deleteMessage`, `deleteMessages` | `deleteActivity` | `revoke_message` |
 
 A change whose try timed out may have been made. When it is tried again, by
-the delivery's retry or by botbuilder's client, and the platform answers that
+the delivery's retry or by the connector, and the platform answers that
 it is already made, the change succeeds: Telegram's `message is not modified`
 for an edit and `message to delete not found` for a delete of one message,
 Teams' 404 `ActivityNotFoundInConversation` for a delete. Without a timeout

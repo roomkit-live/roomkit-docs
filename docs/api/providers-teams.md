@@ -1,13 +1,18 @@
 # Teams Providers
 
-Microsoft Teams integration via the [Bot Framework SDK](https://github.com/microsoft/botbuilder-python). Supports inbound webhook parsing and proactive outbound messaging through stored conversation references.
+Install `roomkit[teams]` or add `roomkit-providers>=0.2.0` to your RoomKit application.
+Existing imports of `roomkit.providers.teams.BotFrameworkTeamsProvider` use the same native connector.
+The SDK provides the channel, conversation store, member type and mock. Applications using
+`roomkit[all]` or `roomkit[providers]` must install the client explicitly.
+Install your HTTP framework separately for the webhook examples.
+For webhook payloads, send identifiers as strings. The native reader rejects numeric values outside the finite range of a 64-bit float (for example, `10**309`) before copying the original activity. Malformed activities such as a numeric `text` field can now raise `ValueError` instead of `AttributeError`.
 
 ## Quick start
 
 ```python
 from roomkit import RoomKit
-from roomkit.providers.teams import (
-    BotFrameworkTeamsProvider,
+from roomkit_providers.teams.botframework import (
+    BotFrameworkTeams,
     TeamsConfig,
     parse_teams_webhook,
 )
@@ -18,7 +23,7 @@ config = TeamsConfig(
     app_password="YOUR_APP_PASSWORD",
     tenant_id="YOUR_TENANT_ID",  # or "common" for multi-tenant
 )
-provider = BotFrameworkTeamsProvider(config)
+provider = BotFrameworkTeams(config)
 
 kit = RoomKit()
 kit.register_channel(TeamsChannel("teams-main", provider=provider))
@@ -26,10 +31,10 @@ kit.register_channel(TeamsChannel("teams-main", provider=provider))
 
 ## Configuration
 
-`TeamsConfig` holds the Azure Bot registration credentials:
+Choose either a client secret or a certificate thumbprint and private key. Build a new client when rotating credentials.
 
 ```python
-from roomkit.providers.teams import TeamsConfig
+from roomkit_providers.teams.botframework import TeamsConfig
 
 config = TeamsConfig(
     app_id="your-azure-app-id",          # Azure AD application (client) ID
@@ -41,26 +46,28 @@ config = TeamsConfig(
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `app_id` | `str` | required | Azure AD application (client) ID |
-| `app_password` | `SecretStr` | required | Azure AD client secret |
+| `app_password` | `SecretStr` | `None` | Client secret for password authentication |
+| `certificate_thumbprint` | `str` | `None` | Thumbprint for certificate authentication |
+| `certificate_private_key` | `SecretStr` | `None` | PEM signing key for certificate authentication |
+| `certificate_public` | `str` | `None` | Optional PEM certificate for the assertion |
 | `tenant_id` | `str` | `"common"` | Azure AD tenant ID (`"common"` for multi-tenant bots) |
 
 !!! note "Single-tenant apps"
     For single-tenant Azure AD apps, you **must** set `tenant_id` to your actual tenant ID (a UUID).
-    When `tenant_id` is not `"common"`, the provider automatically passes it as `channel_auth_tenant`
-    to the Bot Framework SDK, which is required for token acquisition to succeed.
+    The connector requests the token for that tenant.
 
 ## Webhook integration
 
 Bot Framework sends one Activity per HTTP POST to your messaging endpoint. Check its `Authorization` header with `verify_signature()` before reading the body, then use `parse_teams_webhook()` to convert message activities into `InboundMessage`, and `parse_teams_activity()` / `is_bot_added()` to handle lifecycle events.
 
-`verify_signature(body, authorization)` accepts what botbuilder's `BotFrameworkAdapter` accepts: a token from the Bot Framework channel or the Emulator, for your app id, signed with a key Microsoft publishes and endorses for the activity's channel. A channel's token names the `serviceUrl` its activity came from, and the body must name the same: the provider sends its replies, and its own token, to the service URL a stored conversation reference holds. The check fetches Microsoft's signing keys about once a day, so run it off the event loop:
+`verify_signature(body, authorization)` checks a token from the Bot Framework channel or the Emulator, for your app id, signed with a key Microsoft publishes and endorses for the activity's channel. A channel's token names the `serviceUrl` its activity came from, and the body must name the same: the provider sends its replies, and its own token, to the service URL a stored conversation reference holds. The client caches signing keys and rejects legacy 1024-bit keys. Run verification off the event loop.
 
 ```python
 import asyncio
 import json
 
 from aiohttp import web
-from roomkit.providers.teams import (
+from roomkit_providers.teams.botframework import (
     is_bot_added,
     parse_teams_activity,
     parse_teams_webhook,
@@ -99,7 +106,7 @@ import asyncio
 import json
 
 from fastapi import FastAPI, HTTPException, Request
-from roomkit.providers.teams import (
+from roomkit_providers.teams.botframework import (
     is_bot_added,
     parse_teams_activity,
     parse_teams_webhook,
@@ -167,7 +174,7 @@ Parsed: "what's the weather?"
 `parse_teams_activity()` extracts common fields from any Bot Framework Activity (not just messages). Useful for handling lifecycle events like `conversationUpdate`:
 
 ```python
-from roomkit.providers.teams import parse_teams_activity
+from roomkit_providers.teams.botframework import parse_teams_activity
 
 activity = parse_teams_activity(payload)
 # Returns: {
@@ -190,7 +197,7 @@ activity = parse_teams_activity(payload)
 `is_bot_added()` checks if a `conversationUpdate` Activity indicates the bot was added to a conversation:
 
 ```python
-from roomkit.providers.teams import is_bot_added
+from roomkit_providers.teams.botframework import is_bot_added, parse_teams_activity
 
 if is_bot_added(payload):
     conv_type = parse_teams_activity(payload)["conversation_type"]
@@ -203,7 +210,7 @@ You can optionally pass a `bot_id` parameter. If not provided, it uses `payload[
 
 Teams requires **conversation references** for proactive (bot-initiated) messaging. When a user messages the bot, you capture the reference from the inbound Activity. Later, you use that reference to send messages back.
 
-`BotFrameworkTeamsProvider` manages this automatically with a pluggable store:
+`BotFrameworkTeams` manages this automatically with a pluggable store:
 
 ```python
 # Capture reference from inbound webhook
@@ -215,30 +222,17 @@ result = await provider.send(event, to="conversation-id-here")
 
 ### Custom conversation store
 
-The default `InMemoryConversationReferenceStore` works for single-process bots. For production, implement `ConversationReferenceStore` with a persistent backend:
+The default `InMemoryConversationReferenceStore` lasts for one process. To share
+references across workers, supply an implementation of the SDK's
+`ConversationReferenceStore`. It must implement `save`, `get`, `delete` and
+`list_all`, plus `save_with_user_info`, `get_email_by_sender` and `get_by_email`.
 
 ```python
 from roomkit.providers.teams import ConversationReferenceStore
+from roomkit_providers.teams.botframework import BotFrameworkTeams, TeamsConfig
 
-class RedisConversationStore(ConversationReferenceStore):
-    async def save(self, conversation_id, reference):
-        await self.redis.set(f"teams:ref:{conversation_id}", json.dumps(reference))
-
-    async def get(self, conversation_id):
-        data = await self.redis.get(f"teams:ref:{conversation_id}")
-        return json.loads(data) if data else None
-
-    async def delete(self, conversation_id):
-        await self.redis.delete(f"teams:ref:{conversation_id}")
-
-    async def list_all(self):
-        # Return all stored references
-        ...
-
-provider = BotFrameworkTeamsProvider(
-    config,
-    conversation_store=RedisConversationStore(redis),
-)
+def build_bot(config: TeamsConfig, store: ConversationReferenceStore) -> BotFrameworkTeams:
+    return BotFrameworkTeams(config, conversation_store=store)
 ```
 
 ### Proactive channel messaging
@@ -257,7 +251,7 @@ conv_id = await provider.create_channel_conversation(
 result = await provider.send(event, to=conv_id)
 ```
 
-The `service_url` and `channel_id` are available from a prior `conversationUpdate` Activity (captured via `parse_teams_activity()`).
+Read `service_url` from `parse_teams_activity(payload)` after verification. Obtain the target Teams channel ID from the installation or the verified activity’s `channelData.channel.id` when present.
 
 ## Channel capabilities
 
@@ -271,28 +265,6 @@ The `service_url` and `channel_id` are available from a prior `conversationUpdat
 | Max message length | 20,000 characters (code points; Teams measures UTF-16, 80 KB) |
 | Media attachments | Not yet |
 | Adaptive Cards | Not yet |
-
-## Installation
-
-```bash
-pip install roomkit[teams]
-```
-
-This installs `botbuilder-core>=4.14`. The `BotFrameworkTeamsProvider` constructor raises a helpful `ImportError` if the dependency is missing.
-
-## Testing with Bot Framework Emulator
-
-You can test locally without Azure credentials using the [Bot Framework Emulator](https://github.com/microsoft/BotFramework-Emulator):
-
-1. Leave `app_id` and `app_password` empty for local testing
-2. Run your bot on `http://localhost:3978/api/messages`
-3. Connect the Emulator to that URL
-
-```python
-# Local testing config (no auth)
-config = TeamsConfig(app_id="", app_password="")
-provider = BotFrameworkTeamsProvider(config)
-```
 
 ## Testing with MockTeamsProvider
 

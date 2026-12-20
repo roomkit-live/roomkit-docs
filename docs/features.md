@@ -3819,13 +3819,13 @@ Recipient ID read from `binding.metadata["facebook_user_id"]`. Supports buttons 
 
 ### Teams Channel
 
-Microsoft Teams integration via the Bot Framework SDK:
+Install `roomkit[teams]` for the native Microsoft Teams connector.
 
 ```python
 from roomkit import TeamsChannel
-from roomkit.providers.teams import BotFrameworkTeamsProvider, TeamsConfig
+from roomkit_providers.teams.botframework import BotFrameworkTeams, TeamsConfig
 
-provider = BotFrameworkTeamsProvider(TeamsConfig(
+provider = BotFrameworkTeams(TeamsConfig(
     app_id="YOUR_APP_ID",
     app_password="YOUR_APP_PASSWORD",
 ))
