@@ -126,6 +126,10 @@ A malformed response can raise `ValueError`, and a provider failure can raise
 `roomkit.providers.ai.ProviderError`. Handle each delivery independently so
 that a failed reaction still allows a threaded reply. Avoid logging the
 response body or exception details, which can contain message data.
+The 0.2.0 provider can log an HTTP error body at WARNING before returning
+a failed result. Both examples set `roomkit.providers.buzz` to ERROR or
+higher while running, report delivery failures without the response and
+restore the previous level on exit.
 
 To reply **in a thread**, set `channel_data.thread_id` to the thread-root
 Nostr event id (the `thread_id` the inbound parser produced, or the message's
