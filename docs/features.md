@@ -2097,7 +2097,18 @@ trusting a stale number.
   calls and usage accounting; `list_models()` queries the account's `/v1/models`.
   See the [Cerebras provider reference](api/providers-ai.md#cerebras-provider).
 
-See `roomkit-examples/python/models/list_models.py`.
+To compare the catalogs bundled with `roomkit-providers`, run this command
+from [the Python examples](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
+
+```bash
+uv run --locked --extra providers python -m models.list_models
+```
+
+With both `OPENAI_API_KEY` and `OPENROUTER_API_KEY` unset, the example runs
+offline. It displays the installed providers’ model metadata and estimates
+the cost of a sample turn. Each key you set also triggers a live model
+listing for that account. Model availability and prices can change between
+package versions.
 
 #### Outbound policy on OpenAI-compatible providers
 

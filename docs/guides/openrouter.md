@@ -69,7 +69,12 @@ await provider.close()
 !!! note "Why `list_models()` reads raw JSON"
     OpenRouter's `/models` items omit the `object`/`owned_by` fields that the OpenAI SDK's `Model` type requires, so the standard `client.models.list()` cannot parse them. The provider fetches the raw JSON instead — you don't need to do anything, it just works.
 
-See `roomkit-examples/python/models/list_models.py` for a runnable comparison across providers, and `roomkit-examples/python/models/openrouter_ai.py` for an interactive chat.
+From `roomkit-examples/python`, run
+`uv run --locked --extra providers python -m models.list_models` to compare
+the catalogs in `roomkit-providers`. Set `OPENROUTER_API_KEY` for a live
+OpenRouter listing. The example also contacts OpenAI if `OPENAI_API_KEY`
+is set. Unset both keys to stay offline. For an interactive chat, see
+`roomkit-examples/python/models/openrouter_ai.py`.
 
 ## Thinking / reasoning
 
