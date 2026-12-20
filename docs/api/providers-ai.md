@@ -2,7 +2,7 @@
 
 ## Native chat clients
 
-Install both packages with `pip install roomkit "roomkit-providers>=0.2.0"`.
+Install both packages with `pip install roomkit "roomkit-providers>=0.3.0"`.
 The clients implement `AIProvider`. Import a client and its configuration
 from the same module, for example `OpenAI` and `OpenAIConfig`. The client
 also accepts the matching RoomKit configuration when migrating an existing app.
@@ -48,8 +48,9 @@ connections.
 ### Keeping SDK imports
 
 The constructors in the first column accept the same RoomKit configuration
-objects as before. In an environment with `roomkit-providers>=0.2.0`, the
-constructor uses the native client if its vendor SDK is absent. For example,
+objects as before. With `roomkit-providers>=0.3.0`, the Ollama constructor
+always uses the native client, even if `ollama` is installed. The other
+constructors use the native client if their vendor SDK is absent. For example,
 this code works without the `openai` package.
 
 ```python
@@ -62,7 +63,7 @@ provider = OpenAIAIProvider(
 )
 ```
 
-If both packages are installed, the first column keeps the vendor SDK.
+For these other constructors, an installed vendor SDK takes precedence.
 Several clients, including Azure and vLLM, share the `openai` dependency.
 Use the second and third columns directly when the choice must be
 independent of other installed integrations. The choice happens at
@@ -71,10 +72,9 @@ The native client reads its configuration once. Build a new client to change
 the model or request settings. Renewable token sources are still called for
 each request.
 
-The native package version determines model support and request options. For
-example, use the Google SDK for Gemini Helium reasoning levels with version
-0.2.0 of the native package. Model listings preserve values reported by the
-client and fill missing metadata from the RoomKit catalog.
+The native package version determines model support and request options.
+Model listings preserve values reported by the
+metadata from the RoomKit catalog.
 
 - The SDK constructors refuse a native fallback that would ignore a vendor
   gateway or an implicit switch to Vertex. Keep the vendor SDK for these
@@ -443,7 +443,7 @@ Install with: `pip install roomkit[llamacpp]`
 
 ## Anthropic Provider
 
-For new applications, install `roomkit` and `roomkit-providers>=0.2.0`.
+For new applications, install `roomkit` and `roomkit-providers>=0.3.0`.
 The native client implements RoomKit's `AIProvider`. Pass it to an
 `AIChannel` and close it when the application has finished using it.
 
@@ -668,26 +668,29 @@ for thinking, authentication, and sampling options (`temperature`, `num_ctx`,
 
 ### Usage
 
+Run `pip install "roomkit[ollama]"` to include the native client. When
+upgrading from `roomkit[providers]` or `roomkit[all]`, add the Ollama extra
+explicitly. For a new application, use the provider package directly.
+
 ```python
-from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig
-from roomkit.channels import AIChannel
+from roomkit import AIChannel
+from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 
 config = OllamaConfig(host="http://localhost:11434", model="llama3.2")
-provider = OllamaAIProvider(config)
-
+provider = Ollama(config)
 ai_channel = AIChannel("ai", provider=provider)
 ```
 
-Install with: `pip install roomkit[ollama]`
+Existing applications can keep importing `OllamaAIProvider` and
+`OllamaConfig` from `roomkit.providers.ollama`. The SDK keeps its offline
+catalog available without the native package. Calling `list_models()` queries
+the server. Handle a failed listing with `ProviderError`, just like a failed
+generation. Applications importing `ollama` themselves need to install it
+separately.
 
-A tool's nested parameters reach the model: a nested object's `properties`
-and `required`, and an `anyOf`. ollama-python drops them from a declaration
-before the request leaves (ollama/ollama-python#724; measured on 0.6.2 and
-0.6.3), although the Ollama server reads them. Until a release sends them, a
-request that declares tools goes through the SDK's own request method with the
-declarations as given (`roomkit.providers.ollama.sdk_patch`). The server
-itself drops a `$ref` and the constraints (`minLength` and the like), so a
-schema meant for Ollama spells those out in its descriptions.
+The native client sends nested tool parameters, including `properties`,
+`required` and `anyOf`, directly to Ollama. The server can drop `$ref`
+and constraints such as `minLength`, so spell them out in tool descriptions.
 
 ## Streaming
 
