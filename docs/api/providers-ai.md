@@ -45,6 +45,37 @@ connections.
 | `create_vllm_provider` | `roomkit_providers.llm.vllm` | `VLLM` |
 | `XAIAIProvider` | `roomkit_providers.llm.xai` | `XAI` |
 
+### Keeping SDK imports
+
+The constructors in the first column accept the same RoomKit configuration
+objects as before. In an environment with `roomkit-providers>=0.2.0`, the
+constructor uses the native client if its vendor SDK is absent. For example,
+this code works without the `openai` package.
+
+```python
+import os
+
+from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
+
+provider = OpenAIAIProvider(
+    OpenAIConfig(api_key=os.environ["OPENAI_API_KEY"], model="gpt-6.2-sol")
+)
+```
+
+If both packages are installed, the first column keeps the vendor SDK.
+Several clients, including Azure and vLLM, share the `openai` dependency.
+Use the second and third columns directly when the choice must be
+independent of other installed integrations. The choice happens at
+construction. An error never triggers a second attempt through another client.
+
+- Keep the corresponding SDK extra for a custom `transport=` or an application
+  subclass that overrides provider hooks.
+- The PolarGrid region catalog remains available offline. Calling
+  `connected_region()` requires `roomkit[polargrid]`.
+- Voice, image and realtime integrations have their own installation steps.
+
+### Local checks
+
 In [roomkit-examples](https://github.com/roomkit-live/roomkit-examples/tree/main/python/models),
 run these from `python/` without an account. Both servers listen on loopback.
 
