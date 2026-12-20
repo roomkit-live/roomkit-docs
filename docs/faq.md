@@ -116,7 +116,7 @@ What that position means is your application's decision:
 
 ### What's the difference between a Channel and a Provider?
 
-- **Provider**: Handles the actual sending/receiving (e.g., `TwilioSMS`, `AnthropicAIProvider`)
+- **Provider**: Handles the actual sending/receiving (e.g., `TwilioSMS`, `Anthropic`)
 - **Channel**: Wraps a provider with RoomKit integration (routing, hooks, metadata)
 
 ```python

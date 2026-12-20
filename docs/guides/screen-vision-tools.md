@@ -54,7 +54,7 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.video.vision import (
     DescribeWebcamTool,
     ListWebcamsTool,
@@ -74,7 +74,7 @@ async def main():
     ws = WebSocketChannel("ws-user")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=os.environ["ANTHROPIC_API_KEY"],
                 model="claude-opus-5",
@@ -384,7 +384,7 @@ vision = MockVisionProvider(descriptions=["A document with text"])
 ```bash
 # Webcam assistant with Anthropic chat + OpenAI vision
 ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
-    uv run --locked --extra anthropic --extra local-video --extra openai python -m media.video.webcam_assistant
+    uv run --locked --extra providers --extra local-video --extra openai python -m media.video.webcam_assistant
 
 # Screen assistant with Gemini voice + vision
 GEMINI_API_KEY=AIza... \

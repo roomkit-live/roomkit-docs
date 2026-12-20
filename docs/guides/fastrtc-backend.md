@@ -38,7 +38,7 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
 from roomkit import RoomKit, VoiceChannel, AIChannel, ChannelCategory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
@@ -63,7 +63,7 @@ kit.register_channel(voice)
 
 ai = AIChannel(
     "ai",
-    provider=AnthropicAIProvider(
+    provider=Anthropic(
         AnthropicConfig(api_key="...", model="claude-opus-5")
     ),
 )

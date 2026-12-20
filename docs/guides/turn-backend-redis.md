@@ -96,7 +96,9 @@ its owner's. The factory may hand every build one shared provider, one client
 per process, which you close once the executor is closed.
 
 ```python
-provider = AnthropicAIProvider(AnthropicConfig(api_key=...))  # one client, every build
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
+provider = Anthropic(AnthropicConfig(api_key=..., model="claude-opus-5"))  # one client, every build
 
 
 def build_agent(channel_id: str) -> Agent | None:

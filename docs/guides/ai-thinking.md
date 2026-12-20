@@ -6,9 +6,9 @@ RoomKit provides first-class support for AI thinking (chain-of-thought reasoning
 
 ```python
 from roomkit import AIChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-provider = AnthropicAIProvider(
+provider = Anthropic(
     AnthropicConfig(api_key="sk-...", model="claude-opus-5")
 )
 ai = AIChannel(
@@ -155,7 +155,7 @@ it, raise `max_tokens`, lower `reasoning_effort`, or set
 
 ### Anthropic (native extended thinking)
 
-`AnthropicAIProvider` uses the native extended thinking API. When `thinking_budget` is set:
+`Anthropic` uses the native extended thinking API. When `thinking_budget` is set:
 
 - The API receives `thinking: {type: "enabled", budget_tokens: N}`
 - Temperature is automatically set to 1 (required by the API)
@@ -201,9 +201,9 @@ above `high`, so `xhigh` and `max` go as `high` there. A model the catalogue
 does not carry (a new release, a proxy's alias) is sent nothing for off.
 
 ```python
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-provider = AnthropicAIProvider(AnthropicConfig(
+provider = Anthropic(AnthropicConfig(
     api_key="sk-...",
     model="claude-opus-5",
 ))

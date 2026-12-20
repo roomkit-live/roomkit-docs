@@ -1858,9 +1858,9 @@ The `AIChannel` is a special channel category (`INTELLIGENCE`) that generates AI
 
 ```python
 from roomkit import AIChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-provider = AnthropicAIProvider(
+provider = Anthropic(
     AnthropicConfig(api_key="sk-...", model="claude-opus-5")
 )
 ai = AIChannel(
@@ -2340,7 +2340,7 @@ When tools are configured and the AI provider supports streaming, RoomKit uses a
 
 ```python
 from roomkit import AIChannel, Tool
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 
 class LookupOrderTool:
@@ -2364,7 +2364,7 @@ class LookupOrderTool:
 
 ai = AIChannel(
     "ai-assistant",
-    provider=AnthropicAIProvider(
+    provider=Anthropic(
         AnthropicConfig(api_key="sk-...", model="claude-opus-5")
     ),
     tools=[LookupOrderTool()],  # definitions + handlers extracted automatically

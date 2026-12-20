@@ -6,7 +6,7 @@ When an AI provider supports streaming and tools are configured, `AIChannel` use
 
 ```python
 from roomkit import AIChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 
 class LookupOrderTool:
@@ -26,7 +26,7 @@ class LookupOrderTool:
         return '{"status": "shipped", "eta": "2026-02-20"}'
 
 
-provider = AnthropicAIProvider(
+provider = Anthropic(
     AnthropicConfig(api_key="sk-...", model="claude-opus-5")
 )
 ai = AIChannel(
@@ -87,9 +87,10 @@ event: StreamEvent = StreamTextDelta(text="Hello")
 
 ### Anthropic (native)
 
-`AnthropicAIProvider` has native structured streaming support. It uses the Anthropic SDK's `messages.stream()` context manager, yielding `StreamTextDelta` events from the text stream in real time. After the stream completes, it calls `get_final_message()` to extract any tool calls and usage data.
-
-Because `generate()` now delegates to `generate_structured_stream()` internally, it inherently uses the streaming API. This also avoids the Anthropic SDK's timeout limitation that rejects non-streaming requests with high `max_tokens` values.
+The `Anthropic` provider from `roomkit-providers` reads the Messages API
+event stream. Your channel receives text deltas as they arrive, then the
+completed tool calls and usage. Use `generate_structured_stream()` for
+individual events or `generate()` for the assembled response.
 
 ### Other providers (fallback)
 

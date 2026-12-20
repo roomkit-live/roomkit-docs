@@ -311,10 +311,10 @@ from __future__ import annotations
 
 from roomkit.channels import AIChannel, FallbackRouter
 from roomkit.models import RetryPolicy
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
 
-primary = AnthropicAIProvider(AnthropicConfig(api_key="...", model="claude-opus-5"))
+primary = Anthropic(AnthropicConfig(api_key="...", model="claude-opus-5"))
 fallback = OpenAIAIProvider(OpenAIConfig(api_key="...", model="gpt-6-sol"))
 
 ai = AIChannel(

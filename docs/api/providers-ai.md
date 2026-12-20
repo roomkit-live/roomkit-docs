@@ -343,6 +343,30 @@ Install with: `pip install roomkit[llamacpp]`
 
 ## Anthropic Provider
 
+For new applications, install `roomkit` and `roomkit-providers>=0.2.0`.
+The native client implements RoomKit's `AIProvider`. Pass it to an
+`AIChannel` and close it when the application has finished using it.
+
+```python
+import os
+
+from roomkit import AIChannel
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
+config = AnthropicConfig(api_key=os.environ["ANTHROPIC_API_KEY"], model="claude-opus-5")
+provider = Anthropic(config)
+channel = AIChannel("assistant", provider=provider)
+```
+
+The native client reads the key and endpoint from the configuration.
+Set `base_url` explicitly when using a gateway. From `roomkit-examples/python`,
+run `uv run --locked --extra providers python -m models.anthropic_ai` with
+`ANTHROPIC_API_KEY` set. For a local demonstration with a simulated Messages
+endpoint and a tool call, run
+`uv run --locked --extra providers python -m agents.providers.anthropic_agent`.
+
+### SDK compatibility
+
 ::: roomkit.providers.anthropic.AnthropicAIProvider
 
 ::: roomkit.providers.anthropic.AnthropicConfig

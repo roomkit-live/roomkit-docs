@@ -15,7 +15,7 @@ import json
 
 from roomkit import ChannelCategory, RoomKit, Tool
 from roomkit.channels import AIChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 
 class GetWeatherTool:
@@ -44,7 +44,7 @@ class GetWeatherTool:
 kit = RoomKit()
 ai = AIChannel(
     "ai-assistant",
-    provider=AnthropicAIProvider(AnthropicConfig(api_key="...", model="claude-opus-5")),
+    provider=Anthropic(AnthropicConfig(api_key="...", model="claude-opus-5")),
     system_prompt="You are a helpful assistant.",
     tools=[GetWeatherTool()],
 )

@@ -53,11 +53,11 @@ tool calls are configured separately.
 
 ```python
 from roomkit import AIProviderReasoningBackend, RealtimeVoiceChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.providers.openai import IntegratorReasoning, OpenAILiveProvider
 
 backend = AIProviderReasoningBackend(
-    AnthropicAIProvider(AnthropicConfig(api_key="sk-ant-...", model="claude-sonnet-5")),
+    Anthropic(AnthropicConfig(api_key="sk-ant-...", model="claude-sonnet-5")),
     system_prompt=BACKEND_INSTRUCTIONS,
     max_tool_rounds=5,          # tool rounds per delegation, the AI channel's loop bound
     spoken_progress=False,      # text before a tool round stays silent context
@@ -91,7 +91,7 @@ from roomkit import Agent, AgentReasoningBackend
 
 reasoner = Agent(
     "flight-desk",
-    provider=AnthropicAIProvider(AnthropicConfig(api_key="sk-ant-...")),
+    provider=Anthropic(AnthropicConfig(api_key="sk-ant-...", model="claude-opus-5")),
     system_prompt=BACKEND_INSTRUCTIONS,
     temperature=0.2,
     max_tool_rounds=8,

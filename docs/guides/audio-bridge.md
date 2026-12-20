@@ -374,7 +374,7 @@ in the same language as the speakers.
 
 ```bash
 DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
-    uv run --locked --extra sip --extra deepgram --extra anthropic python -m telephony.voice_sip_bridge_summary
+    uv run --locked --extra sip --extra deepgram --extra providers python -m telephony.voice_sip_bridge_summary
 ```
 
 ### Bridge + AI Moderator

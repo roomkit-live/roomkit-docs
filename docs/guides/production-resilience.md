@@ -282,7 +282,7 @@ from __future__ import annotations
 from roomkit import RoomKit, RoomTimers
 from roomkit.channels import AIChannel, FallbackRouter, SMSChannel
 from roomkit.models import RateLimit, RetryPolicy
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
 from roomkit.store import PostgresStore
 from roomkit.telemetry import OpenTelemetryProvider
@@ -298,7 +298,7 @@ kit = RoomKit(
 )
 
 # AI with retries, then a fallback
-primary = AnthropicAIProvider(AnthropicConfig(api_key="...", model="claude-opus-5"))
+primary = Anthropic(AnthropicConfig(api_key="...", model="claude-opus-5"))
 fallback = OpenAIAIProvider(OpenAIConfig(api_key="...", model="gpt-6-sol"))
 
 ai = AIChannel(

@@ -149,10 +149,10 @@ from __future__ import annotations
 
 from roomkit.channels import AIChannel
 from roomkit.memory import CompactingMemory, SlidingWindowMemory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 # Use a fast, cheap model for summarization
-summarizer = AnthropicAIProvider(AnthropicConfig(api_key="...", model="claude-haiku-5-5"))
+summarizer = Anthropic(AnthropicConfig(api_key="...", model="claude-haiku-5-5"))
 
 memory = CompactingMemory(
     inner=SlidingWindowMemory(max_events=200),
@@ -207,10 +207,10 @@ ai = AIChannel("ai-assistant", provider=provider, memory=memory)
 ```python
 from roomkit.channels import AIChannel
 from roomkit.memory import SlidingWindowMemory, SummarizingMemory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 # Lightweight model for summaries
-summarizer = AnthropicAIProvider(AnthropicConfig(
+summarizer = Anthropic(AnthropicConfig(
     api_key="...", model="claude-haiku-5-5",
 ))
 

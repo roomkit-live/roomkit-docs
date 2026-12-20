@@ -7,7 +7,9 @@ A pluggable memory backend that controls how conversation history is retrieved f
 ```python
 from roomkit import AIChannel
 from roomkit.memory import SlidingWindowMemory
-from roomkit.providers.anthropic import AnthropicAIProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
+provider = Anthropic(AnthropicConfig(api_key="...", model="claude-opus-5"))
 
 # Default — last 50 events (same as omitting memory entirely)
 ai = AIChannel("ai", provider=provider, max_context_events=50)

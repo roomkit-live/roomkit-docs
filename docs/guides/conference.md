@@ -389,12 +389,12 @@ the STT → LLM → TTS loop:
 
 ```python
 from roomkit.channels import AIChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 conference = ConferenceChannel("conf", backend=backend, stt=stt, tts=tts)
 ai = AIChannel(
     "ai",
-    provider=AnthropicAIProvider(
+    provider=Anthropic(
         AnthropicConfig(api_key=..., model="claude-opus-5")
     ),
     system_prompt="You are the meeting's voice assistant.",

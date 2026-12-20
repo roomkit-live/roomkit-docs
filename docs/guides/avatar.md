@@ -267,8 +267,8 @@ See [`roomkit-examples/python/media/video/avatar_call.py`](https://github.com/ro
 
 ```bash
 # Mock avatar (no GPU)
-uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --image photo.png --size 512x512
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --image photo.png --size 512x512
 
 # MuseTalk (GPU required)
-uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --image photo.png --musetalk ~/MuseTalk --size 300x300
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --image photo.png --musetalk ~/MuseTalk --size 300x300
 ```

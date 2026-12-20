@@ -72,7 +72,7 @@ asyncio.run(main())
 ```
 
 It prints `browser <- Hi! How can I help?`. Replace the mock with
-`AnthropicAIProvider`, `OpenAIAIProvider` or another provider, and the socket
+`Anthropic`, `OpenAIAIProvider` or another provider, and the socket
 with `SMSChannel` or any other channel: the room code does not change.
 
 In a server, the host generates the connection id (a UUID per socket, never
