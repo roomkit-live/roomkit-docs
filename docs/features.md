@@ -1929,7 +1929,7 @@ See `roomkit-examples/python/models/ai_router_local_or_hosted.py`.
 
 #### Local Models with llama.cpp
 
-`pip install roomkit[llamacpp]`, then one line:
+`pip install roomkit "roomkit-providers>=0.2.0"`
 
 ```python
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig

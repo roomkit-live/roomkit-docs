@@ -223,7 +223,7 @@ Models served via Ollama or vLLM (DeepSeek-R1, QwQ, etc.) emit reasoning inside 
 - **History**: the reasoning stays out of the next Chat Completions request (Ollama's native provider sends its API's own `thinking` field). A generic server would read it as text the model said, and its prompt cache would not survive it: measured on a real Qwen, the same conversation processed 137,000 tokens in 116 s with it and 46,000 in 43 s without. It still reaches `AIThinkingPart`, the hooks and `publish_thinking_text`. DeepSeek, [MiniMax](minimax.md) and [Kimi](kimi.md) (`reasoning_content`) and Cerebras (`reasoning`) read it in a field of their own, which their providers send. A server whose documentation asks for its reasoning back in a field (`reasoning_content` on Z.ai's GLM) gets it once `OpenAIConfig(thinking_field="reasoning_content")` names that field: a round or an answer that reasoned carries it there. Nothing is sent unless the field is named, since strict servers refuse a field they do not know
 
 ```python
-from roomkit_providers.llm.vllm import VLLMConfig, VLLM
+from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 provider = VLLM(VLLMConfig(
     base_url="http://localhost:11434/v1",
@@ -236,13 +236,12 @@ ai = AIChannel("ai", provider=provider, thinking_budget=8192)
 
 #### vLLM authentication & native params
 
-`create_vllm_provider` wraps `OpenAIAIProvider` — vLLM's online server *is*
-the OpenAI-compatible API, so this is the canonical integration. Set
+`VLLM` uses the OpenAI-compatible API of the vLLM server. Set
 `api_key` to match `vllm serve --api-key` (sent as `Authorization: Bearer`).
 `headers` adds proxy/non-Bearer headers.
 
 ```python
-provider = create_vllm_provider(VLLMConfig(
+provider = VLLM(VLLMConfig(
     base_url="http://gpu-server:8000/v1",
     model="meta-llama/Llama-3.1-8B-Instruct",
     api_key="token-abc123",                  # vllm serve --api-key token-abc123
@@ -273,7 +272,7 @@ asks for `presence_penalty=1.5` in non-thinking mode, and the failure that
 setting addresses is degenerate repetition:
 
 ```python
-provider = create_vllm_provider(VLLMConfig(
+provider = VLLM(VLLMConfig(
     model="Qwen/Qwen3-8B",
     enable_thinking=False,
     presence_penalty=1.5,   # Qwen3's own guidance for non-thinking mode
@@ -293,7 +292,7 @@ those template kwargs, so a thinking model can be told to answer directly
 without hand-writing `extra_body`:
 
 ```python
-provider = create_vllm_provider(VLLMConfig(
+provider = VLLM(VLLMConfig(
     model="Qwen/Qwen3-8B",
     enable_thinking=False,     # → chat_template_kwargs
 ))
@@ -312,7 +311,7 @@ configured `reasoning_effort` it says nothing about.
 
 #### Native Ollama provider & authentication
 
-For Ollama specifically, prefer the native `OllamaAIProvider`. It calls
+For Ollama specifically, prefer the native `Ollama`. It calls
 `/api/chat` directly, so the `think` parameter and the streamed `thinking`
 field work without `<think>` tag parsing.
 
@@ -320,8 +319,7 @@ To reach a protected endpoint — Ollama Cloud/Turbo, or a self-hosted server
 behind a reverse proxy — set `api_key`; it is sent as
 `Authorization: Bearer <key>`. Use `headers` for extra proxy headers or a
 non-Bearer scheme (`api_key` wins over an `Authorization` entry in `headers`).
-When `api_key` is `None`, the SDK still falls back to the `OLLAMA_API_KEY`
-environment variable.
+For a host that uses `OLLAMA_API_KEY`, pass its value to `api_key` explicitly.
 
 ```python
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
@@ -344,7 +342,7 @@ turn setting, set on the `AIChannel` (or per room, per turn) like on every
 provider.
 
 ```python
-provider = OllamaAIProvider(OllamaConfig(
+provider = Ollama(OllamaConfig(
     model="llama3.2",
     num_ctx=8192,
     top_p=0.9,
@@ -361,7 +359,7 @@ malformed duration.
 
 ### Gemini (thought summaries + thought signatures)
 
-`GeminiAIProvider` streams thought summaries: the parts Gemini flags
+`Gemini` streams thought summaries: the parts Gemini flags
 `thought=True` surface as `StreamThinkingDelta`, everything else as
 `StreamTextDelta`. Gemini takes a thinking level or a token budget, never both,
 and the turn outranks the configuration on what it states:
