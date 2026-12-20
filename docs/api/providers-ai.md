@@ -2,7 +2,7 @@
 
 ## Native chat clients
 
-Install both packages with `pip install roomkit "roomkit-providers>=0.3.0"`.
+Install both packages with `pip install roomkit "roomkit-providers>=0.3.1"`.
 The clients implement `AIProvider`. Import a client and its configuration
 from the same module, for example `OpenAI` and `OpenAIConfig`. The client
 also accepts the matching RoomKit configuration when migrating an existing app.
@@ -48,10 +48,13 @@ connections.
 ### Keeping SDK imports
 
 The constructors in the first column accept the same RoomKit configuration
-objects as before. With `roomkit-providers>=0.3.0`, the Ollama constructor
-always uses the native client, even if `ollama` is installed. The other
-constructors use the native client if their vendor SDK is absent. For example,
-this code works without the `openai` package.
+objects as before. The SDK on `main` always routes Mistral and Ollama to
+the native clients, even when `mistralai` or `ollama` is installed. On
+RoomKit 0.126.0, use the direct imports in the table to select the native
+clients.
+
+The other constructors use the native client if their vendor SDK is absent.
+For example, this code works without the `openai` package.
 
 ```python
 import os
@@ -616,19 +619,26 @@ See `roomkit-examples/python/models/cerebras_ai.py` for a complete conversation.
 
 ::: roomkit.providers.mistral.MistralConfig
 
-### Usage
+With the SDK on `main`, install `roomkit[mistral]` for chat. This extra pulls in
+`roomkit-providers>=0.3.1`. If you previously used `roomkit[providers]`
+or `roomkit[all]`, add the Mistral extra explicitly. Install `mistralai`
+separately if your own application imports it. Voxtral speech uses
+`roomkit[mistral-voice]` independently.
 
 ```python
-from roomkit.providers.mistral import MistralAIProvider, MistralConfig
-from roomkit.channels import AIChannel
+import os
 
-config = MistralConfig(api_key="your-api-key")
-provider = MistralAIProvider(config)
+from roomkit import AIChannel
+from roomkit_providers.llm.mistral import Mistral, MistralConfig
 
-ai_channel = AIChannel("ai", provider=provider)
+config = MistralConfig(api_key=os.environ["MISTRAL_API_KEY"])
+ai_channel = AIChannel("ai", provider=Mistral(config))
 ```
 
-Install with: `pip install roomkit[mistral]`
+Existing applications can keep importing `MistralAIProvider` and
+`MistralConfig` from `roomkit.providers.mistral`. The offline
+`MistralAIProvider.available_models()` catalog works without the native
+package. A failed live `list_models()` call raises `ProviderError`.
 
 ## Azure Provider
 
@@ -668,7 +678,7 @@ for thinking, authentication, and sampling options (`temperature`, `num_ctx`,
 
 ### Usage
 
-Run `pip install "roomkit[ollama]"` to include the native client. When
+With the SDK on `main`, run `pip install "roomkit[ollama]"` for the native client. When
 upgrading from `roomkit[providers]` or `roomkit[all]`, add the Ollama extra
 explicitly. For a new application, use the provider package directly.
 
