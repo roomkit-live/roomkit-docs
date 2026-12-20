@@ -13,7 +13,8 @@ serializes the whole `RoomEvent` to JSON before contacting the mail service.
 For example, raw binary data in `SystemContent.data` can prevent delivery
 even when the body is plain text. Keep application objects outside the event
 and use a `MediaContent` data URI for an attachment. The SDK compatibility
-classes above pass only the fields needed to render the email.
+classes above omit application metadata and content fields that the email
+renderer ignores.
 
 ## Elastic Email
 
