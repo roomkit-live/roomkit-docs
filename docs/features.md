@@ -1929,7 +1929,7 @@ See `roomkit-examples/python/models/ai_router_local_or_hosted.py`.
 
 #### Local Models with llama.cpp
 
-`pip install roomkit "roomkit-providers>=0.2.0"`
+`pip install roomkit "roomkit-providers>=0.6.0"`
 
 ```python
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
@@ -2038,7 +2038,7 @@ reflects your own account — entitlements, regional availability, whichever
 weights someone pulled onto a local server:
 
 ```python
-provider = OpenAIAIProvider(OpenAIConfig(api_key="sk-...", model="gpt-5.6-sol"))
+provider = OpenAI(OpenAIConfig(api_key="sk-...", model="gpt-5.6-sol"))
 for model in await provider.list_models():
     print(model.id, model.display_name, model.context_window, model.supports_vision)
 ```
@@ -2050,7 +2050,7 @@ cannot await one.
 
 ```python
 # Offline metadata: a classmethod, so no API key, network, or SDK needed.
-OpenAIAIProvider.available_models()
+OpenAI.available_models()
 ```
 
 Read it that way and its limits stop being surprising. A lineup turns over
@@ -3604,7 +3604,7 @@ The `WebSocketChannel` is the only transport channel with a dedicated class (not
 
 ### SMS Channel
 
-Install `roomkit-providers>=0.2.0` for Twilio, Telnyx, Sinch and VoiceMeUp. The SDK supplies the channel and its 1600-character limit.
+Install `roomkit-providers>=0.6.0` for Twilio, Telnyx, Sinch and VoiceMeUp. The SDK supplies the channel and its 1600-character limit.
 
 ```python
 from roomkit import SMSChannel
@@ -3655,14 +3655,14 @@ RoomKit supports MMS (Multimedia Messaging Service) through SMS providers. When 
 | Twilio | Single webhook with all media URLs |
 | Sinch | Single webhook with media array |
 | Telnyx | Single webhook with media array |
-| VoiceMeUp | **Split webhooks** - automatic aggregation in `VoiceMeUpSMSProvider.parse_inbound()` |
+| VoiceMeUp | **Split webhooks** - automatic aggregation in `VoiceMeUpSMS.parse_inbound()` |
 
-**VoiceMeUp MMS handling**: VoiceMeUp sends MMS as two separate webhooks (text + metadata, then image). `VoiceMeUpSMSProvider.parse_inbound()` buffers and merges them into a single event:
+**VoiceMeUp MMS handling**: VoiceMeUp sends MMS as two separate webhooks (text + metadata, then image). `VoiceMeUpSMS.parse_inbound()` buffers and merges them into a single event:
 
 ```python
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
-voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 # Configure timeout for split MMS aggregation
 async def handle_orphaned_mms(message):
@@ -3748,7 +3748,7 @@ pass your provider to the same channel factory. See the
 
 ### RCS Channel
 
-Install `roomkit-providers>=0.2.0` for [RCS delivery and webhooks](api/providers-rcs.md).
+Install `roomkit-providers>=0.6.0` for [RCS delivery and webhooks](api/providers-rcs.md).
 
 ```python
 from roomkit import RCSChannel
@@ -3785,7 +3785,7 @@ if await provider.check_capability("+15551234567"):
 
 ### Email Channel
 
-For SendGrid or Elastic Email, install `roomkit-providers>=0.2.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
+For SendGrid or Elastic Email, install `roomkit-providers>=0.6.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
 
 ```python
 from roomkit import EmailChannel
@@ -3814,7 +3814,7 @@ Elastic Email attaches a `data:` picture as any other file, shown in no body, si
 
 ### Messenger Channel
 
-Install `roomkit-providers>=0.2.0` for Facebook Messenger. The [Messenger guide](api/providers-messenger.md) covers webhook signatures, batch handling and existing SDK imports.
+Install `roomkit-providers>=0.6.0` for Facebook Messenger. The [Messenger guide](api/providers-messenger.md) covers webhook signatures, batch handling and existing SDK imports.
 
 ```python
 from roomkit import MessengerChannel
@@ -3848,7 +3848,7 @@ Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stor
 
 ### Telegram Channel
 
-Install `roomkit-providers>=0.2.0` for [Telegram delivery and webhook parsing](api/providers-telegram.md).
+Install `roomkit-providers>=0.6.0` for [Telegram delivery and webhook parsing](api/providers-telegram.md).
 The SDK also accepts `pip install "roomkit[telegram]"`.
 
 ```python
@@ -3918,7 +3918,7 @@ precedes the mention. See the
 
 `DiscordGateway` receives messages over a persistent WebSocket. `DiscordBot`
 uses the same session to send replies and reactions over the REST API.
-Install `roomkit[discord]` or add `roomkit-providers>=0.2.0` to your RoomKit application.
+Install `roomkit[discord]` or add `roomkit-providers>=0.6.0` to your RoomKit application.
 
 Recreate the gateway and bot together after changing the token or intents. Restarting the same gateway reuses its original settings.
 
@@ -3958,12 +3958,11 @@ inbound and publishes outbound over the relay's HTTP bridge, so it is wired as a
 
 ```python
 from roomkit import BuzzChannel
-from roomkit.providers.buzz import BuzzConfig, BuzzProvider
-from roomkit.sources import BuzzRelaySource
+from roomkit_providers.buzz.relay import Buzz, BuzzConfig, BuzzRelay
 
 config = BuzzConfig.from_env()
-source = BuzzRelaySource(config, "buzz-main", relay_channel_id="<channel-uuid>")
-provider = BuzzProvider(source)
+source = BuzzRelay(config, "buzz-main", relay_channel_id="<channel-uuid>")
+provider = Buzz(source)
 
 kit.register_channel(BuzzChannel("buzz-main", provider=provider))
 await kit.attach_source("buzz-main", source)
@@ -3993,19 +3992,19 @@ graceful exit path (`kit.close()`) for every stop cause.
 `BUZZ_RELAY_URL` / `BUZZ_AUTH_TAG` triplet, so the same script deploys under
 any launcher.
 
-For messaging, install `roomkit-providers>=0.5.0`. Invite helpers and voice huddles use `roomkit[buzz]`. See the
+For messaging, install `roomkit-providers>=0.6.0`. Invite helpers and voice huddles use `roomkit[buzz]`. See the
 [Buzz (Nostr) guide](guides/buzz.md).
 
 ### WhatsApp Channel
 
-The SDK's Twilio WhatsApp adapter uses the same native Messages client as SMS. Install `roomkit-providers>=0.2.0` before creating this provider.
+Twilio WhatsApp uses the same native Messages client as SMS. Install `roomkit-providers>=0.6.0` before creating this provider.
 
 ```python
 from roomkit import WhatsAppChannel
-from roomkit.providers.twilio import TwilioConfig, TwilioWhatsAppProvider
+from roomkit_providers.whatsapp.twilio import TwilioConfig, TwilioWhatsApp
 
 config = TwilioConfig(account_sid="AC...", auth_token="...", from_number="+15145551234")
-wa = WhatsAppChannel("wa-channel", provider=TwilioWhatsAppProvider(config))
+wa = WhatsAppChannel("wa-channel", provider=TwilioWhatsApp(config))
 ```
 
 Recipient phone read from `binding.metadata["phone_number"]`, in E.164; the
@@ -4016,7 +4015,7 @@ tells a WhatsApp message from an SMS. A message outside WhatsApp's 24-hour
 customer service window needs an approved template; Twilio refuses a free-form
 one, and the refusal comes back as a failed result. Max message length: 4096
 characters; a media's caption: 1024 (`caption_max_length`). Twilio takes 1600
-characters of a body: `TwilioWhatsAppProvider` cuts a longer text to 1600, with
+characters of a body: `TwilioWhatsApp` cuts a longer text to 1600, with
 RFC §6.6's `...`. A WhatsApp Cloud API (Meta) provider is not available yet;
 `WhatsAppPersonalChannel` covers a personal account. Example:
 `roomkit-examples/python/messaging/twilio_whatsapp.py`.
@@ -4027,14 +4026,13 @@ text, typing and reply buttons. Edits and deletes use the text fallback.
 
 ### HTTP Webhook Channel
 
-Install `roomkit-providers>=0.2.0` for outbound delivery and inbound parsing.
+Install `roomkit-providers>=0.6.0` for outbound delivery and inbound parsing.
 The SDK still supplies the channel, `HTTPProvider` and `MockHTTPProvider`.
-Existing imports from `roomkit.providers.http` remain available.
+The legacy client and parser imports now warn about their future removal.
 
 ```python
 from roomkit import HTTPChannel
-from roomkit.providers.http import parse_http_webhook
-from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
 
 config = HTTPProviderConfig(webhook_url="https://api.example.com/messages")
 http = HTTPChannel("webhook", provider=WebhookHTTP(config))
@@ -4043,22 +4041,22 @@ http = HTTPChannel("webhook", provider=WebhookHTTP(config))
 Attach the channel with `metadata={"recipient_id": "user-123"}`. Authenticate
 incoming requests in your application before calling
 `parse_http_webhook(payload, channel_id="webhook")`. The parser does not
-authenticate the sender. Use the SDK reader with the 0.2.0 wheel to keep
-large integers exact in metadata and the original request. Recreate the
+authenticate the sender. The native reader preserves large integer identifiers
+in metadata and the original request. Recreate the
 provider after changing its endpoint or credentials.
 
 The configuration rejects private, loopback, link-local, reserved and
 multicast addresses. DNS can change after validation. To check the address
-at connection time, keep the SDK adapter and supply your own
+at connection time, pass the native client a trusted
 `httpx2.AsyncBaseTransport`. This also works with `httpx2.MockTransport`
-in tests. Every POST then goes through that transport. A transport built
+in tests. All requests use this transport and redirects are disabled. A transport built
 on `httpx` raises `TypeError`.
 
 ```python
-from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP
 
 config = HTTPProviderConfig(webhook_url="https://api.example.com/messages")
-provider = WebhookHTTPProvider(config, transport=my_transport)
+provider = WebhookHTTP(config, transport=my_transport)
 ```
 
 Override `build_payload(event, to, text)` to change the request body and
@@ -4625,14 +4623,14 @@ Real-time video capture and AI-powered frame analysis:
 
 ```python
 from roomkit import VideoChannel
-from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider
+from roomkit_providers.vision.gemini import GeminiVisionConfig, GeminiVision
 from roomkit.video.backends import LocalVideoBackend
 
 # Webcam backend
 backend = LocalVideoBackend(device=0, fps=15)
 
 # Vision AI (Gemini, Ollama, or OpenAI)
-vision = GeminiVisionProvider(GeminiVisionConfig(api_key="..."))
+vision = GeminiVision(GeminiVisionConfig(api_key="..."))
 
 # Channel with periodic analysis
 video = VideoChannel("video", backend=backend, vision=vision, vision_interval_ms=3000)
@@ -5649,7 +5647,7 @@ External systems deliver text messages to RoomKit via `process_inbound()`:
 
 ```python
 async def handle_verified_sms(payload: dict):
-    """Use the configured VoiceMeUpSMSProvider after authenticating the request."""
+    """Use the configured VoiceMeUpSMS after authenticating the request."""
     message = voicemeup.parse_inbound(payload, channel_id="sms")
     if message:
         result = await kit.process_inbound(message)
@@ -5731,7 +5729,7 @@ Built-in webhook parsers for provider-specific payloads:
 - `parse_telnyx_rcs_webhook()` -- Telnyx RCS webhooks
 - `parse_twilio_webhook()` -- Twilio SMS webhooks (form-encoded)
 - `parse_twilio_rcs_webhook()` -- Twilio RCS webhooks
-- `VoiceMeUpSMSProvider.parse_inbound()` -- VoiceMeUp SMS webhooks (with MMS aggregation)
+- `VoiceMeUpSMS.parse_inbound()` -- VoiceMeUp SMS webhooks (with MMS aggregation)
 - `parse_messenger_webhook()` -- Facebook Messenger webhooks
 - `parse_teams_webhook()` -- Microsoft Teams Bot Framework Activities (messages)
 - `parse_teams_activity()` -- Microsoft Teams Activity metadata extraction (all types)

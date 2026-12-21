@@ -7,7 +7,8 @@ generated text (RFC §6.8). You ask your questions together, in one call, and
 compose the answers in code, where each judgment stays visible and measurable.
 
 ```python
-from roomkit import ChoiceQuestion, JevClassifier, ScoreQuestion, YesNoQuestion
+from roomkit import ChoiceQuestion, ScoreQuestion, YesNoQuestion
+from roomkit_providers.classifiers.jev import JevClassifier
 
 questions = {
     "addressee": ChoiceQuestion(
@@ -87,7 +88,7 @@ what a failure means; a speak policy, for instance, lets the agent speak.
 
 ## Native decision clients
 
-The examples use `roomkit-providers>=0.5.0` for live decisions. The question
+The examples use `roomkit-providers>=0.6.0` for live decisions. The question
 and answer types still come from `roomkit`. Choose a client by setting
 `CLASSIFIER` and running the meeting example with `--extra providers`.
 
@@ -108,7 +109,7 @@ asks the native Anthropic chat client for a structured response.
 ## Implementations
 
 On the RoomKit development branch, the SDK imports for Jev, OpenAI,
-Gemini and remote System One use `roomkit-providers>=0.5.0` by default.
+Gemini and remote System One use `roomkit-providers>=0.6.0` by default.
 Call `await classifier.close()` when finished. If you pass your own
 Python SDK client with `client=`, you keep ownership of its configuration
 and lifecycle. Close that client yourself.
@@ -165,7 +166,7 @@ five turns, d1 takes the expected decision every time, twice for another
 reason. Measure a model on your own turns before you rely on it.
 
 ```python
-from roomkit import SystemOneClassifier
+from roomkit_providers.classifiers.system_one import SystemOneClassifier
 
 local = SystemOneClassifier("http://localhost:11434", model="d3:2b")
 proxy = SystemOneClassifier("http://localhost:4000", model="jev", api_key="sk-...")
@@ -176,7 +177,7 @@ own TypeSafe client instead, omitting the model uses its default.
 
 **`LlamaCppClassifier`** runs a decision model through the same managed
 server as [llama.cpp chat](llamacpp.md). Install
-`pip install roomkit "roomkit-providers>=0.5.0"` and use the native client.
+`pip install roomkit "roomkit-providers>=0.6.0"` and use the native client.
 
 ```python
 from roomkit_providers.classifiers.llamacpp import LlamaCppClassifier

@@ -57,8 +57,8 @@ Vision providers analyze video frames and return text descriptions, OCR results,
 
 | Provider | API | Install |
 |----------|-----|---------|
-| `GeminiVision` | Google Gemini | `roomkit-providers>=0.5.0` |
-| `OpenAIVision` | OpenAI / Ollama / vLLM | `roomkit-providers>=0.5.0` |
+| `GeminiVision` | Google Gemini | `roomkit-providers>=0.6.0` |
+| `OpenAIVision` | OpenAI / Ollama / vLLM | `roomkit-providers>=0.6.0` |
 | `MockVisionProvider` | Testing | Built-in |
 
 Vision results are delivered through the `ON_VISION_RESULT` hook, and every AI channel of the room reads the latest one in its turn's notes, as a `<vision>` block (RFC §12.8.7), with no wiring:

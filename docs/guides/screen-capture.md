@@ -24,7 +24,7 @@ Screen (mss)
 pip install roomkit[screen-capture]    # mss
 
 # Gemini, OpenAI and compatible vision endpoints
-pip install "roomkit-providers>=0.5.0"
+pip install "roomkit-providers>=0.6.0"
 ```
 
 ## Quick Start

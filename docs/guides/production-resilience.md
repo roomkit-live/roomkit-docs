@@ -138,7 +138,7 @@ client still on httpx, or the SDK's own where the SDK runs on httpx2: the
 ```python
 from __future__ import annotations
 
-from roomkit.providers.polargrid import PolarGridConfig
+from roomkit_providers.llm.polargrid import PolarGridConfig
 
 config = PolarGridConfig(
     api_key="pg_...",

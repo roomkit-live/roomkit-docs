@@ -1,31 +1,24 @@
 # MiniMax Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.5.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.minimax import MiniMax, MiniMaxConfig
-```
-
 Run `uv run --locked --extra providers python -m models.minimax_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-On the SDK’s `main` branch, the existing imports below use the same native client.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
-[MiniMax](https://platform.minimax.io) serves `MiniMax-M3.1-Flash` and `MiniMax-M3`, and publishes its weights, behind an OpenAI-compatible Chat Completions API. RoomKit's provider is a thin subclass of `OpenAIAIProvider`. Its reason to exist is a model's reasoning: MiniMax asks for it back in a tool loop, and RoomKit sends none to a generic server.
+[MiniMax](https://platform.minimax.io) serves `MiniMax-M3.1-Flash` and `MiniMax-M3`, and publishes its weights, behind an OpenAI-compatible Chat Completions API. The native client handles reasoning during tool calls. MiniMax asks for it back in a tool loop, and RoomKit sends none to a generic server.
 
 ## Install
 
 ```bash
-pip install roomkit[minimax]
+python -m pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.minimax import MiniMaxAIProvider, MiniMaxConfig
+from roomkit_providers.llm.minimax import MiniMax, MiniMaxConfig
 
-provider = MiniMaxAIProvider(
+provider = MiniMax(
     MiniMaxConfig(
         api_key="...",               # from https://platform.minimax.io
         model="MiniMax-M3.1-Flash",  # or MiniMax-M3
@@ -43,21 +36,21 @@ See `roomkit-examples/python/models/minimax_ai.py` for a turn with a tool, then 
 The class is the choice, whatever the URL. A model served by a vLLM, a llama.cpp or a gateway gets its reasoning back the same way:
 
 ```python
-provider = MiniMaxAIProvider(
+provider = MiniMax(
     MiniMaxConfig(api_key="unused", base_url="http://gpu:8000/v1", model="MiniMaxAI/MiniMax-M3")
 )
 ```
 
-`OpenAIAIProvider` on that URL sends no reasoning, and has no setting for it. Run the server with its MiniMax reasoning parser, or the model's reasoning stays in its answer.
+`OpenAI` on that URL sends no reasoning, and has no setting for it. Run the server with its MiniMax reasoning parser, or the model's reasoning stays in its answer.
 
 ## What goes back
 
 A tool round of a turn, with this provider and with a generic one:
 
 ```python
-# MiniMaxAIProvider
+# MiniMax
 {"role": "assistant", "content": "Looking.", "reasoning_content": "Why.", "tool_calls": [...]}
-# OpenAIAIProvider
+# OpenAI
 {"role": "assistant", "content": "Looking.", "tool_calls": [...]}
 ```
 

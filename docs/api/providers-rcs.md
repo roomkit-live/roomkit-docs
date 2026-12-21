@@ -1,6 +1,6 @@
 # RCS Providers
 
-Install `pip install "roomkit-providers>=0.2.0"` for delivery, webhook parsing
+Install `pip install "roomkit-providers>=0.6.0"` for delivery, webhook parsing
 and signature verification. The SDK provides `RCSChannel`, `RCSProvider`,
 `MockRCSProvider` and configuration validation without the native package.
 

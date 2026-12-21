@@ -105,7 +105,8 @@ it is "Customers are writing to support, what are they saying?". A
 that none does (RFC §19.7.5 rule 18):
 
 ```python
-from roomkit import Agent, ClassifierDispatchPolicy, Discussion, JevClassifier
+from roomkit import Agent, ClassifierDispatchPolicy, Discussion
+from roomkit_providers.classifiers.jev import JevClassifier
 
 team = [
     Agent("investigator", provider=..., name="Investigator",

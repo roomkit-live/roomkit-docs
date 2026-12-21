@@ -24,7 +24,7 @@ pip install roomkit
 pip install roomkit[local-video]    # opencv-python-headless
 
 # Gemini, OpenAI and compatible vision endpoints
-pip install "roomkit-providers>=0.5.0"
+pip install "roomkit-providers>=0.6.0"
 ```
 
 ## Quick Start
@@ -102,8 +102,8 @@ Analyzes video frames and returns structured descriptions. Three implementations
 
 | Provider | Backend | Install |
 |----------|---------|---------|
-| `GeminiVision` | Google Gemini 3.8 Flash | `roomkit-providers>=0.5.0` |
-| `OpenAIVision` | OpenAI, Ollama, vLLM | `roomkit-providers>=0.5.0` |
+| `GeminiVision` | Google Gemini 3.8 Flash | `roomkit-providers>=0.6.0` |
+| `OpenAIVision` | OpenAI, Ollama, vLLM | `roomkit-providers>=0.6.0` |
 | `MockVisionProvider` | Unit tests | Built-in |
 
 #### Gemini (recommended for speed)

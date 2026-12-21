@@ -12,7 +12,7 @@ the conversation to a room.
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.5.0"
+pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 For a new key that still needs an invite, install `roomkit[buzz]` for the
@@ -165,7 +165,7 @@ Two pieces bridge huddles to RoomKit's realtime voice stack:
 
 ```python
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.buzz import BuzzConfig
+from roomkit_providers.buzz.relay import BuzzConfig
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.backends import BuzzHuddleBackend, BuzzHuddleWatcher
 

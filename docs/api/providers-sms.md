@@ -1,13 +1,12 @@
 # SMS Providers
 
-Install `pip install "roomkit-providers>=0.2.0"` for SMS and MMS delivery,
+Install `pip install "roomkit-providers>=0.6.0"` for SMS and MMS delivery,
 webhook parsing and verification. The SDK alone provides `SMSChannel`,
 `SMSProvider`, `MockSMSProvider`, phone utilities and configuration validation.
 Twilio WhatsApp and both RCS providers use the same optional package.
 
 Existing imports such as `roomkit.providers.twilio.TwilioSMSProvider` and
-`roomkit.providers.sms.extract_sms_meta` continue to work with the package
-installed. A provider reads its settings at construction. Recreate it after
+`roomkit.providers.sms.extract_sms_meta` remain available during migration and warn about their future removal. A provider reads its settings at construction. Recreate it after
 rotating credentials. The direct imports below serialize the entire event
 to JSON. Keep application objects and binary metadata outside those events.
 
@@ -18,10 +17,10 @@ Authenticate the request before decoding it. The SDK adapter protects split MMS 
 ```python
 from roomkit import RoomKit
 from roomkit_providers.sms import extract_sms_meta
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
 kit = RoomKit()
-voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 async def handle_verified_sms(provider: str, payload: dict):
     channel_id = f"sms-{provider}"
@@ -160,15 +159,15 @@ Both webhooks have **different `sms_hash` values**, making correlation non-trivi
 
 ### Automatic MMS Aggregation
 
-`VoiceMeUpSMSProvider.parse_inbound()` handles MMS aggregation, in a buffer of
+`VoiceMeUpSMS.parse_inbound()` handles MMS aggregation, in a buffer of
 its own per provider instance. When the first webhook arrives (text + `.mms.html`), it buffers the message and returns `None`. When the second webhook arrives (image), it merges them and returns a complete `InboundMessage`.
 
 **Usage example**:
 
 ```python
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
-voicemeup = VoiceMeUpSMSProvider(VoiceMeUpConfig(...))
+voicemeup = VoiceMeUpSMS(VoiceMeUpConfig(...))
 
 # Optional: configure timeout behavior (default: 5s)
 voicemeup.configure_mms(

@@ -1,6 +1,6 @@
 # Teams Providers
 
-Install `roomkit[teams]` or add `roomkit-providers>=0.2.0` to your RoomKit application.
+Install `roomkit[teams]` or add `roomkit-providers>=0.6.0` to your RoomKit application.
 Existing imports of `roomkit.providers.teams.BotFrameworkTeamsProvider` use the same native connector.
 The SDK provides the channel, conversation store, member type and mock. Applications using
 `roomkit[all]` or `roomkit[providers]` must install the client explicitly.

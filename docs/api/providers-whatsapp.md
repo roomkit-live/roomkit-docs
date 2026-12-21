@@ -1,6 +1,22 @@
 # WhatsApp Providers
 
-## Business API (Webhook-based)
+## Twilio WhatsApp
+
+Install `roomkit-providers>=0.6.0`. The Messages API supports sending through
+a WhatsApp-enabled sender or a messaging service.
+
+```python
+from roomkit import WhatsAppChannel
+from roomkit_providers.whatsapp.twilio import TwilioConfig, TwilioWhatsApp
+
+def business_channel(config: TwilioConfig) -> WhatsAppChannel:
+    return WhatsAppChannel("business", provider=TwilioWhatsApp(config))
+```
+
+Verify the inbound signature with the URL Twilio called, then use
+`parse_twilio_whatsapp_webhook(payload, channel_id="business")` from the same
+module. For SMS and WhatsApp on one number, select the channel by the
+`whatsapp:` prefix on the verified sender.
 
 ::: roomkit.providers.whatsapp.WhatsAppProvider
 
@@ -11,10 +27,10 @@
 Use a test account. This unofficial client may trigger account restrictions.
 The [Twilio WhatsApp channel](../features.md#whatsapp-channel) uses a separate transport.
 
-Install `pip install roomkit "roomkit-providers>=0.5.0"`. The classes below
+Install `pip install roomkit "roomkit-providers>=0.6.0"`. The classes below
 come from the native package. On the RoomKit development branch, the public
 imports `roomkit.sources.WhatsAppPersonalSourceProvider` and
-`roomkit.providers.whatsapp.WhatsAppPersonalProvider` resolve to the same classes.
+`roomkit.providers.whatsapp.WhatsAppPersonalProvider` resolve to the same classes and warn about their future removal.
 
 ### Moving from Neonize
 

@@ -1,31 +1,24 @@
 # PolarGrid Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.5.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.polargrid import PolarGrid, PolarGridConfig
-```
-
 Run `uv run --locked --extra providers python -m models.polargrid_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-On the SDK’s `main` branch, the existing imports below use the same native client.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
 [PolarGrid](https://polargrid.ai) is a Canadian-hosted inference network with regional edges in **Toronto**, **Vancouver**, and **Montreal**. Use it when data residency on Canadian soil matters. It serves OpenAI-shaped chat completions with streaming and tool / function calling; voice is limited (see below).
 
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.5.0"
+pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.polargrid import PolarGridAIProvider, PolarGridConfig
+from roomkit_providers.llm.polargrid import PolarGrid, PolarGridConfig
 
-provider = PolarGridAIProvider(
+provider = PolarGrid(
     PolarGridConfig(
         api_key="pg_...",          # from the PolarGrid Console
         model="qwen-3.8-27b",      # default; qwen-3.6-35b-a3b on yul-02
@@ -75,10 +68,10 @@ The auto-routing path is convenient for development but **pin a region in produc
 `available_regions()` is the curated, offline catalog of all PolarGrid edges (id, name, location); `connected_region()` reports the edge a provider is actually routed to. Both return `PolarGridRegion`, and `location` carries the **Canada / US** split that matters for residency:
 
 ```python
-from roomkit.providers.polargrid import PolarGridAIProvider
+from roomkit_providers.llm.polargrid import PolarGrid
 
 # All edges, filtered to the Canadian ones (Law 25 / PIPEDA).
-canadian = [r for r in PolarGridAIProvider.available_regions()
+canadian = [r for r in PolarGrid.available_regions()
             if (r.location or "").startswith("Canada")]
 # → yto-01 Toronto, yul-01 Montreal, yul-02 Montreal 02 (pilot), yvr-02 Vancouver
 
@@ -105,11 +98,11 @@ Like every RoomKit AI provider, PolarGrid exposes two discovery entry points ret
 
 ```python
 # Curated, offline catalog — a classmethod, no API key or network.
-for m in PolarGridAIProvider.available_models():
+for m in PolarGrid.available_models():
     print(m.id, m.display_name, m.capabilities)
 
 # Live query against the connected edge (region-specific).
-provider = PolarGridAIProvider(PolarGridConfig(api_key="pg_...", region="yul-01"))
+provider = PolarGrid(PolarGridConfig(api_key="pg_...", region="yul-01"))
 for m in await provider.list_models():
     print(m.id)
 ```

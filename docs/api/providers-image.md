@@ -31,7 +31,7 @@ it transcribes through Deepgram.
 
 ## Vendor implementations
 
-Install `roomkit-providers>=0.5.0` for the six [native clients](../guides/image-generation.md#providers).
+Install `roomkit-providers>=0.6.0` for the six [native clients](../guides/image-generation.md#providers).
 On the SDK's main branch, the constructors below delegate to those clients.
 Existing applications can keep their imports and configuration classes.
 On RoomKit 0.126.0, import directly from `roomkit_providers.image` submodules

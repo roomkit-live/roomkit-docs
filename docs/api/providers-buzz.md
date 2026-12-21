@@ -1,6 +1,6 @@
 # Buzz Provider
 
-Install `roomkit-providers>=0.5.0` to run the [Buzz relay examples](../guides/buzz.md).
+Install `roomkit-providers>=0.6.0` to run the [Buzz relay examples](../guides/buzz.md).
 The SDK on `main` re-exports the native pair. A relay and its provider
 share one identity. Use the provider for outbound messages and reactions.
 The source no longer exposes a BuzzKit client.

@@ -74,6 +74,7 @@ nav:
   - AI Assistant Integration: ai-integration.md
   - MCP Integration: mcp.md
   - Guides:
+      - Migrate Python Providers: guides/migrating-providers.md
       - Voice:
           - Voice Interruption & Barge-In: guides/voice-interruption.md
           - Audio Pipeline Stages: guides/audio-pipeline-stages.md

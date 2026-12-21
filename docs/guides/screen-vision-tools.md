@@ -26,7 +26,7 @@ pip install roomkit[screen-capture]    # mss (screenshot)
 pip install roomkit[local-video]       # opencv-python-headless
 
 # Gemini, OpenAI and compatible vision endpoints
-pip install "roomkit-providers>=0.5.0"
+pip install "roomkit-providers>=0.6.0"
 ```
 
 ## Available Tools
@@ -345,9 +345,9 @@ All screen and webcam tools accept any `VisionProvider`. Pick one based on your 
 
 | Provider | Install | Best for |
 |----------|---------|----------|
-| `GeminiVision` | `roomkit-providers>=0.5.0` | Fast cloud analysis, good OCR |
-| `OpenAIVision` | `roomkit-providers>=0.5.0` | GPT-6.2 Sol quality, broad compatibility |
-| `OpenAIVision` (Ollama) | `roomkit-providers>=0.5.0` | Local/private, no API key needed |
+| `GeminiVision` | `roomkit-providers>=0.6.0` | Fast cloud analysis, good OCR |
+| `OpenAIVision` | `roomkit-providers>=0.6.0` | GPT-6.2 Sol quality, broad compatibility |
+| `OpenAIVision` (Ollama) | `roomkit-providers>=0.6.0` | Local/private, no API key needed |
 | `MockVisionProvider` | built-in | Testing without API calls |
 
 ```python
