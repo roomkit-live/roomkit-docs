@@ -341,14 +341,17 @@ bumps the room counters in a single transaction, backed by a
 `UNIQUE(room_id, index)` constraint — so a misconfigured lock surfaces as a loud
 constraint error, never silent corruption.
 
-To back the lock with another system (Redis, etcd, …), implement
-`RoomLockManager` yourself — but keep the same guarantees: a **stable** key, and
-lock/unlock on the **same** connection.
+To use another backend, implement `RoomLockManager`. Use a stable key
+and release the lock on the same connection that acquired it. Pass the
+backend's context manager to `track_host_room_lock` before entering it.
+A call into RoomKit for the same room and manager can then reuse the
+lock without waiting for itself.
 
 ```python
 from contextlib import asynccontextmanager
 
-from roomkit import RoomLockManager
+from roomkit import RoomLockManager, track_host_room_lock
+
 
 class RedisLockManager(RoomLockManager):
     def __init__(self, redis_client):
@@ -356,9 +359,14 @@ class RedisLockManager(RoomLockManager):
 
     @asynccontextmanager
     async def locked(self, room_id: str):
-        async with self._redis.lock(f"roomkit:room:{room_id}", timeout=30):
+        acquire = self._redis.lock(f"roomkit:room:{room_id}", timeout=30)
+        async with track_host_room_lock(self, room_id, acquire):
             yield
 ```
+
+A child task can reuse the lock only while the outer block is active.
+The provider still handles cancellation, release and any renewal needed
+to keep the lock valid for the entire operation.
 
 A release that fails (the Redis lock above expired, its connection dropped)
 undoes nothing the locked section did: an event it committed stays committed
