@@ -1,6 +1,6 @@
 # Local LLM with llama.cpp
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.3.1`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -12,8 +12,7 @@ from `roomkit-examples/python` after setting up the model and its credentials.
 The examples below use that same native client. Existing applications on
 RoomKit's `main` branch can keep importing `LlamaCppAIProvider` and
 `LlamaCppConfig` from `roomkit.providers.llamacpp` with the `roomkit[llamacpp]`
-extra. Install this extra explicitly when upgrading from `roomkit[all]` or
-`roomkit[providers]`.
+extra.
 
 The provider fetches a [llama.cpp](https://github.com/ggml-org/llama.cpp)
 build for this machine and the requested GGUF model. It runs `llama-server`
@@ -23,7 +22,7 @@ The [System One classifier](classifiers.md) can also manage a decision model.
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.3.1"
+pip install roomkit "roomkit-providers>=0.4.0"
 ```
 
 ## Quick start

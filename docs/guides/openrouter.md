@@ -1,6 +1,6 @@
 # OpenRouter Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -9,7 +9,7 @@ from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig
 
 Run `uv run --locked --extra providers python -m models.openrouter_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+On the SDK’s `main` branch, the existing imports below use the same native client.
 
 [OpenRouter](https://openrouter.ai) is an aggregator that exposes **300+ models** from Anthropic, OpenAI, Google, Meta, DeepSeek, Mistral, xAI, Qwen, and more — all behind a **single API key** and the OpenAI-compatible Chat Completions API. Use it to switch models (or providers) by changing one slug, without managing a key per vendor.
 
@@ -76,9 +76,6 @@ await provider.close()
 
 - **`available_models()`** returns a small, hand-maintained slice of current flagships (sourced from the live endpoint). Use it to discover sensible defaults without a key.
 - **`list_models()`** is **authoritative**: it reads OpenRouter's `/models` endpoint and maps each entry's id, display name, `context_length`, and vision support (from `architecture.input_modalities`). Curated metadata backfills anything the endpoint leaves blank.
-
-!!! note "Why `list_models()` reads raw JSON"
-    OpenRouter's `/models` items omit the `object`/`owned_by` fields that the OpenAI SDK's `Model` type requires, so the standard `client.models.list()` cannot parse them. The provider fetches the raw JSON instead — you don't need to do anything, it just works.
 
 From `roomkit-examples/python`, run
 `uv run --locked --extra providers python -m models.list_models` to compare

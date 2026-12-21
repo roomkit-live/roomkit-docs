@@ -1,6 +1,6 @@
 # Gemini on Vertex AI
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -9,7 +9,7 @@ from roomkit_providers.llm.vertex import GeminiVertex, GeminiVertexConfig
 
 Run `uv run --locked --extra providers python -m models.gemini_vertex_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+On the SDK’s `main` branch, the existing imports below use the same native client.
 
 `GeminiVertexProvider` runs Google's Gemini models through **Vertex AI** in a pinned Google Cloud region instead of the public Gemini Developer API. Same models, same code — but the request is processed in the region you choose and is **not retained to train Google's models**. That makes it the backend to reach for when data residency matters (e.g. Québec Law 25 / PIPEDA, EU data boundaries).
 

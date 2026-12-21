@@ -2,7 +2,7 @@
 
 ## Native chat clients
 
-Install both packages with `pip install roomkit "roomkit-providers>=0.3.1"`.
+Install both packages with `pip install roomkit "roomkit-providers>=0.4.0"`.
 The clients implement `AIProvider`. Import a client and its configuration
 from the same module, for example `OpenAI` and `OpenAIConfig`. The client
 also accepts the matching RoomKit configuration when migrating an existing app.
@@ -19,9 +19,18 @@ channel = AIChannel("assistant", provider=provider)
 
 The application owns the client. Call `await provider.close()` after all
 channels using it have stopped. Pass gateway URLs and credentials explicitly.
-If your application enforces an outbound policy through `transport=`, keep
-that SDK client and the policy together. The native clients own their HTTP
-connections.
+
+OpenAI, Azure AI, Cerebras, DeepSeek, Kimi, LiteLLM, Meta, MiniMax,
+OpenRouter, Qwen, vLLM and xAI also accept a trusted
+`httpx2.AsyncBaseTransport` via `transport=`. The client sends authenticated
+requests through it, including retries, streaming and model discovery.
+Use a separate transport for each client. Closing the client closes its
+transport. A policy can reject a destination by raising `ValueError`.
+The client reports a `ProviderError` and never retries over a direct connection.
+
+Run `uv run --locked --extra openai python -m models.openai_outbound_policy`
+from `roomkit-examples/python` for an offline example. It applies the same
+policy to the native chat client and the SDK image client.
 
 | SDK constructor | Native module | Client |
 | --- | --- | --- |
@@ -47,14 +56,13 @@ connections.
 
 ### Keeping SDK imports
 
-The constructors in the first column accept the same RoomKit configuration
-objects as before. The SDK on `main` always routes llama.cpp, Mistral and
-Ollama to their native clients, even with vendor SDKs installed. On
-RoomKit 0.126.0, use the direct imports in the table to select the native
-clients.
+On the SDK's `main` branch, all 19 constructors in the first column use
+RoomKit Providers 0.4.0 or later. They accept the same RoomKit configurations
+as before. Existing applications can keep the named extras or install
+`roomkit-providers` separately. On RoomKit 0.126.0, use the direct imports
+in the table to select the native clients.
 
-The other constructors use the native client if their vendor SDK is absent.
-For example, this code works without the `openai` package.
+This SDK example works without the `openai` package.
 
 ```python
 import os
@@ -66,11 +74,7 @@ provider = OpenAIAIProvider(
 )
 ```
 
-For these other constructors, an installed vendor SDK takes precedence.
-Several clients, including Azure and vLLM, share the `openai` dependency.
-Use the second and third columns directly when the choice must be
-independent of other installed integrations. The choice happens at
-construction. An error never triggers a second attempt through another client.
+Installing a vendor SDK alongside RoomKit leaves chat routing unchanged.
 The native client reads its configuration once. Build a new client to change
 the model or request settings. Renewable token sources are still called for
 each request.
@@ -79,13 +83,11 @@ The native package version determines model support and request options.
 Model listings preserve the values reported by the client. RoomKit fills
 missing metadata from its offline catalog.
 
-- The SDK constructors refuse a native fallback that would ignore a vendor
-  gateway or an implicit switch to Vertex. Keep the vendor SDK for these
-  settings or pass an explicit `base_url` for OpenAI and Anthropic.
-- Keep the corresponding SDK extra for a custom `transport=` or an application
-  subclass that overrides provider hooks.
-- The PolarGrid region catalog remains available offline. Calling
-  `connected_region()` requires `roomkit[polargrid]`.
+- SDK constructors reject gateway settings they cannot honor. Pass an
+  explicit `base_url` for OpenAI and Anthropic. Use a Vertex client when
+  you need Vertex rather than switching implicitly through the environment.
+- The PolarGrid region catalog remains available offline. Call
+  `await provider.connected_region()` for the edge selected by the client.
 - Voice, image and realtime integrations have their own installation steps.
 
 ### Local checks
@@ -446,7 +448,7 @@ Install with: `pip install roomkit[llamacpp]`
 
 ## Anthropic Provider
 
-For new applications, install `roomkit` and `roomkit-providers>=0.3.0`.
+For new applications, install `roomkit` and `roomkit-providers>=0.4.0`.
 The native client implements RoomKit's `AIProvider`. Pass it to an
 `AIChannel` and close it when the application has finished using it.
 
@@ -619,9 +621,7 @@ See `roomkit-examples/python/models/cerebras_ai.py` for a complete conversation.
 
 ::: roomkit.providers.mistral.MistralConfig
 
-With the SDK on `main`, install `roomkit[mistral]` for chat. This extra pulls in
-`roomkit-providers>=0.3.1`. If you previously used `roomkit[providers]`
-or `roomkit[all]`, add the Mistral extra explicitly. Install `mistralai`
+With the SDK on `main`, install `roomkit[mistral]` for chat. Install `mistralai`
 separately if your own application imports it. Voxtral speech uses
 `roomkit[mistral-voice]` independently.
 
@@ -678,9 +678,8 @@ for thinking, authentication, and sampling options (`temperature`, `num_ctx`,
 
 ### Usage
 
-With the SDK on `main`, run `pip install "roomkit[ollama]"` for the native client. When
-upgrading from `roomkit[providers]` or `roomkit[all]`, add the Ollama extra
-explicitly. For a new application, use the provider package directly.
+With the SDK on `main`, run `pip install "roomkit[ollama]"` for the native client.
+For a new application, use the provider package directly.
 
 ```python
 from roomkit import AIChannel

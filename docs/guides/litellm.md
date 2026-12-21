@@ -1,6 +1,6 @@
 # LiteLLM Proxy Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -9,7 +9,7 @@ from roomkit_providers.llm.litellm import LiteLLM, LiteLLMConfig
 
 Run `uv run --locked --extra providers python -m models.litellm_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+On the SDK’s `main` branch, the existing imports below use the same native client.
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
