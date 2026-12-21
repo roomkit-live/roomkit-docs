@@ -2122,9 +2122,9 @@ The transport owns its connection pool and limits, and environment proxies are
 not read. A host that lets users name the endpoint puts there a policy judging
 the address actually dialled. See `roomkit-examples/python/models/openai_outbound_policy.py`.
 
-The image and vision clients take the same keyword: `OpenAIImageProvider`,
-`AzureImageProvider`, `XAIImageProvider`, `MetaImageProvider` and
-`OpenAIVisionProvider` inside the SDK's default client, `OpenRouterImageProvider`
+The image and vision clients take the same keyword: `OpenAIImage`,
+`AzureImage`, `XAIImage`, `MetaImage` and
+`OpenAIVisionProvider` inside the SDK's default client, `OpenRouterImage`
 in its own `httpx2.AsyncClient`; an httpx transport raises `TypeError` there
 too. `LiteLLMAIProvider.list_models()` and
 `OpenRouterAIProvider.list_models()` go through the provider's transport too.
@@ -2832,9 +2832,9 @@ anything is read or replayed.
 Vision is the input direction. `ImageProvider` is the output one — an agent that *draws* — and it is a surface of its own (RFC §25), not a mode of the conversational response:
 
 ```python
-from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider
+from roomkit_providers.image.gemini import GeminiImageConfig, GeminiImage
 
-images = GeminiImageProvider(GeminiImageConfig(api_key="...", model="gemini-nano-banana-2.1"))
+images = GeminiImage(GeminiImageConfig(api_key="...", model="gemini-nano-banana-2.1"))
 [result] = await images.generate("an origami fox", size="1024x1024")
 
 result.data          # "data:image/jpeg;base64,…" — always a data URI
@@ -2843,7 +2843,7 @@ result.decoded()     # raw JPEG bytes (Nano Banana 2.1 returns JPEG only)
 
 The separation is the point: the agent holding the conversation is rarely one that draws, so an Anthropic agent draws with a Gemini or OpenAI key exactly as it transcribes with a Deepgram one. Nothing about `AIResponse` changes.
 
-- **Six providers** -- `OpenAIImageProvider` (`/v1/images`), `GeminiImageProvider` (Interactions API), `XAIImageProvider` (Grok Imagine), `MetaImageProvider` (Muse Image, its search and shell tools off unless asked), `OpenRouterImageProvider` (OpenRouter's Image API, reaching its whole aggregated lineup — Seedream, FLUX, Recraft and the rest) and `AzureImageProvider` (Azure OpenAI deployments), plus `MockImageProvider`, which returns a real 1×1 PNG so a consumer tests the whole path without a key
+- **Six providers** -- `OpenAIImage` (`/v1/images`), `GeminiImage` (Interactions API), `XAIImage` (Grok Imagine), `MetaImage` (Muse Image, its search and shell tools off unless asked), `OpenRouterImage` (OpenRouter's Image API, reaching its whole aggregated lineup — Seedream, FLUX, Recraft and the rest) and `AzureImage` (Azure OpenAI deployments), plus `MockImageProvider`, which returns a real 1×1 PNG so a consumer tests the whole path without a key
 - **Editing in the same call** -- `reference_images=[result.to_image_part()]` edits rather than redraws; each provider absorbs its vendor's split between generation and edit endpoints
 - **One size string** -- `size="1920x1080"` is translated per vendor (an aspect ratio and a resolution tier for Gemini and xAI); a size a model cannot produce raises rather than silently becoming another
 - **Data URI in, room out** -- `MediaContent.url` accepts `data:`, so a generated image enters a room with no conversion

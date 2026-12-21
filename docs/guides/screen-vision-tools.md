@@ -25,9 +25,8 @@ pip install roomkit[screen-capture]    # mss (screenshot)
 # Webcam capture tools
 pip install roomkit[local-video]       # opencv-python-headless
 
-# Vision providers (pick one)
-pip install roomkit[openai]            # OpenAI GPT-6.2 Sol
-pip install roomkit[gemini]            # Gemini Vision
+# Gemini, OpenAI and compatible vision endpoints
+pip install "roomkit-providers>=0.5.0"
 ```
 
 ## Available Tools
@@ -59,12 +58,11 @@ from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.video.vision import (
     DescribeWebcamTool,
     ListWebcamsTool,
-    OpenAIVisionConfig,
-    OpenAIVisionProvider,
 )
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
 async def main():
-    vision = OpenAIVisionProvider(OpenAIVisionConfig(
+    vision = OpenAIVision(OpenAIVisionConfig(
         api_key=os.environ["OPENAI_API_KEY"],
         base_url="https://api.openai.com/v1",
         model="gpt-6.2-sol",
@@ -107,11 +105,10 @@ Captures a full-resolution screenshot and analyzes it with a `VisionProvider`.
 ```python
 from roomkit.video.vision import (
     DescribeScreenTool,
-    GeminiVisionConfig,
-    GeminiVisionProvider,
 )
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 
-vision = GeminiVisionProvider(GeminiVisionConfig(api_key="AIza..."))
+vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
 screen_tool = DescribeScreenTool(vision, monitor=1)
 ```
 
@@ -159,11 +156,10 @@ Captures a single frame from the local webcam and analyzes it. The camera opens,
 ```python
 from roomkit.video.vision import (
     DescribeWebcamTool,
-    OpenAIVisionConfig,
-    OpenAIVisionProvider,
 )
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
-vision = OpenAIVisionProvider(OpenAIVisionConfig(
+vision = OpenAIVision(OpenAIVisionConfig(
     api_key="sk-...",
     base_url="https://api.openai.com/v1",
     model="gpt-6.2-sol",
@@ -327,13 +323,12 @@ A full screen assistant with all vision tools:
 from roomkit.video.vision import (
     DescribeScreenTool,
     DescribeWebcamTool,
-    GeminiVisionConfig,
-    GeminiVisionProvider,
     ListWebcamsTool,
     ScreenInputTools,
 )
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 
-vision = GeminiVisionProvider(GeminiVisionConfig(api_key="AIza..."))
+vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
 
 screen = DescribeScreenTool(vision, monitor=1)
 webcam = DescribeWebcamTool(vision, device=0)
@@ -350,19 +345,19 @@ All screen and webcam tools accept any `VisionProvider`. Pick one based on your 
 
 | Provider | Install | Best for |
 |----------|---------|----------|
-| `GeminiVisionProvider` | `roomkit[gemini]` | Fast cloud analysis, good OCR |
-| `OpenAIVisionProvider` | `roomkit[openai]` | GPT-6.2 Sol quality, broad compatibility |
-| `OpenAIVisionProvider` (Ollama) | `roomkit[openai]` | Local/private, no API key needed |
+| `GeminiVision` | `roomkit-providers>=0.5.0` | Fast cloud analysis, good OCR |
+| `OpenAIVision` | `roomkit-providers>=0.5.0` | GPT-6.2 Sol quality, broad compatibility |
+| `OpenAIVision` (Ollama) | `roomkit-providers>=0.5.0` | Local/private, no API key needed |
 | `MockVisionProvider` | built-in | Testing without API calls |
 
 ```python
 # Gemini
-from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider
-vision = GeminiVisionProvider(GeminiVisionConfig(api_key="AIza..."))
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
+vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
 
 # OpenAI GPT-6.2 Sol
-from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider
-vision = OpenAIVisionProvider(OpenAIVisionConfig(
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
+vision = OpenAIVision(OpenAIVisionConfig(
     api_key="sk-...",
     base_url="https://api.openai.com/v1",
     model="gpt-6.2-sol",
@@ -370,7 +365,7 @@ vision = OpenAIVisionProvider(OpenAIVisionConfig(
 ))
 
 # Ollama (local)
-vision = OpenAIVisionProvider(OpenAIVisionConfig(
+vision = OpenAIVision(OpenAIVisionConfig(
     base_url="http://localhost:11434/v1",
     model="qwen3-vl:8b",
 ))

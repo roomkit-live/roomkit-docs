@@ -1,6 +1,6 @@
 # PolarGrid Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.5.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -16,7 +16,7 @@ On the SDK’s `main` branch, the existing imports below use the same native cli
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.4.0"
+pip install roomkit "roomkit-providers>=0.5.0"
 ```
 
 ## Quick start

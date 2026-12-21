@@ -87,7 +87,7 @@ what a failure means; a speak policy, for instance, lets the agent speak.
 
 ## Native decision clients
 
-The examples use `roomkit-providers>=0.4.0` for live decisions. The question
+The examples use `roomkit-providers>=0.5.0` for live decisions. The question
 and answer types still come from `roomkit`. Choose a client by setting
 `CLASSIFIER` and running the meeting example with `--extra providers`.
 
@@ -171,7 +171,7 @@ sends its own model when you give none.
 
 **`LlamaCppClassifier`** runs a decision model through the same managed
 server as [llama.cpp chat](llamacpp.md). Install
-`pip install roomkit "roomkit-providers>=0.4.0"` and use the native client.
+`pip install roomkit "roomkit-providers>=0.5.0"` and use the native client.
 
 ```python
 from roomkit_providers.classifiers.llamacpp import LlamaCppClassifier

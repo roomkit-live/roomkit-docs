@@ -31,6 +31,14 @@ it transcribes through Deepgram.
 
 ## Vendor implementations
 
+Install `roomkit-providers>=0.5.0` for the six [native clients](../guides/image-generation.md#providers).
+On the SDK's main branch, the constructors below delegate to those clients.
+Existing applications can keep their imports and configuration classes.
+On RoomKit 0.126.0, import directly from `roomkit_providers.image` submodules
+to select the native implementation. Offline catalogs and the mock only need
+RoomKit. Azure deployment names are specific to each resource, so its catalog
+is empty.
+
 ::: roomkit.providers.openai.OpenAIImageProvider
 
 ::: roomkit.providers.openai.OpenAIImageConfig

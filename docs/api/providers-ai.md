@@ -2,7 +2,7 @@
 
 ## Native chat clients
 
-Install both packages with `pip install roomkit "roomkit-providers>=0.4.0"`.
+Install both packages with `pip install roomkit "roomkit-providers>=0.5.0"`.
 The clients implement `AIProvider`. Import a client and its configuration
 from the same module, for example `OpenAI` and `OpenAIConfig`. The client
 also accepts the matching RoomKit configuration when migrating an existing app.
@@ -57,7 +57,7 @@ policy to the native chat client and the SDK image client.
 ### Keeping SDK imports
 
 On the SDK's `main` branch, all 19 constructors in the first column use
-RoomKit Providers 0.4.0 or later. They accept the same RoomKit configurations
+RoomKit Providers 0.5.0 or later. They accept the same RoomKit configurations
 as before. Existing applications can keep the named extras or install
 `roomkit-providers` separately. On RoomKit 0.126.0, use the direct imports
 in the table to select the native clients.
@@ -448,7 +448,7 @@ Install with: `pip install roomkit[llamacpp]`
 
 ## Anthropic Provider
 
-For new applications, install `roomkit` and `roomkit-providers>=0.4.0`.
+For new applications, install `roomkit` and `roomkit-providers>=0.5.0`.
 The native client implements RoomKit's `AIProvider`. Pass it to an
 `AIChannel` and close it when the application has finished using it.
 

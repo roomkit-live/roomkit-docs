@@ -1,6 +1,6 @@
 # LiteLLM Proxy Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.5.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python

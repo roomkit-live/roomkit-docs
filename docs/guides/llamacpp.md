@@ -1,6 +1,6 @@
 # Local LLM with llama.cpp
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.4.0`
+For a new chat application, install `roomkit` and `roomkit-providers>=0.5.0`
 and use [the native client](../api/providers-ai.md#native-chat-clients).
 
 ```python
@@ -22,7 +22,7 @@ The [System One classifier](classifiers.md) can also manage a decision model.
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.4.0"
+pip install roomkit "roomkit-providers>=0.5.0"
 ```
 
 ## Quick start
