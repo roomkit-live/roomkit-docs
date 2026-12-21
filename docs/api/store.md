@@ -32,6 +32,20 @@ Replace `open_store` with your adapter's factory. The checker calls
 identifies an unexpected result, and other errors propagate with the
 name of the failing check. A successful run returns `None`.
 
+## Validate writes before serialization
+
+External stores can use `from roomkit.store import written` to apply the
+same write rules as the built-in stores. Persist the **returned** value.
+For example, call `event = written.event(event)` before encoding it.
+Typed timestamps are normalized to UTC and metadata takes its JSON form.
+Validate both the event and any change target before writing either one.
+A `ValueError` identifies a field that cannot be stored.
+
+Use `written.record` for other records and `written.binding` for channel
+bindings. For partial writes use `written.room_metadata`,
+`written.delivery_results` or `written.private_state`. Check standalone text
+fields with `written.texts("a read marker", {"event_id": event_id})`.
+
 ## Store API
 
 ::: roomkit.store.ConversationStore
