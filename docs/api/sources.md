@@ -1,6 +1,6 @@
 # Event-Driven Sources
 
-RoomKit's source system enables **event-driven message ingestion** from persistent connections like WebSockets, NATS, SSE, or custom protocols (e.g., WhatsApp via neonize).
+RoomKit's source system enables **event-driven message ingestion** from persistent connections like WebSockets, NATS, SSE, or custom protocols (e.g., a linked WhatsApp device).
 
 ## Overview
 
@@ -32,7 +32,7 @@ await kit.detach_source("my-channel")
 | Connection | Stateless HTTP | Persistent (WS, TCP, etc.) |
 | Initiative | External system pushes | RoomKit subscribes |
 | Lifecycle | Per-request | Managed by RoomKit |
-| Use cases | Twilio, SendGrid | WebSocket, NATS, neonize |
+| Use cases | Twilio, SendGrid | WebSocket, NATS, WhatsApp |
 
 ## Attaching Sources
 
@@ -472,179 +472,45 @@ SSESource needs no extra: it reads the stream with httpx2, in the core.
 
 ### WhatsAppPersonalSourceProvider
 
-> **Warning:** This source uses the unofficial WhatsApp Web multidevice protocol
-> via [neonize](https://github.com/krypton-byte/neonize).  It is intended for
-> **personal use and experimentation only**.  Using unofficial clients may
-> violate WhatsApp Terms of Service and could result in account restrictions.
+[Link a test device first](providers-whatsapp.md#moving-from-neonize).
+The source receives private texts by default. Each option below defaults
+to `False`.
 
-Connect a personal WhatsApp account and receive messages in real time:
+| Option | What enabling it does |
+|---|---|
+| `live_only` | Skip texts WhatsApp marks as offline on each connection. |
+| `self_chat` | Include notes sent to yourself from another device. |
+| `groups` | Receive group texts. |
+| `own_group_messages` | With groups enabled, include your other devices' group texts. |
+| `group_media` | With groups enabled, receive live photo captions and voice note events. |
+| `private_media` | Receive events for private attachments. |
 
-```python
-from roomkit import RoomKit
-from roomkit.sources import WhatsAppPersonalSourceProvider
-from roomkit.providers.whatsapp import WhatsAppPersonalProvider
-
-kit = RoomKit()
-
-async def handle_events(event_type: str, data: dict):
-    if event_type == "qr":
-        print(f"Scan this QR code: {data['codes'][0]}")
-    elif event_type == "authenticated":
-        print(f"Logged in as {data['jid']}")
-    elif event_type == "connected":
-        print("WhatsApp connected!")
-
-source = WhatsAppPersonalSourceProvider(
-    db="wa-session.db",
-    channel_id="wa-personal",
-    on_event=handle_events,
-)
-
-await kit.attach_source("wa-personal", source)
-```
-
-The built-in parser handles text, image, audio (voice notes), video, document,
-location, and sticker messages automatically.
-
-#### QR Code Handling
-
-On first connection, WhatsApp requires linking via QR code.  Use the
-`on_event` callback to receive QR codes:
-
-```python
-async def handle_events(event_type: str, data: dict):
-    if event_type == "qr":
-        # data["codes"] is a list of QR code strings
-        # Display via terminal, web UI, etc.
-        print(f"QR: {data['codes'][0]}")
-```
-
-After scanning, the session is persisted in the database (SQLite by default).
-Subsequent connections reuse the saved session automatically.
-
-#### Custom Parser
-
-Replace the default parser with your own:
-
-```python
-from roomkit import InboundMessage, TextContent
-
-async def my_parser(client, event) -> InboundMessage | None:
-    info = event.Info
-    if info.IsFromMe:
-        return None
-    return InboundMessage(
-        channel_id="wa-personal",
-        sender_id=str(info.Sender).split("@")[0],
-        content=TextContent(body=event.Message.conversation or ""),
-    )
-
-source = WhatsAppPersonalSourceProvider(
-    channel_id="wa-personal",
-    parser=my_parser,
-)
-```
+Check `is_group` and `is_from_me` in message metadata before routing.
+Authorize downloads separately for each sender and request.
 
 #### Bidirectional Pattern (Source + Provider)
 
-Pair the source with `WhatsAppPersonalProvider` for outbound delivery:
+Use one linked account for both directions. With an open kit, attach
+the source after registering its paired channel.
 
 ```python
-from roomkit import RoomKit, WhatsAppPersonalChannel
-from roomkit.sources import WhatsAppPersonalSourceProvider
-from roomkit.providers.whatsapp import WhatsAppPersonalProvider
+from pathlib import Path
 
-kit = RoomKit()
-
-source = WhatsAppPersonalSourceProvider(
-    db="wa-session.db",
-    channel_id="wa-personal",
-    on_event=handle_events,
+from roomkit_providers.whatsapp.personal import (
+    WhatsAppDevice,
+    WhatsAppPersonalProvider,
+    WhatsAppPersonalSourceProvider,
 )
 
+device = WhatsAppDevice(Path.home() / ".roomkit" / "whatsapp")
+source = WhatsAppPersonalSourceProvider(device, "wa-personal", live_only=True)
 provider = WhatsAppPersonalProvider(source)
-kit.register_channel(WhatsAppPersonalChannel("wa-personal", provider=provider))
-await kit.attach_source("wa-personal", source, auto_restart=True)
+kit.register_channel(provider.channel())
+await kit.attach_source(source.channel_id, source)
 ```
 
-#### Session Persistence
-
-By default, neonize stores session state in a local SQLite file.  You can also
-use a PostgreSQL URI:
-
-```python
-# SQLite (default)
-source = WhatsAppPersonalSourceProvider(db="wa-session.db")
-
-# PostgreSQL
-source = WhatsAppPersonalSourceProvider(db="postgres://user:pass@host/db")
-```
-
-#### Event Callback Reference
-
-| Event | Data | Description |
-|-------|------|-------------|
-| `qr` | `codes: list[str]` | QR code strings for linking |
-| `authenticated` | `jid, user, device` | Successfully paired with WhatsApp |
-| `connected` | `{}` | Client connected and ready |
-| `disconnected` | `{}` | Connection lost (will reconnect) |
-| `logged_out` | `{}` | Session invalidated, re-pairing needed |
-| `receipt` | `type, raw_type, chat, sender, sender_name, message_ids, timestamp` | Delivery/read receipt. `type` is human-readable (`delivered`, `read`, `played`, etc.) |
-| `presence` | `chat, sender, sender_name, state, media` | Typing indicator. `state`: `composing` or `paused`. `media`: `text` or `audio` |
-
-#### Typing Indicators
-
-Inbound typing indicators are received through the `on_event` callback as
-`"presence"` events (requires the client to be "available", which is set
-automatically on connect).  Outbound typing can be sent via the source:
-
-```python
-# Send composing indicator
-await source.send_composing("14155551234@s.whatsapp.net")
-
-# Send recording audio indicator
-await source.send_composing("14155551234@s.whatsapp.net", media="audio")
-
-# Stop typing
-await source.send_paused("14155551234@s.whatsapp.net")
-```
-
-#### Read Receipts
-
-Mark messages as read (send blue ticks):
-
-```python
-await source.mark_read(
-    message_ids=["ABCD1234"],
-    chat="14155551234@s.whatsapp.net",
-    sender="14155551234@s.whatsapp.net",
-)
-```
-
-Inbound receipts are delivered through `on_event` as `"receipt"` events with
-`type` values: `delivered`, `read`, `played`, `read_self`, `played_self`, etc.
-
-#### WhatsAppPersonalSourceProvider Options
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `db` | `str` | `"whatsapp-session.db"` | Database path (SQLite file or PostgreSQL URI) |
-| `channel_id` | `str` | `"whatsapp-personal"` | Channel ID for emitted messages |
-| `parser` | `Callable` | built-in parser | `(client, event) -> InboundMessage \| None` |
-| `on_event` | `Callable` | `None` | `(event_type, data) -> None` lifecycle callback |
-| `device_name` | `str` | `"RoomKit"` | Device name in WhatsApp linked devices |
-| `device_platform` | `str` | `"chrome"` | Browser prefix in linked devices list (`chrome`, `firefox`, `safari`, `edge`, `desktop`) |
-| `self_chat` | `bool` | `False` | Process own messages (for testing/self-chat agents) |
-
-#### Installation
-
-WhatsAppPersonalSourceProvider requires the `neonize` package:
-
-```bash
-pip install roomkit[whatsapp-personal]
-```
-
----
+On shutdown, close the kit to stop the source. A restart uses the same
+private directory without another QR scan.
 
 ## Implementing a Custom Source
 

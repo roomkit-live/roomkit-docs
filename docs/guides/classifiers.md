@@ -107,7 +107,13 @@ asks the native Anthropic chat client for a structured response.
 
 ## Implementations
 
-These installation options apply to the SDK imports under `roomkit`.
+On the RoomKit development branch, the SDK imports for Jev, OpenAI,
+Gemini and remote System One use `roomkit-providers>=0.5.0` by default.
+Call `await classifier.close()` when finished. If you pass your own
+Python SDK client with `client=`, you keep ownership of its configuration
+and lifecycle. Close that client yourself.
+
+These installation options apply to imports under `roomkit`.
 
 | Classifier | Probabilities | Latency | Needs |
 |------------|---------------|---------|-------|
@@ -121,12 +127,12 @@ These installation options apply to the SDK imports under `roomkit`.
 
 **Jev** is TypeSafe's System One model, trained to answer typed questions with
 calibrated probabilities. Every question of a call is answered in parallel, so a
-dozen questions cost about what one does. Without a `client`, it makes an
-`AsyncTypeSafeClient` and closes it on `close()`; a client you pass stays yours.
+dozen questions cost about what one does. Use `client=` to supply an
+`AsyncTypeSafeClient`.
 The `model` you give goes with every call, through a client you pass too.
 
 **`SystemOneClassifier`** asks a decision model on any server that speaks the
-System One API (`POST {base_url}/v1/systemone`), through the TypeSafe SDK. The
+System One API (`POST {base_url}/v1/systemone`). The
 API is TypeSafe's, and other servers have taken it up, open and hosted alike:
 
 | Server | `base_url` | Models | Measured (three questions, one call) |
@@ -165,9 +171,8 @@ local = SystemOneClassifier("http://localhost:11434", model="d3:2b")
 proxy = SystemOneClassifier("http://localhost:4000", model="jev", api_key="sk-...")
 ```
 
-The model is required: without it the TypeSafe SDK would send its own
-default, a TypeSafe model another server does not have. A `client` you pass
-sends its own model when you give none.
+Pass the server URL and model to the native client. If you supply your
+own TypeSafe client instead, omitting the model uses its default.
 
 **`LlamaCppClassifier`** runs a decision model through the same managed
 server as [llama.cpp chat](llamacpp.md). Install
@@ -201,10 +206,9 @@ yes/no question goes as a `predicate` (what a yes and a no cover join its
 instructions, the API taking instructions alone), a choice as a `choice`, a
 score as a `score` over labelled levels. The API reads a text, so a structured
 state is sent as its JSON. A question the API declines to answer (a `refusal`)
-fails the whole call with `ClassifierError`. The call goes through the
-client's generic `post`, with its key, retries and errors: the OpenAI SDK's
-`decisions` resource came during its 3.x line (3.0.0 has none). Without a
-`client`, it makes an `AsyncOpenAI` and closes it on `close()`.
+fails the whole call with `ClassifierError`. The SDK reads `OPENAI_API_KEY` when no key
+is supplied. Passing an `AsyncOpenAI` through `client=` uses that client's
+generic `post` and its retry settings.
 
 On the questions of a discussion's dispatch policy (eighteen messages to a team
 of four), it picked right 17 times and Jev 18; its probabilities sit nearer 0
@@ -221,14 +225,10 @@ documents the probabilities as calibrated; a yes/no one stays within [0.01,
 its JSON. The model reads the instructions, never the question's name, so write
 the whole question there; a name is `[A-Za-z0-9_-]`, 64 characters at most. An
 input the API's safety filters block, or a call past one of its limits, fails
-with `ClassifierError`. The client it builds does not retry: a 429 or a 5xx
-fails at once with the HTTP status and message the API gave, rather than as a
-timeout; a client you pass keeps its own retry settings. The call goes through
-google-genai's `decisions` resource and always names v1beta, the API's only
-version. Without a `client`, it builds the client the Gemini providers share and
-closes it on `close()`; a Gemini Developer API `google.genai.Client` you pass
-stays yours (Vertex AI has no Decisions API). The key is never read from the
-environment.
+with `ClassifierError`. The SDK keeps `gemini-decision-1` as its default.
+Pass an API key explicitly or supply a Gemini Developer API
+`google.genai.Client` via `client=`. The latter uses the client's own
+retry settings and its v1beta `decisions` resource.
 
 On the three classifier examples it decided as Jev does: the same five
 judgments, the same eight speak decisions, and the same six answers from a

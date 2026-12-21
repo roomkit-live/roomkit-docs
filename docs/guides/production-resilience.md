@@ -110,13 +110,14 @@ Used by `AIChannel` for provider calls (see [AI Steering guide](ai-steering.md) 
       Discord cannot use, a media Messenger cannot send, and a Teams
       conversation the provider holds no reference for.
     - A failure with no answer (a timeout, a refused connection) declares
-      nothing, and is retried. So does any other refusal of Teams, Buzz and
-      WhatsApp personal.
+      nothing by default and is retried. The native WhatsApp Personal
+      provider marks refusals and unconfirmed sends as non-retryable.
+      Check the chat before sending again after `whatsapp_unconfirmed`.
     - A send that goes out as several messages is final once one message
       went out, since a retry would send it again: a Telegram text around a
       large code block, sent as a document between its texts; a VoiceMeUp
       SMS in segments; a Messenger media and its caption, or a composite;
-      a Discord composite; a WhatsApp personal composite's media. Its `provider_message_id` is
+      or a Discord composite. Its `provider_message_id` is
       the first message's id, and `metadata["sent_message_ids"]` lists
       every id sent. A success of these providers answers the same way,
       one message or many: the first message's id, and every id in

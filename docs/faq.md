@@ -153,20 +153,23 @@ Each channel has a unique ID and can be attached to rooms independently.
   RoomKit. Attach it with `kit.attach_source(channel_id, source)`.
 
 For **bidirectional** traffic over one connection, the channel's provider sends
-through the source. WhatsApp Personal works this way:
+through the source. For WhatsApp Personal, [link a test device](api/providers-whatsapp.md)
+first, then attach it to an open kit.
 
 ```python
-from roomkit import RoomKit, WhatsAppPersonalChannel
-from roomkit.providers.whatsapp import WhatsAppPersonalProvider
-from roomkit.sources import WhatsAppPersonalSourceProvider
+from pathlib import Path
 
-kit = RoomKit()
+from roomkit_providers.whatsapp.personal import (
+    WhatsAppDevice,
+    WhatsAppPersonalProvider,
+    WhatsAppPersonalSourceProvider,
+)
 
-source = WhatsAppPersonalSourceProvider(db="wa-session.db", channel_id="wa-personal")
-provider = WhatsAppPersonalProvider(source)  # outbound goes through the source's session
-
-kit.register_channel(WhatsAppPersonalChannel("wa-personal", provider=provider))
-await kit.attach_source("wa-personal", source, auto_restart=True)
+device = WhatsAppDevice(Path.home() / ".roomkit" / "whatsapp")
+source = WhatsAppPersonalSourceProvider(device, "wa-personal", live_only=True)
+provider = WhatsAppPersonalProvider(source)
+kit.register_channel(provider.channel())
+await kit.attach_source(source.channel_id, source)
 ```
 
 See [Sources](api/sources.md#bidirectional-pattern-source-provider) for the

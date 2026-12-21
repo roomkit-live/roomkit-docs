@@ -6,141 +6,72 @@
 
 ::: roomkit.providers.whatsapp.MockWhatsAppProvider
 
-## Personal Account (Neonize)
+## Personal account with a linked device
 
-> **Warning:** `WhatsAppPersonalProvider` uses the unofficial WhatsApp Web
-> multidevice protocol via [neonize](https://github.com/krypton-byte/neonize).
-> It is intended for **personal use and experimentation only**.  Using
-> unofficial clients may violate WhatsApp Terms of Service and could result in
-> account restrictions.
+Use a test account. This unofficial client may trigger account restrictions.
+The [Twilio WhatsApp channel](../features.md#whatsapp-channel) uses a separate transport.
 
-`WhatsAppPersonalProvider` sends outbound messages through a shared neonize
-client managed by `WhatsAppPersonalSourceProvider`.  The provider does **not**
-import neonize at the module level, so importing the class never requires the
-optional dependency.
+Install `pip install roomkit "roomkit-providers>=0.5.0"`. The classes below
+come from the native package. On the RoomKit development branch, the public
+imports `roomkit.sources.WhatsAppPersonalSourceProvider` and
+`roomkit.providers.whatsapp.WhatsAppPersonalProvider` resolve to the same classes.
 
-### Quick start
+### Moving from Neonize
 
-```python
-from roomkit import RoomKit, WhatsAppPersonalChannel
-from roomkit.sources import WhatsAppPersonalSourceProvider
-from roomkit.providers.whatsapp import WhatsAppPersonalProvider
-
-kit = RoomKit()
-
-# Lifecycle events (QR code, auth, connection status)
-async def on_wa_event(event_type: str, data: dict):
-    if event_type == "qr":
-        print(f"Scan QR: {data['codes'][0]}")
-    elif event_type == "connected":
-        print("WhatsApp connected!")
-
-# Source owns the neonize client and inbound message loop
-source = WhatsAppPersonalSourceProvider(
-    db="wa-session.db",
-    channel_id="wa-personal",
-    on_event=on_wa_event,
-)
-
-# Provider wraps the source for outbound delivery
-provider = WhatsAppPersonalProvider(source)
-
-# Register channel and attach source
-kit.register_channel(WhatsAppPersonalChannel("wa-personal", provider=provider))
-await kit.attach_source("wa-personal", source, auto_restart=True)
-```
-
-### Supported outbound content types
-
-| Content type | Neonize method | Notes |
-|-------------|----------------|-------|
-| `TextContent` | `send_message` | Plain text |
-| `MediaContent` (image/*) | `send_image` | With optional caption |
-| `MediaContent` (other) | `send_document` | With filename |
-| `AudioContent` | `send_audio` | `ptt=True` for voice notes (audio/ogg) |
-| `VideoContent` | `send_video` | MP4 |
-| `LocationContent` | `send_location` | Lat/lng with optional label |
-| `RichContent` | `send_message` | Its plain text, else its body |
-| `CompositeContent` | One call per part | Each part in order, as that part alone is sent; a text is a message of its own, never a media's caption |
-
-Unsupported content types return `ProviderResult(success=False)`.
-
-### Typing indicators
-
-Send typing indicators to show "composing..." or "recording audio..." on the
-recipient's device:
-
-```python
-provider = WhatsAppPersonalProvider(source)
-
-# Show "typing..." to recipient
-await provider.send_typing("14155551234", is_typing=True)
-
-# Show "recording audio..." to recipient
-await provider.send_typing("14155551234", is_typing=True, media="audio")
-
-# Stop typing indicator
-await provider.send_typing("14155551234", is_typing=False)
-```
-
-Inbound typing indicators are delivered through the `on_event` callback as
-`"presence"` events:
-
-```python
-async def on_wa_event(event_type: str, data: dict):
-    if event_type == "presence":
-        name = data.get("sender_name") or data["sender"]
-        if data["state"] == "composing":
-            action = "recording audio..." if data["media"] == "audio" else "typing..."
-            print(f"[{name}] {action}")
-        elif data["state"] == "paused":
-            print(f"[{name}] stopped typing")
-```
-
-> **Note:** Inbound typing requires the client to be marked as "available".
-> This is done automatically on connect.  Typing indicators are not sent in
-> self-chat — a second person must be typing in your conversation.
-
-### Read receipts
-
-Send read receipts (blue ticks) and receive delivery/read notifications:
-
-```python
-# Send blue ticks for a message
-await provider.mark_read(
-    message_ids=["ABCD1234"],
-    chat="14155551234",
-    sender="14155551234",
-)
-```
-
-Inbound receipts are delivered through the `on_event` callback:
-
-```python
-async def on_wa_event(event_type: str, data: dict):
-    if event_type == "receipt":
-        # data["type"]: "delivered", "read", "played", "read_self", etc.
-        # data["message_ids"]: list of message IDs
-        # data["sender_name"]: resolved name (if known)
-        print(f"Receipt: {data['type']} from {data.get('sender_name') or data['sender']}")
-```
-
-| Receipt type | Meaning |
-|-------------|---------|
-| `delivered` | Message reached WhatsApp servers (grey double ticks) |
-| `read` | Message was read by recipient (blue double ticks) |
-| `read_self` | Message was read on another linked device |
-| `played` | Audio/video was played by recipient |
-| `played_self` | Audio/video played on another linked device |
-| `sender` | Sender acknowledgement |
-| `server_error` | Server delivery error |
-
-### Installation
+1. Stop the old listener. Keep its SQLite or PostgreSQL database intact.
+   The new source cannot import it and no longer accepts `db=`.
+2. From [roomkit-examples/python](https://github.com/roomkit-live/roomkit-examples/tree/main/python),
+   choose a new private device directory. Run the first command once. On
+   your phone, open **Linked devices → Link a device** and scan the local QR.
+3. Run the second command. Send a private text from a second account.
+   Expect one receipt notice. The inbox sends no replies. Pass `--show-text`
+   only to display message contents on a private terminal.
 
 ```bash
-pip install roomkit[whatsapp-personal]
+uv run --locked --extra whatsapp-personal python messaging/whatsapp/whatsapp_personal.py ~/.roomkit/whatsapp --pair
+uv run --locked --extra whatsapp-personal python -m messaging.whatsapp_inbox ~/.roomkit/whatsapp
 ```
 
-### API reference
+Keep the directory and QR private. Reuse the directory across restarts.
+Once you have verified receipt, you can unlink the old device from the phone.
+Pairing a new device leaves the old database untouched.
 
-::: roomkit.providers.whatsapp.WhatsAppPersonalProvider
+### Attach a linked account
+
+With an open `RoomKit` instance named `kit`, register the channel and
+attach the source to the same channel ID. The source owns the connection.
+
+```python
+from pathlib import Path
+
+from roomkit_providers.whatsapp.personal import (
+    WhatsAppDevice,
+    WhatsAppPersonalProvider,
+    WhatsAppPersonalSourceProvider,
+)
+
+device = WhatsAppDevice(Path.home() / ".roomkit" / "whatsapp")
+source = WhatsAppPersonalSourceProvider(device, "wa-personal", live_only=True)
+provider = WhatsAppPersonalProvider(source)
+kit.register_channel(provider.channel())
+await kit.attach_source(source.channel_id, source)
+```
+
+Close the kit when done. See [source options](sources.md#whatsapppersonalsourceprovider)
+for groups, pending messages and media.
+
+### Changes to delivery and callbacks
+
+Use RoomKit hooks to observe incoming messages. The native source does
+not expose the old Neonize client, custom parser or raw event callbacks.
+
+* The channel sends text and rich messages with up to three reply buttons.
+  It supports typing. It does not advertise general media or location sends,
+  read receipts, native edits or revocations.
+* For direct operations use `source.send_text`, `source.send_typing` or
+  `source.send_voice_note`. To reply or react to an incoming message, use
+  `reply_text`, `react_to_private` or `react_to_group` with the original
+  `InboundMessage`.
+* Receiving a media event does not download its contents. Authorize the
+  sender and request before calling `download_private_media` or
+  `download_group_media`.
