@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.7.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.8.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,57 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Meta speech recognition
+
+RoomKit Providers 0.8.0 runs the Rust client inside Python. It sends audio to
+Meta for transcription. Keep `VoiceChannel`, audio frames, VAD and mocks in
+`roomkit`. The SDK's `meta-stt` extra installs the native package.
+
+### Previous SDK imports
+
+```python
+import os
+
+from roomkit.voice.stt import MetaSTTConfig, MetaSTTError, MetaSTTProvider
+
+config = MetaSTTConfig(os.environ["META_API_KEY"], timeout_s=12.5)
+stt = MetaSTTProvider(config)
+```
+
+### Native imports
+
+```python
+import os
+
+from roomkit_providers.stt import STTError
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
+
+config = MetaSttConfig(api_key=os.environ["META_API_KEY"], timeout_s=13)
+stt = MetaSttProvider(config)
+```
+
+The old imports from `roomkit.voice.stt`, `roomkit.voice.stt.meta` and
+`roomkit.voice.stt.meta_protocol` emit a `FutureWarning` and resolve to the
+native classes. Update the constructor even if you keep an old import for now.
+
+- Pass `api_key=` by name. The configuration stores the key as a masked secret.
+- Choose positive whole seconds for `timeout_s` and `handshake_timeout_s`.
+  The example rounds 12.5 up to 13 so the request keeps its original time allowance.
+- Use `MetaSttConfig.supported_languages()` for the accepted language names.
+- Replace `except MetaSTTError` with `except STTError`. Check
+  `exc.provider == "MetaSTT"` for Meta-specific handling. Use `status_code`,
+  `code`, `error_type` and `retryable` instead of matching the service message.
+  For example, a 503 is retryable and a 401 requires a credential check.
+- Use `ENDPOINTING` or `DIARIZATION` for continuous audio and `PUSH_TO_TALK`
+  when the pipeline's VAD decides where each utterance ends. A final result
+  can report `is_speech_end`. A microphone error can follow the last final
+  transcript. Close the provider with `await stt.close()` in a `finally` block.
+- For a finished clip, use `await stt.transcribe(audio)` with PCM or a WAV
+  data URI. The client rejects remote audio URLs.
+
+See [Meta streaming and batch recognition](stt-tts-providers.md#meta-muse-voice-transcribe-cloud-api-streaming-batch)
+for the mode settings and audio limits.
 
 ## Storage, coordination and telemetry
 
@@ -41,7 +92,7 @@ predates these exports. To install the same SDK and native providers
 tested in the examples, use a fresh environment and run
 
 ```bash
-python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@efefad3c9876559d848b2fcad3390c75d854c6d4' 'roomkit-providers==0.7.0'
+python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@7a5510199db3e75feb894a85306815a21803bdad' 'roomkit-providers==0.8.0'
 ```
 
 To check these prerequisites on an existing installation, run
@@ -318,6 +369,8 @@ deep implementation imports through the same public names.
 | `from roomkit.video import OpenAIVisionConfig, OpenAIVisionProvider` | `from roomkit_providers.vision.openai import OpenAIVisionConfig, OpenAIVision` |
 | `from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider` | `from roomkit_providers.vision.gemini import GeminiVisionConfig, GeminiVision` |
 | `from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider` | `from roomkit_providers.vision.openai import OpenAIVisionConfig, OpenAIVision` |
+| `from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider` | `from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider` |
+| `from roomkit.voice.stt import MetaSTTError` | `from roomkit_providers.stt import STTError` |
 
 ## Check an application
 
@@ -330,5 +383,5 @@ python -m pytest -W "error::FutureWarning"
 ```
 
 A warning identifies the old name and the replacement import. Abstractions such
-as `AIProvider`, `WhatsAppProvider` and `Classifier` remain in RoomKit. Keep
-`MockHTTPProvider`, `MockWhatsAppProvider` and other test doubles there too.
+as `AIProvider`, `STTProvider`, `WhatsAppProvider` and `Classifier` remain in RoomKit. Keep
+`MockHTTPProvider`, `MockSTTProvider`, `MockWhatsAppProvider` and other test doubles there too.

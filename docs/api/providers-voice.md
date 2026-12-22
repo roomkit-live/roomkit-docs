@@ -107,34 +107,38 @@ Install with: `pip install roomkit[gemini]`
 
 ### Meta Muse Voice Transcribe STT (streaming + batch)
 
-::: roomkit.voice.stt.MetaSTTProvider
+Install with `python -m pip install 'roomkit-providers>=0.8.0'`.
 
-::: roomkit.voice.stt.MetaSTTConfig
+::: roomkit_providers.stt.meta.MetaSttProvider
 
-::: roomkit.voice.stt.MetaSTTError
+::: roomkit_providers.stt.meta.MetaSttConfig
+
+::: roomkit_providers.stt.STTError
 
 #### Usage
 
 ```python
-from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+import os
+from collections.abc import AsyncIterator
 
-# No pipeline VAD: the model finds where each turn ends
-stt = MetaSTTProvider(MetaSTTConfig(api_key="your-meta-model-api-key"))
+from roomkit.voice import AudioChunk
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
 
-# Behind a pipeline VAD: one final per utterance
-stt = MetaSTTProvider(MetaSTTConfig(api_key="...", mode="PUSH_TO_TALK"))
-
-# Who spoke: every final names its speaker (read the provider directly)
-stt = MetaSTTProvider(MetaSTTConfig(api_key="...", mode="DIARIZATION"))
-async for result in stt.transcribe_stream(audio):
-    if result.is_final:
-        print(f"{result.speaker}: {result.text}")
+async def captions(audio: AsyncIterator[AudioChunk]) -> None:
+    config = MetaSttConfig(api_key=os.environ["META_API_KEY"], mode="DIARIZATION")
+    stt = MetaSttProvider(config)
+    try:
+        async for result in stt.transcribe_stream(audio):
+            if result.is_final:
+                print(result.speaker, result.text)
+    finally:
+        await stt.close()
 ```
 
-See the [STT & TTS Providers guide](../guides/stt-tts-providers.md#meta-muse-voice-transcribe-cloud-api-streaming-batch)
-for the mode choice and the limits.
-
-Install with: `pip install roomkit[meta-stt]`
+Use `ENDPOINTING` for continuous recognition without speaker labels.
+Use `PUSH_TO_TALK` when a pipeline VAD already delimits utterances.
+See the [speech guide](../guides/stt-tts-providers.md#meta-muse-voice-transcribe-cloud-api-streaming-batch)
+for the mode choice and limits.
 
 ### Microsoft MAI-Transcribe STT (streaming)
 
