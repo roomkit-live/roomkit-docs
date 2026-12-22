@@ -285,8 +285,8 @@ from roomkit.channels import AIChannel, FallbackRouter, SMSChannel
 from roomkit.models import RateLimit, RetryPolicy
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
-from roomkit.store import PostgresStore
-from roomkit.telemetry import OpenTelemetryProvider
+from roomkit_providers.store import PostgresStore
+from roomkit_providers.telemetry import OpenTelemetryProvider
 
 # Production store + telemetry
 store = PostgresStore("postgresql://user:pass@db/roomkit")

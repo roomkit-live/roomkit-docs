@@ -742,7 +742,7 @@ and its delegated result is its text. Runnable:
 `roomkit-examples/python/agents/declared_agent.py`, `roomkit-examples/python/orchestration/declared_supervisor.py`.
 
 **Turns in another process, over Redis.** `RedisTurnBackend`
-(`pip install roomkit[redis]`) carries an agent's turns to an executor in
+(`pip install 'roomkit-providers>=0.7.0'`) carries an agent's turns to an executor in
 another process, or on another machine, while the kit keeps the room: its
 ordering, its commits and its broadcasts do not move (RFC §10.6). One backend
 per process, on the same Redis and the same store:
@@ -3340,11 +3340,11 @@ tool still reaches the agent.
 
 The default `InMemoryRealtime` is single-process only. `RedisRealtimeBackend`
 distributes ephemeral events across workers via Redis pub/sub (requires
-`pip install roomkit[redis]`):
+`pip install 'roomkit-providers>=0.7.0'`):
 
 ```python
 from roomkit import RoomKit
-from roomkit.realtime import RedisRealtimeBackend
+from roomkit_providers.realtime import RedisRealtimeBackend
 
 kit = RoomKit(realtime=RedisRealtimeBackend("redis://localhost:6379"))
 ```
@@ -5429,9 +5429,9 @@ Built-in providers:
 - **NoopTelemetryProvider** -- Zero-overhead default (no-ops)
 - **ConsoleTelemetryProvider** -- Logs span summaries via Python logging
 - **MockTelemetryProvider** -- Records spans/metrics for test assertions
-- **OpenTelemetryProvider** -- Bridges to the OTel SDK (`pip install 'roomkit[opentelemetry]'`); exports run off the event loop (`flush()` on a thread, `close()` bounded by `shutdown_flush_timeout`, 4.0 s by default)
+- **OpenTelemetryProvider** -- Bridges to the OTel SDK (`pip install 'roomkit-providers[opentelemetry]>=0.7.0'`); exports run off the event loop (`flush()` on a thread, `close()` bounded by `shutdown_flush_timeout`, 4.0 s by default)
 - **One trace across processes** -- A turn an executor runs in another process carries the W3C trace context of the span it runs under; with an `OpenTelemetryProvider` on each side (`TurnExecutor(telemetry=...)`), the executor's spans continue the owner's trace. See `roomkit-examples/python/infrastructure/telemetry_otel_turns.py`
-- **PyroscopeProfiler** -- Continuous CPU profiling with per-session tagging (`pip install 'roomkit[pyroscope]'`)
+- **PyroscopeProfiler** -- Continuous CPU profiling with per-session tagging (`pip install 'roomkit-providers[pyroscope]>=0.7.0'`)
 
 14 span kinds cover the full stack: `STT_TRANSCRIBE`, `TTS_SYNTHESIZE`, `LLM_GENERATE`, `LLM_TOOL_CALL`, `HOOK_SYNC`, `HOOK_ASYNC`, `INBOUND_PIPELINE`, `REALTIME_SESSION`, `REALTIME_TURN`, `REALTIME_TOOL_CALL`, and more.
 

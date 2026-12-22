@@ -2,11 +2,11 @@
 
 Install the native package alongside the Python SDK. The current RoomKit development
 branch warns when an application imports a migrated provider through its old public
-name. These aliases will be removed in a future release. The direct imports below
-also work with the published SDK on supported platforms.
+name. The old names will be removed in a future release. Check the
+[storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.6.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.7.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,140 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Storage, coordination and telemetry
+
+With RoomKit Providers 0.7.0 the class names stay the same. Move these
+imports and keep the interfaces, in-memory implementations, test doubles
+and `SpanKind` in `roomkit`.
+
+| Classes | Old module | New module |
+| --- | --- | --- |
+| `SQLiteStore`, `SQLiteSchemaError` | `roomkit` or `roomkit.store` | `roomkit_providers.store` |
+| `PostgresStore`, `PostgresSchemaError`, `PostgresAdvisoryLockManager` | `roomkit.store` | `roomkit_providers.store` |
+| `PostgresKnowledgeSource` | `roomkit.knowledge` | `roomkit_providers.knowledge` |
+| `RedisTurnBackend` | `roomkit` or `roomkit.turns` | `roomkit_providers.turns` |
+| `RedisDeliveryBackend` | `roomkit.delivery` | `roomkit_providers.delivery` |
+| `RedisStatusBackend` | `roomkit.orchestration` | `roomkit_providers.orchestration` |
+| `RedisRealtimeBackend` | `roomkit.realtime` | `roomkit_providers.realtime` |
+| `OpenTelemetryProvider`, `PyroscopeProfiler` | `roomkit.telemetry` | `roomkit_providers.telemetry` |
+
+**SQL prerequisites.** Both stores require `roomkit.store.written`. The
+lock manager also needs `roomkit.track_host_room_lock`. RoomKit 0.126.0
+predates these exports. To install the same SDK and native providers
+tested in the examples, use a fresh environment and run
+
+```bash
+python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@cf642a605aac57e13049f74d0d431ee8c30bc46f' 'roomkit-providers==0.7.0'
+```
+
+To check these prerequisites on an existing installation, run
+
+```bash
+python -c "from roomkit.store import written; from roomkit import track_host_room_lock"
+```
+
+**SQLite breaking change.** The Python driver has been removed. The previous
+imports now load the native classes, so they also require
+`roomkit-providers>=0.7.0`. [Check your file before upgrading](#upgrade-an-existing-sqlite-database).
+
+**Connection ownership.** Pass a URL to Redis or PostgreSQL. PostgreSQL
+also accepts the standard `PG*` environment settings. The providers open
+and close their own connections. Keep the previous import while sharing a
+Python `asyncpg` pool or `redis.asyncio` client. The new classes reject
+a non-null `pool=` or `client=` so they cannot silently open a second pool.
+
+**Telemetry.** Install the extras you use with
+`pip install 'roomkit-providers[opentelemetry,pyroscope]>=0.7.0'`.
+The old SDK names resolve to the new classes. Keep existing tracer and
+meter providers in the application. See [telemetry](telemetry.md) for a
+profiling example with per-session tags.
+
+## Upgrade an existing SQLite database
+
+If you see `SQLiteSchemaError` with `older than supported version`, the
+Python driver mentioned in the error is the one bundled with
+`roomkit==0.126.0`. Changing the import on the new SDK still loads the
+native driver. Use the isolated command below.
+
+Stop all processes using the database and keep a backup. In the directory
+containing your file, replace `roomkit.db` with its actual path. Check
+the schema without creating or modifying the file.
+
+```sh
+python - roomkit.db <<'PYTHON'
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+
+uri = Path(sys.argv[1]).resolve().as_uri() + "?mode=ro"
+with closing(sqlite3.connect(uri, uri=True)) as db:
+    print(db.execute("PRAGMA user_version").fetchone()[0])
+PYTHON
+```
+
+| Schema | Action |
+| --- | --- |
+| 1–11 | Run the isolated upgrade below before switching drivers. |
+| 12–13 | The native driver upgrades the file on first use. |
+| 14 | Open the file directly with the native driver. |
+| Above 14 | Use a newer driver that supports that schema. |
+
+A new database needs no migration. For an existing file reporting 0,
+verify that you selected a RoomKit database. Never set the version by
+hand. That would skip changes to the tables and their contents.
+
+For schemas 1 through 11, run the following command with Python 3.12+
+and uv. It uses the last SDK with the bundled Python driver, reads the
+original in read-only mode and refuses to overwrite an existing target.
+The first store read triggers the migration on the copy.
+
+```sh
+uv run --no-project --isolated --with roomkit==0.126.0 python -I - roomkit.db upgraded.db <<'PY'
+import asyncio
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+from roomkit import SQLiteStore
+
+source, target = map(Path, sys.argv[1:])
+with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as old:
+    version = old.execute("PRAGMA user_version").fetchone()[0]
+    if not 1 <= version <= 11:
+        raise SystemExit(f"Expected a RoomKit schema from 1 to 11, found {version}")
+    target.touch(exist_ok=False)
+    with closing(sqlite3.connect(target)) as copy:
+        old.backup(copy)
+
+async def migrate():
+    store = SQLiteStore(target)
+    try:
+        await store.get_room("migration-check")
+    finally:
+        await store.close()
+
+asyncio.run(migrate())
+with closing(sqlite3.connect(target)) as db:
+    if db.execute("PRAGMA user_version").fetchone() != (14,):
+        raise SystemExit("Unexpected schema version")
+    if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise SystemExit("SQLite integrity check failed")
+print(f"Verified {target} at schema 14")
+PY
+```
+
+Close any connections opened with Python's `sqlite3` before opening
+the same file in the native driver. The two engines keep independent lock
+state in the process. Mixing them on an open file can cause I/O errors.
+
+After the integrity check passes, open `upgraded.db` with
+`roomkit_providers.store.SQLiteStore` and verify a known room and its
+history. Point the application at this copy only after those checks.
+If the upgrade fails, retain the original and investigate the error before
+retrying with a new target name. An error that asks you to open an old file
+with the Python implementation refers to RoomKit 0.126.0.
 
 ## Chat
 

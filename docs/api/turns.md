@@ -11,7 +11,7 @@ Every turn of an intelligence channel runs through a turn backend (RFC
 
 ::: roomkit.DistributedTurnBackend
 
-::: roomkit.RedisTurnBackend
+::: roomkit_providers.turns.RedisTurnBackend
 
 ::: roomkit.TurnExecutor
 

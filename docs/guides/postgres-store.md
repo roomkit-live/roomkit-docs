@@ -1,14 +1,12 @@
 # PostgreSQL Storage
 
-`PostgresStore` is the production-ready `ConversationStore` backend for RoomKit. It uses asyncpg for connection pooling, a fully relational schema with indexed columns for frequently queried fields, and JSONB only for extensible data (metadata, content, capabilities).
+`PostgresStore` persists conversations in PostgreSQL. It owns a native
+connection pool and stores extensible fields in JSONB.
 
 ## Installation
 
-```bash
-pip install roomkit[postgres]
-```
-
-This installs `asyncpg>=0.29` as an optional dependency.
+Install `roomkit-providers>=0.7.0` alongside an SDK that exports
+`roomkit.store.written`. See [migration prerequisites](migrating-providers.md#storage-coordination-and-telemetry).
 
 ## Quick Start
 
@@ -16,7 +14,7 @@ This installs `asyncpg>=0.29` as an optional dependency.
 from __future__ import annotations
 
 from roomkit import RoomKit
-from roomkit.store import PostgresStore
+from roomkit_providers.store import PostgresStore
 
 store = PostgresStore("postgresql://user:pass@localhost/roomkit")
 await store.init(min_size=2, max_size=10)
@@ -56,25 +54,23 @@ await store.init(
 
 Connection acquisition timeout is 5 seconds. If all connections are in use and the pool is at max_size, requests wait up to 5s before raising an error.
 
-### Pre-Built Pool
+### Sharing an existing Python pool
 
-For advanced use (sharing a pool across services):
+Applications that supply an `asyncpg` pool can keep the previous
+`roomkit[postgres]` installation during migration. The native class
+rejects `pool=`. The caller still owns the shared pool in this example.
 
 ```python
 import asyncpg
+from roomkit.store import PostgresStore as LegacyPostgresStore
 
 pool = await asyncpg.create_pool("postgresql://...", min_size=5, max_size=20)
-store = PostgresStore(pool=pool)
-# Store won't close the pool on exit (caller is responsible)
+store = LegacyPostgresStore(pool=pool)
 ```
 
 ### Connection Tenure
 
-A checkout is not free. asyncpg resets a connection when it goes back to the
-pool — `pg_advisory_unlock_all(); CLOSE ALL; UNLISTEN *; RESET ALL;` — a full
-round trip on top of the query you asked for. A stretch of small reads can
-spend more time on that bookkeeping than on the reads.
-
+Repeatedly borrowing and returning connections adds overhead.
 `ConversationStore.connection()` bounds it. The calls inside the block are
 served from one connection instead of one each:
 
@@ -148,7 +144,7 @@ The tables live in the session's schema, `current_schema()`, the first schema of
     To migrate deliberately, **back up your database first**, then call the opt-in migration. It defaults to a dry run:
 
     ```python
-    from roomkit.store import PostgresSchemaError, PostgresStore
+    from roomkit_providers.store import PostgresSchemaError, PostgresStore
 
     store = PostgresStore(dsn="postgres://…")
     # Report what would happen, without executing anything:
@@ -382,8 +378,8 @@ All operations are instrumented with `SpanKind.STORE_QUERY` telemetry spans:
 from __future__ import annotations
 
 from roomkit import RoomKit
-from roomkit.store import PostgresStore
-from roomkit.telemetry import OpenTelemetryProvider
+from roomkit_providers.store import PostgresStore
+from roomkit_providers.telemetry import OpenTelemetryProvider
 
 store = PostgresStore("postgresql://...")
 kit = RoomKit(
@@ -406,8 +402,7 @@ kit = RoomKit(
 ### Monitoring
 
 ```python
-# Check pool stats (asyncpg)
-pool = store._pool
+# For an application-owned asyncpg pool
 print(f"Pool size: {pool.get_size()}")
 print(f"Free connections: {pool.get_idle_size()}")
 ```
@@ -426,7 +421,7 @@ Since all models are stored as JSONB, standard PostgreSQL backup tools (`pg_dump
 from __future__ import annotations
 
 from roomkit import RoomKit
-from roomkit.store import PostgresStore
+from roomkit_providers.store import PostgresStore
 
 # Before (development):
 kit = RoomKit()  # Uses InMemoryStore by default

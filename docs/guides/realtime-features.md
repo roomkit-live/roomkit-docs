@@ -294,12 +294,12 @@ cross process boundaries via Redis pub/sub:
 
 ```python
 from roomkit import RoomKit
-from roomkit.realtime import RedisRealtimeBackend
+from roomkit_providers.realtime import RedisRealtimeBackend
 
 kit = RoomKit(realtime=RedisRealtimeBackend("redis://localhost:6379"))
 ```
 
-Requires `pip install roomkit[redis]`. Options:
+Requires `pip install 'roomkit-providers>=0.7.0'`. Options:
 
 ```python
 RedisRealtimeBackend(

@@ -16,7 +16,7 @@ adapters, create a separate file or schema per call.
 ```python
 import asyncio
 
-from roomkit.store import SQLiteStore
+from roomkit_providers.store import SQLiteStore
 from roomkit.testing import check_conversation_store
 
 
@@ -52,8 +52,12 @@ fields with `written.texts("a read marker", {"event_id": event_id})`.
 
 ::: roomkit.store.InMemoryStore
 
-::: roomkit.store.SQLiteStore
+::: roomkit_providers.store.SQLiteStore
 
-::: roomkit.store.SQLiteSchemaError
+::: roomkit_providers.store.SQLiteSchemaError
 
-::: roomkit.store.PostgresStore
+::: roomkit_providers.store.PostgresStore
+
+::: roomkit_providers.store.PostgresSchemaError
+
+::: roomkit_providers.store.PostgresAdvisoryLockManager

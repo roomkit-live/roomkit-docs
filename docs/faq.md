@@ -254,10 +254,11 @@ RoomKit uses a **pluggable store** abstraction. The default `InMemoryStore` is
 ephemeral. For persistent deployments, RoomKit ships two backends:
 
 ```python
-from roomkit import RoomKit, SQLiteStore
-from roomkit.store import PostgresAdvisoryLockManager, PostgresStore
+from roomkit import RoomKit
+from roomkit_providers.store import SQLiteStore
+from roomkit_providers.store import PostgresAdvisoryLockManager, PostgresStore
 
-# Embedded persistence for one process, no optional dependency.
+# Embedded persistence for one process.
 embedded = RoomKit(store=SQLiteStore("roomkit.db"))
 
 # Shared persistence for horizontally scaled workers.
@@ -279,7 +280,7 @@ Yes, with the right store backend. For multi-instance deployments:
 
 1. Share one `PostgresStore`, with `PostgresAdvisoryLockManager` (below)
 2. Share ephemeral events (typing, presence) through `RedisRealtimeBackend`
-   from `roomkit.realtime` (`roomkit[redis]`)
+   from `roomkit_providers.realtime` (`roomkit-providers>=0.7.0`)
 3. Coordinate source connections yourself (one instance per source)
 
 ### How do I handle provider rate limits?
@@ -315,7 +316,7 @@ manager for exactly this — pair it with `PostgresStore`:
 
 ```python
 from roomkit import RoomKit
-from roomkit.store import PostgresStore, PostgresAdvisoryLockManager
+from roomkit_providers.store import PostgresStore, PostgresAdvisoryLockManager
 
 store = PostgresStore(dsn="postgresql://user:pass@db/roomkit")
 await store.init()

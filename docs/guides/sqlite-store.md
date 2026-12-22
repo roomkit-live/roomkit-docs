@@ -1,9 +1,10 @@
 # SQLite Storage
 
 `SQLiteStore` is RoomKit's embedded persistent `ConversationStore`. It stores a
-complete conversation in one SQLite file, needs no server or optional Python
-dependency, and keeps disk I/O off the event loop with a dedicated worker
-thread.
+complete conversation in one file and runs disk I/O outside the event loop.
+Install `roomkit-providers>=0.7.0` and an SDK that exposes
+`roomkit.store.written`. Check the [migration guide](migrating-providers.md#storage-coordination-and-telemetry)
+before opening existing databases.
 
 Use it for a desktop application, an edge device, or a small bot that runs as
 one process. Use `PostgresStore` with distributed locking when several RoomKit
@@ -12,7 +13,8 @@ workers must share conversations.
 ## Quick Start
 
 ```python
-from roomkit import RoomKit, SQLiteStore
+from roomkit import RoomKit
+from roomkit_providers.store import SQLiteStore
 
 store = SQLiteStore("roomkit.db")
 kit = RoomKit(store=store)
@@ -70,12 +72,13 @@ finally:
     await store.close()
 ```
 
-RoomKit records a schema version in the database. Known older files are
-migrated transactionally. A file created by a newer RoomKit version raises
+RoomKit records a schema version in the database. The native driver upgrades schema 12 or 13 to 14.
+For schemas 1 through 11, [upgrade a copy with RoomKit 0.126.0](migrating-providers.md#upgrade-an-existing-sqlite-database)
+before using the native driver. A file created by a newer RoomKit version raises
 `SQLiteSchemaError` instead of being silently relabelled or partially opened:
 
 ```python
-from roomkit import SQLiteSchemaError
+from roomkit_providers.store import SQLiteSchemaError
 ```
 
 Back up the database before upgrading a production deployment, as with any
