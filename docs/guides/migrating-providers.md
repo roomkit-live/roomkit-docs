@@ -41,7 +41,7 @@ predates these exports. To install the same SDK and native providers
 tested in the examples, use a fresh environment and run
 
 ```bash
-python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@cf642a605aac57e13049f74d0d431ee8c30bc46f' 'roomkit-providers==0.7.0'
+python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@efefad3c9876559d848b2fcad3390c75d854c6d4' 'roomkit-providers==0.7.0'
 ```
 
 To check these prerequisites on an existing installation, run
