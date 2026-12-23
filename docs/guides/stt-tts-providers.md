@@ -510,7 +510,8 @@ set `preview` to `Some(streaming_stt)` in `StreamingSttAdapterOptions`.
 
 Install `roomkit-providers[sherpa-onnx]>=0.11.0` for local CPU recognition.
 Online transducers support streaming. Parakeet TDT, Whisper and Moonshine v2
-work on complete passages and batch previews. See [migration examples](migrating-providers.md#sherpa-onnx-speech-recognition).
+work on complete passages and batch previews. The same applies to
+[Qwen3 ASR](#qwen3-asr-local-batch) from 0.12.0. See [migration examples](migrating-providers.md#sherpa-onnx-speech-recognition).
 
 ```python
 from __future__ import annotations
@@ -610,37 +611,33 @@ for changes to the defaults and legacy imports.
 
 ---
 
-## Qwen3 ASR (Local/GPU)
+## Qwen3 ASR (local, batch)
 
-HuggingFace-based ASR with optional vLLM backend for streaming.
+Sherpa-ONNX runs Qwen3-ASR 0.6B INT8 in the application process. Download
+the model once. You can then transcribe 16 kHz mono PCM16 offline.
 
-```python
-from __future__ import annotations
-
-from roomkit.voice.stt import Qwen3ASRConfig, Qwen3ASRProvider
-
-stt = Qwen3ASRProvider(
-    config=Qwen3ASRConfig(
-        model_id="Qwen/Qwen3-ASR-0.6B",
-        backend="vllm",             # "vllm" for streaming, "transformers" for batch
-        device_map="auto",
-        dtype="bfloat16",
-        language=None,               # None = auto-detect
-        chunk_size_sec=2.0,          # Streaming chunk duration
-        gpu_memory_utilization=0.3,
-        max_new_tokens=2048,
-    )
-)
+```bash
+python -m pip install --upgrade "roomkit[sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.12.0"
+python -m roomkit.local_models download qwen3-asr-0.6b-int8
 ```
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `model_id` | `"Qwen/Qwen3-ASR-0.6B"` | HuggingFace model ID |
-| `backend` | `"transformers"` | `"transformers"` (batch) or `"vllm"` (batch + streaming) |
-| `dtype` | `"bfloat16"` | Model precision |
-| `language` | `None` | Language code or `None` for auto-detect |
-| `chunk_size_sec` | `2.0` | Streaming chunk duration (vLLM only) |
-| `gpu_memory_utilization` | `0.3` | GPU memory fraction (vLLM only) |
+```python
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
+config = SherpaOnnxSTTConfig.from_local_model("qwen3-asr-0.6b-int8", num_threads=2)
+stt = SherpaOnnxSTTProvider(config)
+```
+
+The catalog selects automatic language detection. Set `language="fr"` when
+constructing the config, or use `await stt.transcribe(chunk, language="fr-CA")`
+for one utterance. The hint guides recognition and does not guarantee
+translation. Call `await stt.close()` when finished.
+
+For one transcription after each pause, configure a local VAD and pass
+`stt_mode="batch"` to `VoiceChannel`. The model runs on the CPU by default.
+Use `provider="cuda"` with a compatible Sherpa GPU runtime. See the
+[Qwen3-ASR migration guide](migrating-providers.md#qwen3-asr) for changes
+to the constructor and the example.
 
 ---
 
@@ -2461,7 +2458,7 @@ four, and what the room keeps of it.
 | **Deepgram** | Cloud STT | Yes | Low | Per-minute | Production real-time transcription |
 | **Gradium** | Cloud STT | Yes | Low | Per-minute | Real-time with server-side VAD |
 | **SherpaOnnx** | Local STT | Transducer only | Medium | Free | Privacy, offline, edge |
-| **Qwen3 ASR** | Local STT | vLLM only | Medium | Free | GPU-accelerated, multilingual |
+| **Qwen3 ASR** | Local STT | No | Medium | Free | Multilingual batch recognition on CPU or CUDA |
 | **MAI-Transcribe** | Cloud STT | Yes (behind a VAD) | Low (final ~0.13 s after speech) | Per-hour | 57 languages, preview |
 | **Voxtral** | Cloud STT | Yes, model turn detection | Medium (final ~0.7 s after speech, fast settings; 1.7 s default) | Per-minute | Files and live on one key, Mistral end to end, preview |
 | **ElevenLabs** | Cloud TTS | Yes + input | Low | Per-character | Highest voice quality |

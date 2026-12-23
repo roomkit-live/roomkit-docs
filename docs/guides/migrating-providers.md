@@ -18,6 +18,47 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+## Qwen3-ASR
+
+Upgrade the Python SDK and install `roomkit-providers[sherpa-onnx]>=0.12.0`.
+The SDK catalog must list `qwen3-asr-0.6b-int8`. The `roomkit[qwen-asr]`
+extra now installs the Sherpa runtime. Download the ONNX export with
+`python -m roomkit.local_models download qwen3-asr-0.6b-int8`. The old
+Transformers checkpoint cannot be loaded by Sherpa.
+
+### Before
+
+```python
+from roomkit.voice.stt import Qwen3ASRConfig, Qwen3ASRProvider
+
+stt = Qwen3ASRProvider(Qwen3ASRConfig(model_id="Qwen/Qwen3-ASR-0.6B", language="fr"))
+```
+
+### Now
+
+```python
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
+config = SherpaOnnxSTTConfig.from_local_model("qwen3-asr-0.6b-int8", language="fr")
+stt = SherpaOnnxSTTProvider(config)
+```
+
+The old imports warn and refer to the generic Sherpa classes. Select the
+model explicitly with `from_local_model`. A bare Sherpa config defaults to a
+transducer. For manual paths use `mode="qwen3_asr"`, `conv_frontend`,
+`encoder`, `decoder`, the `tokenizer` directory and `language=""` for detection.
+
+Remove `backend`, `device_map`, `dtype` and vLLM streaming settings. Use
+`provider="cpu"` or `provider="cuda"` and set `num_threads` for CPU inference.
+The local recognizer transcribes completed utterances. It uses Sherpa's
+limit of 128 new tokens per decode. Remove `max_new_tokens` and split long
+recordings into shorter passages to avoid truncation.
+
+The `voice.stt.voice_qwen3_asr` example uses TEN-VAD and `stt_mode="batch"`.
+Keep `ASR_LANGUAGE` if needed and replace the old model and backend variables
+with `ONNX_PROVIDER` and `ASR_NUM_THREADS`. The chat endpoint and Phonon voice
+are configured separately.
+
 ## Sherpa-ONNX speech recognition
 
 Install the native provider and its optional CPU runtime.
@@ -56,8 +97,8 @@ Manual model files and the existing local model cache still work.
 The Rust provider runs in the Python process. It loads the graphs on
 `await stt.warmup()` or first use. Pass mono PCM16. Use
 `transcribe_stream` for online transducers and `transcribe` for complete
-passages, including Parakeet TDT, Whisper and Moonshine v2. Close the
-recognizer with `await stt.close()`.
+passages, including Parakeet TDT, Whisper, Moonshine v2 and Qwen3-ASR.
+Close the recognizer with `await stt.close()`.
 
 Use the same 2.0.4 runtime for other Sherpa stages in the process. For a
 GPU installation, follow the [CUDA instructions](sherpa-onnx.md#gpu-acceleration-cuda)

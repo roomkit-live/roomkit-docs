@@ -16,7 +16,8 @@ For speech-to-speech sessions, see [Qwen Audio Live](qwen-audio-live.md).
 python -m pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
-The Python SDK extras `qwen-tts` and `qwen-asr` are for voice.
+For local recognition, see [Qwen3 ASR with Sherpa](stt-tts-providers.md#qwen3-asr-local-batch).
+The `qwen-tts` extra installs speech synthesis separately.
 
 ## Quick start
 
