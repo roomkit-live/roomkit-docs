@@ -4155,7 +4155,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | `VoxtralSTTProvider` | [Mistral Voxtral 3.1](guides/voxtral.md) supports file and live transcription, candidate languages, speaker references and model-driven turns. | `roomkit-providers>=0.12.0` |
 | `GeminiSTTProvider` | Batch only — one pass over a whole recording returns transcript, speaker turns and timestamps together (as shared `SpeakerSegment`s on `transcribe()` with `speaker_segments=True`). A multimodal model by default; `model="gemini-3.5-transcribe"` for Google's dedicated recogniser, about twice as fast with every word timed to 100 ms. For meetings, voicemail and audio files, not live turn-taking | `roomkit[gemini]` |
 | `MockSTTProvider` | Configurable responses, cycling transcripts | None |
-| `RimeSTTProvider` | English/Spanish, revised partials and one final per utterance, explicit language and context terms; pipeline VAD required for live turn-taking, no native endpointing or diarization. See the [Rime guide](guides/rime.md) | `roomkit[rime]` |
+| `RimeSTTProvider` | 13 languages, optional language detection, revised partials and one final per utterance, explicit language and context terms; pipeline VAD required for live turn-taking, no native endpointing or diarization. See the [Rime guide](guides/rime.md) | `roomkit[rime]` |
 
 **TTS providers:**
 

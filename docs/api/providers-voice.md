@@ -199,11 +199,11 @@ Install with: `pip install roomkit[mistral-voice]`
 
 ### Rime STT
 
-::: roomkit.voice.stt.RimeSTTProvider
+::: roomkit_providers.stt.rime.RimeSTTProvider
 
-::: roomkit.voice.stt.RimeSTTConfig
+::: roomkit_providers.stt.rime.RimeSTTConfig
 
-::: roomkit.voice.stt.RimeSTTError
+Catch `roomkit_providers.stt.STTError` for service failures.
 
 See the [Rime guide](../guides/rime.md) for utterance boundaries and language selection.
 

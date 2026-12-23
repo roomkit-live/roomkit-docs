@@ -18,6 +18,36 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+## Rime STT
+
+Install `roomkit-providers>=0.12.0`. Both `roomkit.voice.stt` and
+`roomkit.voice.stt.rime` issue a `FutureWarning` for the old Rime STT names.
+These aliases will be removed. The TTS and Prism imports stay in the SDK.
+
+Before
+
+```python
+from roomkit.voice.stt import RimeSTTConfig, RimeSTTProvider, RimeSTTError
+
+stt = RimeSTTProvider(RimeSTTConfig(key, language="en"))
+```
+
+After
+
+```python
+from roomkit_providers.stt import STTError
+from roomkit_providers.stt.rime import RimeSTTConfig, RimeSTTProvider
+
+stt = RimeSTTProvider(RimeSTTConfig(api_key=key, language="en"))
+```
+
+Pass settings by keyword. Catch `STTError` for service failures and replace
+`exc.kind` with `exc.error_type`. The optional `exc.request_id` remains available.
+English is still the default. Use `language="auto"` for detection, or select
+one of [13 languages](rime.md#transcription). Keep local VAD enabled. If
+microphone input fails, the original exception propagates immediately and
+the incomplete turn is discarded.
+
 ## Voxtral STT
 
 Install `roomkit-providers>=0.12.0`. Imports from `roomkit.voice.stt` and

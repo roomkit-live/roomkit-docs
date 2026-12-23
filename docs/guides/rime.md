@@ -2,12 +2,12 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-Install `pip install 'roomkit[rime]'` and supply `RIME_API_KEY` from the environment.
+Run `python -m pip install 'roomkit[rime]' 'roomkit-providers>=0.12.0'` and supply `RIME_API_KEY` from the environment.
 The three providers implement RoomKit's existing voice contracts independently:
 
 | Provider | Use | Audio and language |
 |----------|-----|--------------------|
-| `RimeSTTProvider` | One utterance, with revised partials | Mono PCM16 at 16 kHz; English or Spanish |
+| `RimeSTTProvider` | One utterance, with revised partials | 16 kHz mono PCM16, 13 languages with optional detection |
 | `RimeTTSProvider` | Coda or Mist v3 synthesis, including streamed text input | Mono PCM16 at 8/16/24/48 kHz; language depends on model and voice |
 | `RimeRealtimeProvider` | Prism speech-to-speech conversations | 16 kHz input, 24 kHz output; English |
 
@@ -16,26 +16,43 @@ The three providers implement RoomKit's existing voice contracts independently:
 ```python
 import os
 
-from roomkit.voice.stt import RimeSTTConfig, RimeSTTProvider
+from roomkit_providers.stt.rime import RimeSTTConfig, RimeSTTProvider
 
 stt = RimeSTTProvider(RimeSTTConfig(
     api_key=os.environ["RIME_API_KEY"],
-    language="en",                 # en or es; no automatic detection
+    language="auto",               # omit to default to English
     mode="written",                # verbatim preserves spoken wording and fillers
     context_terms=["RoomKit"],
 ))
 
-result = await stt.transcribe(audio)  # AudioFrame, AudioChunk or a WAV data URL
-async for result in stt.transcribe_stream(audio_chunks, language="es"):
-    # Each partial replaces the previous hypothesis; it is not a text delta.
-    update_transcript(result.text, final=result.is_final)
+try:
+    result = await stt.transcribe(audio)  # PCM frame, PCM chunk or inline WAV
+    async for result in stt.transcribe_stream(audio_chunks, language="fr-CA"):
+        # Replace the previous hypothesis with the latest text.
+        update_transcript(result.text, final=result.is_final)
+finally:
+    await stt.close()
 ```
+
+The [Rime recognition catalog](https://docs.rime.ai/docs/stt/recognition) includes
+`ar`, `cmn`, `de`, `en`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `nl` and `pt`.
+Use `RimeSTTConfig.supported_languages()` to inspect the codes at runtime.
+A per-call override applies only to that utterance. For example, `fr-CA` selects
+French. The `auto` setting leaves the language out of the
+[WebSocket request](https://docs.rime.ai/api-reference/stt/websockets).
+Use `written` for all languages. Indonesian does not support `verbatim`.
+The `tagged` mode supports German, English, Spanish, French, Italian and Dutch.
+With automatic detection the service can reject the selected mode if it
+does not support the detected language.
 
 Other PCM rates and stereo input are converted to 16 kHz mono. Remote audio
 URLs must be fetched separately. Input ends when the iterator finishes or
 yields an `is_final` chunk. Only the service's `done` event becomes a final
 transcript; a lost connection raises instead of promoting the last partial.
-The final language is the one the service reports.
+The final language is the one the service reports. Service failures raise
+`roomkit_providers.stt.STTError` with `error_type`, `retryable` and an optional
+`request_id`. A microphone failure discards the unfinished turn and propagates
+the original exception.
 
 Rime does not detect utterance boundaries. With `VoiceChannel`, configure a
 pipeline VAD, or use `batch_mode=True` and call `flush_stt()` explicitly.
