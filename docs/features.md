@@ -4096,12 +4096,12 @@ Real-time voice communication with STT, TTS, and VAD integration:
 
 ```python
 from roomkit import VoiceChannel
-from roomkit.voice.stt import MockSTTProvider
-from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 
 # Create providers
-stt = DeepgramSTTProvider(DeepgramConfig(api_key="..."))
+stt = DeepgramSTTProvider(DeepgramSTTConfig(api_key="..."))
 tts = ElevenLabsTTSProvider(ElevenLabsConfig(api_key="...", output_format="pcm_24000"))
 backend = FastRTCVoiceBackend(input_sample_rate=48000, output_sample_rate=24000)
 
@@ -4146,7 +4146,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 
 | Provider | Features | Dependency |
 |----------|----------|------------|
-| `DeepgramSTTProvider` | Streaming STT, interim results, VAD, punctuation, speaker segments per word with `diarize_model` (reliable in batch; streaming learns the voices over ~30 s), language detection (Nova-3 `multi`) and a per-call language | `roomkit[deepgram]` |
+| `DeepgramSTTProvider` | Streaming STT, interim results, VAD, punctuation, speaker segments per word with `diarize_model` (reliable in batch; streaming learns the voices over ~30 s), language detection (Nova-3 `multi`) and a per-call language | `roomkit-providers>=0.9.0` |
 | `SherpaOnnxSTTProvider` | Local transducer/Whisper, streaming, batch | `roomkit[sherpa-onnx]` |
 | [`StreamingSTTAdapter`](guides/stt-tts-providers.md#live-previews-with-a-batch-stt-provider) | `VoiceChannel` prefers native streaming and automatically adapts batch recognizers that declare `supports_batch_previews` with a local VAD. Set `stt_mode` to `batch`, `native` or `adapted` to override the default. Only the complete utterance reaches the room. | Same as the wrapped providers |
 | `MetaSttProvider` | Meta Muse Voice Transcribe: streaming with interim results and model endpointing (`ENDPOINTING`) or one final per VAD utterance (`PUSH_TO_TALK`), REST batch, speaker labels per turn (`DIARIZATION`, carried to the room by a continuous `VoiceChannel`), keyword and language bias, 25 languages including French; 16/24 kHz native, other rates resampled | `roomkit-providers>=0.8.0` |

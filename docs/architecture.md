@@ -479,7 +479,7 @@ All AI providers support:
 
 | Provider | SDK | Purpose |
 |---|---|---|
-| Deepgram | `deepgram-sdk>=6.0.0` | Streaming speech-to-text via `DeepgramSTTProvider` |
+| Deepgram | `roomkit-providers>=0.9.0` | Streaming speech-to-text via `DeepgramSTTProvider` |
 | ElevenLabs | `elevenlabs>=2.40,<2.72`, `websockets>=14.2` | Text-to-speech synthesis via `ElevenLabsTTSProvider` |
 | FastRTC | `fastrtc`, `numpy` | WebSocket audio transport with VAD via `FastRTCVoiceBackend`; WebRTC passthrough via `FastRTCRealtimeTransport` |
 | Gemini Live | `google-genai>=3.2,<4` | Speech-to-speech AI via `GeminiLiveProvider` |

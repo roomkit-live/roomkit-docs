@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.8.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.9.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,58 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Deepgram speech recognition
+
+Install `roomkit-providers>=0.9.0` for Nova and Flux. RoomKit's
+`deepgram` extra installs the native client on the development branch.
+The Rust client runs in the Python process and sends audio to Deepgram.
+The separate `realtime-deepgram` Voice Agent is unchanged.
+
+### Previous Deepgram imports
+
+```python
+import os
+
+from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+
+config = DeepgramConfig(os.environ["DEEPGRAM_API_KEY"], model="nova-3", endpointing=100)
+stt = DeepgramSTTProvider(config)
+```
+
+### Native Deepgram imports
+
+```python
+import os
+
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+
+config = DeepgramSTTConfig(
+    api_key=os.environ["DEEPGRAM_API_KEY"],
+    model="nova-3",
+    endpointing=100,
+)
+stt = DeepgramSTTProvider(config)
+```
+
+The SDK names in `roomkit.voice.stt` and `roomkit.voice.stt.deepgram`
+emit a `FutureWarning` and resolve to the native classes. Change both
+imports and pass every setting by name. The configuration masks the key
+and rejects unknown options. Earlier wheels can silently drop Nova options.
+
+- Nova defaults to `nova-2`, English and 300 ms of silence. Use
+  `endpointing=False` to disable silence endpointing. For speaker segments,
+  set `diarize_model="latest"` and keep the live stream in continuous mode.
+  Use `diarize=True` alone for word labels.
+- For recordings, pass PCM16 or an HTTP or HTTPS `AudioContent` URL.
+  Deepgram fetches that URL directly. Flux uses a live mono stream only.
+- Catch `roomkit_providers.stt.STTError` for service failures and check
+  `status_code` and `retryable`. Close the provider with `await stt.close()`
+  in a `finally` block. Keep `VoiceChannel`, the audio pipeline and mocks in
+  `roomkit`.
+
+See [Deepgram speech recognition](stt-tts-providers.md#deepgram-cloud-api)
+for model, language and turn settings.
 
 ## Meta speech recognition
 
@@ -92,7 +144,7 @@ predates these exports. To install the same SDK and native providers
 tested in the examples, use a fresh environment and run
 
 ```bash
-python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@7a5510199db3e75feb894a85306815a21803bdad' 'roomkit-providers==0.8.0'
+python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@6488c35b394a2f7a014ec3cc5693fddd3468371a' 'roomkit-providers==0.9.0'
 ```
 
 To check these prerequisites on an existing installation, run
@@ -369,6 +421,7 @@ deep implementation imports through the same public names.
 | `from roomkit.video import OpenAIVisionConfig, OpenAIVisionProvider` | `from roomkit_providers.vision.openai import OpenAIVisionConfig, OpenAIVision` |
 | `from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider` | `from roomkit_providers.vision.gemini import GeminiVisionConfig, GeminiVision` |
 | `from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider` | `from roomkit_providers.vision.openai import OpenAIVisionConfig, OpenAIVision` |
+| `from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider` | `from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider` |
 | `from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider` | `from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider` |
 | `from roomkit.voice.stt import MetaSTTError` | `from roomkit_providers.stt import STTError` |
 

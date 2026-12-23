@@ -16,11 +16,11 @@ package:
 from roomkit import RoomKit, TextContent, HookTrigger
 from roomkit.channels import SMSChannel, VoiceChannel
 from roomkit.voice import AudioPipelineConfig
-from roomkit.voice.stt import DeepgramSTTProvider, DeepgramConfig
+from roomkit.voice.stt import STTProvider, MockSTTProvider
 from roomkit.voice.backends import LocalAudioBackend
 ```
 
-For chat and messaging clients, use [direct provider imports](guides/migrating-providers.md).
+For chat, messaging, Meta STT and Deepgram STT, use [direct provider imports](guides/migrating-providers.md).
 
 A name can be public in more than one package: `TextContent` is listed by
 both `roomkit` and `roomkit.models`. Either import is public.

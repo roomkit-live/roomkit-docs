@@ -10,7 +10,7 @@ RoomKit provides two FastRTC-based voice backends for browser-to-server real-tim
 ## Installation
 
 ```bash
-pip install "roomkit[fastrtc]" roomkit-providers
+pip install "roomkit[fastrtc,elevenlabs]" "roomkit-providers>=0.9.0"
 ```
 
 This installs the WebRTC and audio dependencies, including aiortc and numpy,
@@ -41,7 +41,7 @@ from roomkit import RoomKit, VoiceChannel, AIChannel, ChannelCategory
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 
 kit = RoomKit()
@@ -53,7 +53,7 @@ backend = FastRTCVoiceBackend(
 
 vad = EnergyVADProvider(energy_threshold=300.0, silence_threshold_ms=600)
 pipeline = AudioPipelineConfig(vad=vad)
-stt = DeepgramSTTProvider(config=DeepgramConfig(api_key="...", model="nova-3"))
+stt = DeepgramSTTProvider(config=DeepgramSTTConfig(api_key="...", model="nova-3"))
 tts = ElevenLabsTTSProvider(
     config=ElevenLabsConfig(api_key="...", output_format="pcm_24000")  # PCM at the output rate
 )

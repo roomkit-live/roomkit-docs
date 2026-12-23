@@ -237,15 +237,19 @@ utterances score low whoever speaks.
 
 ## Deepgram (Cloud API)
 
-The most feature-rich cloud STT provider. Real-time streaming with interim results, keyword boosting, and entity detection.
+Install `roomkit-providers>=0.9.0` for the native Deepgram client.
+It sends audio to Deepgram for recognition. Nova accepts recorded or live
+speech, and Flux detects turns on a live stream. See the
+[migration guide](migrating-providers.md#deepgram-speech-recognition)
+for the previous SDK names.
 
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
 stt = DeepgramSTTProvider(
-    config=DeepgramConfig(
+    config=DeepgramSTTConfig(
         api_key="your-api-key",
         model="nova-3",
         language="en",
@@ -298,7 +302,7 @@ labels are `"0"`, `"1"`…, and the offsets are Deepgram's word times.
 
 ```python
 stt = DeepgramSTTProvider(
-    DeepgramConfig(api_key="...", model="nova-3", language="fr", diarize_model="latest")
+    DeepgramSTTConfig(api_key="...", model="nova-3", language="fr", diarize_model="latest")
 )
 result = await stt.transcribe(recording)
 for segment in result.segments:
@@ -319,8 +323,16 @@ Measured on a two-voice French dialogue (2026-09-27):
   `supports_diarization` — so an existing configuration behaves the same, a
   `VoiceChannel` behind a VAD included.
 
-`diarize_model` travels as a query parameter, so it works with every SDK the
-`deepgram` extra allows.
+The Rust client sends `diarize_model` directly in the request and omits
+`diarize` when a model is selected.
+
+### Flux turns
+
+Use `model="flux-general-en"` for English or `model="flux-general-multi"`
+for multilingual turns. Supply mono PCM to `transcribe_stream`.
+The multilingual model accepts an optional language hint. Set
+`eot_threshold` (0.5 to 1.0) or `eot_timeout_ms` (500 to 60000) to
+tune the boundary. Flux rejects batch audio and speaker diarization.
 
 ### Language: detect, then lock
 
@@ -337,7 +349,7 @@ next stream on; `None` returns to the provider's configuration. The typical
 caller is an `ON_TRANSCRIPTION` hook reading `event.language`:
 
 ```python
-stt = DeepgramSTTProvider(DeepgramConfig(api_key="...", model="nova-3", language="multi"))
+stt = DeepgramSTTProvider(DeepgramSTTConfig(api_key="...", model="nova-3", language="multi"))
 voice = VoiceChannel("voice", stt=stt, backend=backend, pipeline=AudioPipelineConfig())
 
 @kit.hook(HookTrigger.ON_TRANSCRIPTION)
@@ -2467,10 +2479,10 @@ from __future__ import annotations
 from roomkit.channels import VoiceChannel
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 
-stt = DeepgramSTTProvider(config=DeepgramConfig(api_key="..."))
+stt = DeepgramSTTProvider(config=DeepgramSTTConfig(api_key="..."))
 tts = ElevenLabsTTSProvider(
     config=ElevenLabsConfig(api_key="...", output_format="pcm_16000")  # a VoiceChannel plays PCM
 )
