@@ -508,12 +508,14 @@ set `preview` to `Some(streaming_stt)` in `StreamingSttAdapterOptions`.
 
 ## SherpaOnnx (Local/Offline)
 
-Run STT locally without API calls using ONNX models. Supports transducer (streaming) and Whisper (batch) modes.
+Install `roomkit-providers[sherpa-onnx]>=0.11.0` for local CPU recognition.
+Online transducers support streaming. Parakeet TDT, Whisper and Moonshine v2
+work on complete passages and batch previews. See [migration examples](migrating-providers.md#sherpa-onnx-speech-recognition).
 
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 # Streaming transducer mode
 stt = SherpaOnnxSTTProvider(
@@ -1346,24 +1348,15 @@ without stitching to two WAV files for comparison.
 
 ## SherpaOnnx TTS (Local/Offline)
 
-Local TTS using VITS/Piper ONNX models. No API calls required.
+Sherpa 2 can synthesize English locally with the Kokoro lexicon. For older Piper exports see the [migration guide](migrating-providers.md#local-speech-output-with-sherpa-stt).
+
+Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
 
 ```python
-from __future__ import annotations
-
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 tts = SherpaOnnxTTSProvider(
-    config=SherpaOnnxTTSConfig(
-        model="path/to/model.onnx",
-        tokens="path/to/tokens.txt",
-        data_dir="path/to/espeak-ng-data",     # For Piper models
-        speaker_id=0,                           # Multi-speaker models
-        speed=1.0,                              # < 1.0 = faster, > 1.0 = slower
-        sample_rate=22050,
-        num_threads=2,
-        provider="cpu",                         # or "cuda"
-    )
+    SherpaOnnxTTSConfig.from_local_model("kokoro-int8-multi-lang-v1_0", voice="af_heart")
 )
 ```
 
@@ -2474,7 +2467,7 @@ four, and what the room keeps of it.
 | **ElevenLabs** | Cloud TTS | Yes + input | Low | Per-character | Highest voice quality |
 | **Grok** | Cloud TTS | Yes + input | Low | Per-character | Expressive tags, 20 languages |
 | **Gradium** | Cloud TTS | Yes + input | Low | Per-character | Real-time with voice control |
-| **SherpaOnnx** | Local TTS | Yes | Medium | Free | Privacy, offline, VITS/Piper |
+| **SherpaOnnx** | Local TTS | Yes | Medium | Free | Privacy, offline, Kokoro |
 | **Qwen3 TTS** | Local TTS | Post-gen | Medium | Free | Voice cloning, GPU |
 | **NeuTTS** | Local TTS | GGUF only | Medium | Free | Voice cloning, GGUF quantized |
 | **Vui Nano** | Local TTS | Yes | Low (GPU) | Free | Replies conditioned on the dialogue audio, English |

@@ -479,6 +479,7 @@ All AI providers support:
 
 | Provider | SDK | Purpose |
 |---|---|---|
+| Sherpa-ONNX STT | `roomkit-providers[sherpa-onnx]>=0.11.0` | Local streaming and offline speech recognition |
 | Gradium STT | `roomkit-providers>=0.10.0` | Mono PCM16 recognition via `GradiumSTTProvider` |
 | Deepgram | `roomkit-providers>=0.9.0` | Streaming speech-to-text via `DeepgramSTTProvider` |
 | ElevenLabs | `elevenlabs>=2.40,<2.72`, `websockets>=14.2` | Text-to-speech synthesis via `ElevenLabsTTSProvider` |

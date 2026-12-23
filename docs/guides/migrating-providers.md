@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.10.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.11.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,81 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Sherpa-ONNX speech recognition
+
+Install the native provider and its optional CPU runtime.
+
+```bash
+python -m pip install --upgrade "roomkit-providers[sherpa-onnx]>=0.11.0"
+python -m roomkit.local_models download zipformer-en-2023-06-26
+```
+
+### Before
+
+```python
+from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
+stt = SherpaOnnxSTTProvider(SherpaOnnxSTTConfig.from_local_model("zipformer-en-2023-06-26"))
+```
+
+### Now
+
+```python
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
+config = SherpaOnnxSTTConfig.from_local_model("zipformer-en-2023-06-26", num_threads=2)
+stt = SherpaOnnxSTTProvider(config)
+```
+
+The two original imports, `roomkit.voice.stt` and
+`roomkit.voice.stt.sherpa_onnx`, warn and will be removed. Import the
+config and provider together. Pass options by keyword. Use
+`config.model_dump()` in place of `dataclasses.asdict(config)`.
+For an existing config, replace `dataclasses.replace(config, language="fr")`
+with `config.model_copy(update={"language": "fr"})` for trusted values.
+Pass overrides to `from_local_model` to validate them at construction.
+Manual model files and the existing local model cache still work.
+
+The Rust provider runs in the Python process. It loads the graphs on
+`await stt.warmup()` or first use. Pass mono PCM16. Use
+`transcribe_stream` for online transducers and `transcribe` for complete
+passages, including Parakeet TDT, Whisper and Moonshine v2. Close the
+recognizer with `await stt.close()`.
+
+Use the same 2.0.4 runtime for other Sherpa stages in the process. For a
+GPU installation, follow the [CUDA instructions](sherpa-onnx.md#gpu-acceleration-cuda)
+in a separate environment.
+
+### Local speech output with Sherpa STT
+
+Sherpa 2 [removed the built-in eSpeak frontend](https://github.com/k2-fsa/sherpa-onnx/pull/4055).
+The older Amy and Siwis Piper exports can return empty audio. If you
+still need them, keep a separate TTS environment with `sherpa-onnx==1.13.8`
+and the matching core. Keep the 2.0.4 recognizer in its own environment.
+
+The local vLLM, Smart Turn, SIP and Parakeet examples use the independent
+Gradium Phonon provider for English synthesis. Cache the checkpoint once.
+
+```bash
+uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
+```
+
+```python
+from roomkit_providers.tts.phonon import PhononTTSConfig, PhononTTSProvider
+
+tts = PhononTTSProvider(PhononTTSConfig(model="phonon-31m-en", language="en"))
+```
+
+Use 24 kHz for local playback. For French, cache the corresponding
+`gradium/phonon-40m-fr` files and set `TTS_MODEL=phonon-40m-fr`.
+If your local voice catalog includes Coralie, add `TTS_VOICE=Coralie`.
+Choose a French recognition model and prompt in the application as well.
+
+For an alternative English voice with
+Sherpa, download `kokoro-int8-multi-lang-v1_0` using the RoomKit catalog
+and set `TTS_MODEL=kokoro-int8-multi-lang-v1_0`. The included English
+lexicon supports the example prompts.
 
 ## Gradium speech recognition
 

@@ -43,14 +43,14 @@ for the default selection rules and when to override them.
 
 ### Sherpa-ONNX STT
 
-::: roomkit.voice.stt.SherpaOnnxSTTProvider
+::: roomkit_providers.stt.sherpa_onnx.SherpaOnnxSTTProvider
 
-::: roomkit.voice.stt.SherpaOnnxSTTConfig
+::: roomkit_providers.stt.sherpa_onnx.SherpaOnnxSTTConfig
 
 #### Usage
 
 ```python
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 # Transducer model (streaming + batch)
 stt = SherpaOnnxSTTProvider(SherpaOnnxSTTConfig(
@@ -71,7 +71,7 @@ stt = SherpaOnnxSTTProvider(SherpaOnnxSTTConfig(
 ))
 ```
 
-Install with: `pip install roomkit[sherpa-onnx]`
+For CPU recognition, install `python -m pip install "roomkit-providers[sherpa-onnx]>=0.11.0"`.
 
 ### Gemini STT (Google, batch)
 
@@ -335,17 +335,14 @@ Install with: `pip install roomkit[mistral-voice]`
 
 #### Usage
 
+Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
+
 ```python
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
-# VITS/Piper model with multi-speaker support
-tts = SherpaOnnxTTSProvider(SherpaOnnxTTSConfig(
-    model="path/to/vits-model.onnx",
-    tokens="path/to/tokens.txt",
-    data_dir="path/to/espeak-ng-data",  # for Piper models
-    speaker_id=0,
-    speed=1.0,
-))
+tts = SherpaOnnxTTSProvider(
+    SherpaOnnxTTSConfig.from_local_model("kokoro-int8-multi-lang-v1_0", voice="af_heart")
+)
 ```
 
 Install with: `pip install roomkit[sherpa-onnx]`

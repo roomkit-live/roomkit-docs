@@ -279,8 +279,8 @@ Or let `VoiceChannel.close()` handle the pipeline lifecycle.
 See [`roomkit-examples/python/voice/audio/voice_smart_turn.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/voice_smart_turn.py) for a complete working example with:
 
 - Local mic/speakers via `LocalAudioBackend`
-- sherpa-onnx STT (streaming Zipformer) + TTS (VITS/Piper) + VAD (TEN-VAD)
+- Sherpa-ONNX streaming recognition (Zipformer), TEN-VAD and local Gradium Phonon speech synthesis
 - Smart-turn audio-native turn detection
 - Local LLM via Ollama/vLLM
 
-The [`roomkit-examples/python/voice/assistants/voice_local_onnx_vllm.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_onnx_vllm.py) example also supports smart-turn via the `SMART_TURN_MODEL` environment variable.
+The [`roomkit-examples/python/voice/assistants/voice_local_onnx_vllm.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_onnx_vllm.py) example also supports smart-turn with `SMART_TURN=1`.

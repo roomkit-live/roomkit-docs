@@ -1,9 +1,11 @@
 # sherpa-onnx Providers
 
-RoomKit integrates with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) for neural audio processing. All sherpa-onnx providers are pure-Python — no system libraries required.
+For speech recognition, install the native provider and the optional
+CPU runtime. Other local stages such as VAD and synthesis use the
+`roomkit[sherpa-onnx]` extra. Keep both on sherpa-onnx 2.0.4.
 
 ```bash
-pip install roomkit[sherpa-onnx]
+python -m pip install "roomkit-providers[sherpa-onnx]>=0.11.0"
 ```
 
 The models below can be downloaded by name instead of by hand, pinned to their
@@ -53,24 +55,17 @@ ldconfig -p | grep cudnn   # should list libcudnn.so.9
 
 ### Step 2 — Install the sherpa-onnx CUDA wheel
 
-The CUDA wheels are hosted on a separate index (not on PyPI).
-
-**With uv (recommended):**
-
-```bash
-uv pip install sherpa-onnx==1.12.23+cuda12.cudnn9 \
-    -f https://k2-fsa.github.io/sherpa/onnx/cuda.html
-```
-
-**With pip:**
+Use a separate virtual environment with the base provider package.
+The upstream CUDA distribution includes its own C library. The CPU
+extra would install files at the same locations. Select the matching
+2.0.4 build from the [upstream CUDA index](https://k2-fsa.github.io/sherpa/onnx/cuda.html).
+For Linux x86-64 with CUDA 12 and cuDNN 9, use the following commands.
 
 ```bash
-pip install sherpa-onnx==1.12.23+cuda12.cudnn9 --no-index \
-    -f https://k2-fsa.github.io/sherpa/onnx/cuda.html
+python -m pip install "roomkit-providers>=0.11.0"
+python -m pip install --no-index --find-links https://k2-fsa.github.io/sherpa/onnx/cuda.html \
+    "sherpa-onnx==2.0.4+cuda12.cudnn9.onnxruntime1.28.2"
 ```
-
-> **CUDA 11 vs 12:** If your system has CUDA 11.x, use `sherpa-onnx==1.12.23+cuda`
-> instead. Check with `nvcc --version`.
 
 ### Step 3 — Verify
 
@@ -89,6 +84,7 @@ GPU memory usage increase in `nvidia-smi`.
 
 | Error | Cause | Fix |
 |---|---|---|
+| `undefined symbol: cudaLibraryGetKernel` | The loaded CUDA runtime is too old | Check the selected `libcudart.so.12`. CUDA Runtime 12.9.79 worked with this build. |
 | `libcublasLt.so.11: cannot open shared object file` | sherpa-onnx CUDA 11 wheel installed on CUDA 12 system | Install the `+cuda12.cudnn9` wheel instead |
 | `libcublasLt.so.12: cannot open shared object file` | CUDA toolkit not installed | `sudo apt install cuda-toolkit-12` |
 | `libonnxruntime_providers_cuda.so: Failed to load` | cuDNN not installed | Install cuDNN 9 (Step 1 above) |
@@ -98,7 +94,7 @@ GPU memory usage increase in `nvidia-smi`.
 
 ### Configuration
 
-Set `provider="cuda"` on any sherpa-onnx config dataclass:
+Set `provider="cuda"` in the configuration of each stage that should use the GPU.
 
 | Provider | Config class | Recommended provider | Why |
 |---|---|---|---|
@@ -122,7 +118,7 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADConfig,
     SherpaOnnxVADProvider,
 )
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 # STT + TTS on GPU, VAD + denoiser on CPU (recommended)
@@ -142,13 +138,17 @@ stt = SherpaOnnxSTTProvider(
     )
 )
 tts = SherpaOnnxTTSProvider(
-    SherpaOnnxTTSConfig(model="vits.onnx", tokens="tokens.txt", provider="cuda")
+    SherpaOnnxTTSConfig.from_local_model(
+        "kokoro-int8-multi-lang-v1_0", voice="af_heart", provider="cuda"
+    )
 )
 
 pipeline_config = AudioPipelineConfig(denoiser=denoiser, vad=vad)
 ```
 
-If CUDA is unavailable at runtime, ONNX Runtime falls back to CPU automatically.
+Selecting CUDA for recognition requires a CUDA wheel. If the wheel is
+present but the system libraries are incompatible, inference can still
+fall back to CPU. Check GPU activity during a transcription.
 
 ---
 
@@ -429,12 +429,15 @@ vad = SherpaOnnxVADProvider(SherpaOnnxVADConfig(model="ten-vad.onnx"))
 
 ## SherpaOnnxSTTProvider
 
-Speech-to-text using [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Supports **transducer** models (streaming + batch) and **Whisper** models (batch only). All inference runs locally — no cloud APIs.
+The Rust provider runs [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) locally.
+Use a streaming transducer for partial results or Parakeet TDT, Whisper
+or Moonshine v2 for full passages. See the [migration guide](migrating-providers.md#sherpa-onnx-speech-recognition)
+for catalog models and changes to the Python configuration.
 
 ### Quick start
 
 ```python
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 stt = SherpaOnnxSTTProvider(
     SherpaOnnxSTTConfig(
@@ -458,6 +461,7 @@ stt = SherpaOnnxSTTProvider(
 | `joiner` | `""` | Path to joiner `.onnx` model (transducer only). |
 | `model_type` | `""` | Model type hint (e.g. `"nemo_transducer"` for NeMo models). When set, the model is offline-only. |
 | `language` | `"en"` | Language code (Whisper only). |
+| `task` | `"transcribe"` | Whisper transcription or translation to English with `"translate"`. |
 | `stream_language` | `""` | Language a multilingual streaming transducer is told on each stream (Nemotron 3.5: `"fr"`, `"en"`, `"auto"`). Set, the provider also takes a per-call `language`. |
 | `sample_rate` | `16000` | Expected audio sample rate. |
 | `num_threads` | `2` | CPU threads for inference. |
@@ -492,6 +496,10 @@ Text-to-speech using [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), on th
 
 ### Piper (VITS)
 
+The example below uses a legacy Piper export in a separate environment with
+Sherpa 1.13.8. Sherpa 2 removed the built-in eSpeak frontend. For a voice
+alongside native STT, see [the Phonon setup](migrating-providers.md#local-speech-output-with-sherpa-stt).
+
 ```python
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
@@ -505,6 +513,10 @@ tts = SherpaOnnxTTSProvider(
 ```
 
 ### Kokoro
+
+On Sherpa 2, the voice selects a speaker. The lexicon must also cover the
+language being spoken. The example below provides English and Chinese
+lexicons. Other words may be skipped.
 
 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) speaks 24 kHz audio with 54 voices in v1.0: American and British English, Spanish, French, Hindi, Italian, Japanese, Brazilian Portuguese and Mandarin. sherpa-onnx packages it with its voices, lexicons and espeak-ng data:
 
@@ -524,13 +536,13 @@ tts = SherpaOnnxTTSProvider(
         tokens=f"{d}/tokens.txt",
         data_dir=f"{d}/espeak-ng-data",
         lexicon=f"{d}/lexicon-us-en.txt,{d}/lexicon-zh.txt",
-        lang="fr",
-        speaker_id=30,  # ff_siwis
+        lang="en",
+        speaker_id=3,  # af_heart
     )
 )
 ```
 
-- **`lang` is required for a language other than English or Chinese.** Without it, the multi-lang model reads any other text as English: French comes out mispronounced. It is an espeak-ng language name (`"fr"`, `"es"`, `"it"`, `"pt-BR"`, `"hi"`); French and English are the ones checked against a transcription.
+- With these files, use an English voice for English text. Setting `lang="fr"` alone cannot supply the missing French pronunciation data in Sherpa 2. For French, use [Phonon](migrating-providers.md#local-speech-output-with-sherpa-stt).
 - **A voice is an index** into `voices.bin` (`speaker_id`, or `voice="30"` per call). sherpa-onnx prints the table when the model loads with `debug`; in v1.0, `af_heart` is 3, `ef_dora` 28, `ff_siwis` 30, `if_sara` 35, `pf_dora` 42. With `voice_names` set (`from_local_model()` sets it), a voice is named instead: `voice="ff_siwis"`. A voice keeps its accent: pick one of the text's language.
 - On two threads of a desktop CPU the int8 model renders a sentence in about two thirds of its spoken length.
 
@@ -595,7 +607,7 @@ This contains:
 ### Quick start
 
 ```python
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 stt = SherpaOnnxSTTProvider(
     SherpaOnnxSTTConfig(
@@ -621,7 +633,7 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADConfig,
     SherpaOnnxVADProvider,
 )
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 vad = SherpaOnnxVADProvider(
     SherpaOnnxVADConfig(model="ten-vad.onnx")
@@ -672,8 +684,8 @@ await stt.warmup()  # loads the model into memory
 ## Examples
 
 - [`roomkit-examples/python/voice/tts/kokoro_tts_room.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/tts/kokoro_tts_room.py) — a room that speaks every line typed into it with Kokoro, in the language and voice you pick.
-- [`roomkit-examples/python/voice/stt/voice_parakeet_tdt.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/stt/voice_parakeet_tdt.py) — local voice assistant with NVIDIA Parakeet TDT 0.6B v3 STT + sherpa-onnx TTS/VAD + Ollama/vLLM.
-- [`roomkit-examples/python/voice/assistants/voice_local_onnx_vllm.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_onnx_vllm.py) — fully local voice assistant with sherpa-onnx STT/TTS/VAD + Ollama/vLLM, CUDA support. Supports optional [smart-turn detection](smart-turn.md) via `SMART_TURN_MODEL` env var.
-- [`roomkit-examples/python/voice/audio/voice_smart_turn.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/voice_smart_turn.py) — audio-native turn detection with smart-turn + sherpa-onnx STT/TTS/VAD. See the [Smart Turn Detection guide](smart-turn.md).
+- [`roomkit-examples/python/voice/stt/voice_parakeet_tdt.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/stt/voice_parakeet_tdt.py) — local voice assistant with NVIDIA Parakeet TDT 0.6B v3 STT + sherpa-onnx VAD, Phonon TTS and Ollama/vLLM.
+- [`roomkit-examples/python/voice/assistants/voice_local_onnx_vllm.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_onnx_vllm.py) — fully local voice assistant with sherpa-onnx STT/VAD and Phonon TTS + Ollama/vLLM, CUDA support. Supports optional [smart-turn detection](smart-turn.md) via `SMART_TURN_MODEL` env var.
+- [`roomkit-examples/python/voice/audio/voice_smart_turn.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/voice_smart_turn.py) — audio-native turn detection with smart-turn + sherpa-onnx STT/VAD and Phonon TTS. See the [Smart Turn Detection guide](smart-turn.md).
 - [`roomkit-examples/python/voice/audio/voice_sherpa_onnx_vad.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/voice_sherpa_onnx_vad.py) — standalone local mic demo with neural VAD + optional denoiser.
 - [`roomkit-examples/python/voice/assistants/voice_cloud.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_cloud.py) — cloud voice assistant with Deepgram STT + ElevenLabs TTS + Claude (set `VAD_MODEL` and/or `DENOISE_MODEL` env vars).
