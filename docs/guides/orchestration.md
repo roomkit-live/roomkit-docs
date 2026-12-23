@@ -82,7 +82,7 @@ Each agent's `handoff_conversation` tool lists all other agents as targets. Ther
 
 ### Supervisor
 
-#### Routing images to selected workers (Python)
+#### Routing images to selected workers
 
 A one-pass supervisor answers photos and mixed messages itself by default.
 To ask a vision specialist as well, select its channel ID when setting up the team.
@@ -113,6 +113,9 @@ Private references resolve under the parent room's permissions. Image bytes
 stay out of the child task record and the status bus. The parent keeps its
 usual history. This mode requires private inline tasks with no shared
 channels or structured retries. Realtime voice sessions use their own tools.
+
+In Rust, set `SupervisorOptions::media_workers` for the team and
+`DelegateOptions::images` for a direct delegation. The same rules apply.
 
 #### Delegation modes
 
@@ -296,7 +299,7 @@ The `WaitForIdle` strategy waits for both the AI to finish speaking AND the user
 | `strategy` | `None` | `"sequential"` / `"parallel"` / `None` — how workers execute |
 | `auto_delegate` | `False` | `True` = framework triggers workers automatically |
 | `async_delivery` | `False` | `True` = workers run in background, results handed back to the calling session |
-| `media_workers` | `()` | IDs allowed to receive images in private parallel one-pass mode (Python) |
+| `media_workers` | `()` | IDs allowed to receive images in private parallel one-pass mode |
 | `refine_task` | `True` | Supervisor extracts topic before sending to workers (sync mode) |
 | `refine_instruction` | `None` | Custom topic extraction instruction |
 | `delegation_message` | `"I'm dispatching..."` | Message injected when workers start (async mode) |
