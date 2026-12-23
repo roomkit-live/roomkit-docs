@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.11.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.12.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,38 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Voxtral STT
+
+Install `roomkit-providers>=0.12.0`. Imports from `roomkit.voice.stt` and
+its Voxtral modules issue a `FutureWarning` and will be removed.
+
+Before
+
+```python
+from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralSTTError
+
+stt = VoxtralSTTProvider(VoxtralSTTConfig(key, language="fr"))
+```
+
+After
+
+```python
+from roomkit_providers.stt import STTError
+from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider
+
+stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key=key, language="fr"))
+```
+
+- Use keyword arguments for the configuration and for `VoxtralTurnDetection`.
+  Catch `STTError` for service failures. Microphone errors propagate after
+  delivery of any final transcript.
+- Files and live input default to Mini 3.1. To stay on 3.0, pass
+  `model="voxtral-mini-transcribe-3-0"` and
+  `realtime_model="voxtral-mini-transcribe-realtime-3-0"`.
+- [Speaker references](voxtral.md#speaker-labels) now go to Mistral for
+  files as well as live audio. Leave them out to use anonymous labels.
+- Speech synthesis stays under `roomkit.voice.tts`.
 
 ## Qwen3-ASR
 

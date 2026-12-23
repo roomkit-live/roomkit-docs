@@ -166,18 +166,18 @@ Install with: `pip install roomkit[azure-speech]`
 
 ### Mistral Voxtral STT (streaming + batch)
 
-::: roomkit.voice.stt.VoxtralSTTProvider
+::: roomkit_providers.stt.voxtral.VoxtralSTTProvider
 
-::: roomkit.voice.stt.VoxtralSTTConfig
+::: roomkit_providers.stt.voxtral.VoxtralSTTConfig
 
-::: roomkit.voice.stt.VoxtralTurnDetection
+::: roomkit_providers.stt.voxtral.VoxtralTurnDetection
 
-::: roomkit.voice.stt.VoxtralSTTError
+::: roomkit_providers.stt.STTError
 
 #### Usage
 
 ```python
-from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider
+from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider
 
 # No pipeline VAD: the model finds where each turn ends
 stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key="your-mistral-api-key"))
@@ -186,7 +186,7 @@ stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key="your-mistral-api-key"))
 stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key="...", turn_detection=None))
 
 # A recording, on the most accurate model
-stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key="...", model="voxtral-small-transcribe-3"))
+stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key="...", model="voxtral-small-transcribe-3-1"))
 result = await stt.transcribe(audio_content)
 
 # Who spoke: every final names its speaker (continuous mode, no turn detection)

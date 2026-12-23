@@ -2,29 +2,25 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-Mistral's Voxtral 3 family (October 2026, public preview) transcribes and speaks.
-With `MistralAIProvider` for the answers, a RoomKit voice agent runs on Mistral end
-to end, on one API key (`MISTRAL_API_KEY`).
+The hosted [Voxtral 3.1 release](https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family/)
+adds immediate flushing in realtime and voice references on recordings.
+Install `roomkit-providers>=0.12.0` for recognition. Mistral hosts both
+endpoints and receives audio, hints and any voice samples you configure.
 
-| Model | Id | RoomKit provider | What it does |
-|-------|----|------------------|--------------|
-| Voxtral Mini Transcribe 3 | `voxtral-mini-transcribe-3` | `VoxtralSTTProvider.transcribe()` | File transcription (default) |
-| Voxtral Small Transcribe 3 | `voxtral-small-transcribe-3` | `VoxtralSTTProvider.transcribe()` | File transcription, most accurate |
-| Voxtral Mini Transcribe Realtime 3 | `voxtral-mini-transcribe-realtime-3` | `VoxtralSTTProvider.transcribe_stream()` | Live transcription with turn detection |
-| Voxtral Speech 3 | `voxtral-mini-tts-3` | `VoxtralTTSProvider` | Text-to-speech, streamed |
+| Use | Model ID | Configuration field |
+| --- | --- | --- |
+| Files, default | `voxtral-mini-transcribe-3-1` | `VoxtralSTTConfig.model` |
+| Files, Small | `voxtral-small-transcribe-3-1` | `VoxtralSTTConfig.model` |
+| Live audio, default | `voxtral-mini-transcribe-realtime-3-1` | `VoxtralSTTConfig.realtime_model` |
+| Synthesis | `voxtral-mini-tts-3` | `VoxtralTTSConfig.model` |
 
-Install with `pip install roomkit[mistral-voice]`. The providers speak Mistral's wire
-protocol over `websockets` and `httpx2`, with no Mistral SDK: the SDK's realtime
-client (3.0.0) cannot send turn detection.
-
-Voxtral 3 is served by Mistral's API only; its weights are not published. Mistral's
-earlier open models (Voxtral Mini 4B Realtime 2602, Apache 2.0; Voxtral 4B TTS 2603,
-CC BY-NC 4.0) run on vLLM, and are not what these providers call.
+See the [migration guide](migrating-providers.md#voxtral-stt) to keep
+the 3.0 models or update existing imports.
 
 ## Speech-to-text
 
 ```python
-from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider
+from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider
 
 stt = VoxtralSTTProvider(VoxtralSTTConfig(
     api_key="...",
@@ -33,13 +29,15 @@ stt = VoxtralSTTProvider(VoxtralSTTConfig(
 ))
 ```
 
+Set `languages=["fr", "en"]` instead of `language` to narrow automatic
+detection. The list takes two to five different language codes and excludes
+`hi`, `ur`, `pa`, `mr` and `gu`. A per-call language overrides the list.
+
 ### Files
 
-`transcribe()` sends one clip to the file endpoint: PCM (an `AudioChunk` or an
-`AudioFrame`) as a WAV, a `data:` URI as the file it carries (MP3, WAV, FLAC…), and
-an http(s) URL as `file_url`, which Mistral fetches (RoomKit never does). Set
-`model="voxtral-small-transcribe-3"` for the most accurate model. Mistral reports no
-confidence and no language (`null` in every answer measured).
+`transcribe()` uploads PCM chunks and frames as a WAV, and a data URI as
+its embedded file. With an HTTP or HTTPS recording URL, Mistral fetches
+the audio directly. Use only URLs you can share with Mistral.
 
 ### Live: two ways a stream ends
 
@@ -76,40 +74,18 @@ on Voxtral.
 
 ### Turn detection and latency
 
-The model scores how likely the person is still speaking, and its thresholds turn the
-score into turn events. `VoxtralTurnDetection()` carries the service's defaults;
-`VoxtralTurnDetection.aggressive()` is Mistral's faster preset. `streaming_delay_ms`
-is how long the model listens past a word before writing it: any value from 80 to
-1200, or 2400 (480 by default).
+The default model detects turns and the channel keeps one connection open.
+`VoxtralTurnDetection.aggressive()` shortens the required silence. The 3.1
+model accepts a streaming delay of 80 to 1200 ms in steps of 80, or 2400 ms.
+The default is 480 ms.
 
-The turn events come at once, while the text runs a streaming delay behind the
-audio: a turn's last words follow its `turn.end` by up to that delay, and even the
-next `turn.start` (measured: "What is the capital of Italy?" had its last two words
-arrive after the next turn had started). So a turn's final waits the delay plus
-100 ms (`final_wait_ms`, 0.58 s by default), and the text arriving until then is
-that turn's; a new turn's speech start is reported at once. When the next turn
-starts during that wait, the final comes a little sooner, 0.95 of the delay after
-the end: the ending turn's last words came up to 0.9 of the delay after it
-(0.43 s at 480 ms), and the new turn's first word comes no sooner than a delay
-after it — with the plain wait, that word had been joined to the last turn. Words
-later than the wait are dropped, with a warning naming `final_wait_ms` when they
-arrive.
-
-With turn detection the provider reports `keeps_stream_across_turns`, so the
-`VoiceChannel` keeps one realtime session for the whole conversation instead of
-reconnecting after each turn. On a session per turn, a turn started within the
-wait was sent half to the session being closed and reached the room in pieces
-("What is the capital of Italy?", "Answer", "in one word.").
-
-Measured on 2026-10-21, a spoken question fed in real time through a `VoiceChannel`:
-
-| Settings | Final after the end of speech |
-|----------|-------------------------------|
-| Defaults (480 ms delay) | 1.7 s |
-| `aggressive()`, `streaming_delay_ms=240` | 0.7 s |
-
-The faster settings end a turn on a shorter pause: "What is the capital of Italy?
-Answer in one word." came out as two turns, and the agent answered both.
+While the microphone is open, the client sends `input_audio.flush_now`
+on `turn.end` and includes late words until `transcription.flush_done`.
+If the acknowledgement is delayed or the model uses 3.0, the client falls
+back to `final_wait_ms`. By default this is the streaming delay plus 100 ms.
+A new turn during that wait shortens it to at most 95% of the streaming
+delay, measured from the previous turn's end. Ending the input sends
+`input_audio.end` and drains the remaining text.
 
 ## Speaker labels
 
@@ -123,7 +99,7 @@ stt = VoxtralSTTProvider(VoxtralSTTConfig(
     api_key="...",
     diarize=True,
     turn_detection=None,        # live, Voxtral labels speakers or detects turns, not both
-    speaker_references={"Julie": julie_wav, "Sylvain": sylvain_wav},  # optional, live
+    speaker_references={"Julie": julie_wav, "Sylvain": sylvain_wav},  # optional for files and live audio
 ))
 ```
 
@@ -137,12 +113,9 @@ stt = VoxtralSTTProvider(VoxtralSTTConfig(
   last (measured), so a long hesitation can end someone's turn in two.
 - **Channel:** a `VoiceChannel` carries the labels in continuous mode (no pipeline
   VAD), keeping one session across turns; behind a VAD it refuses the provider.
-- **Speaker references** name known voices live: a 3 to 15 s recording of each
-  person (WAV, MP3, FLAC or Opus, mostly speech), at most 8, under the name their
-  words then carry. A voice the references do not match is numbered after them
-  ("3"). Matching is the model's, and partial: in one measured session a voice
-  came back under its name for its first words, then as "3". The file endpoint
-  took references and kept its own labels, so the provider sends them live only.
+- **Speaker references** can identify up to eight people in files and live
+  audio. Supply 3 to 15 seconds of speech for each name as WAV, MP3, FLAC
+  or Opus bytes. A match is a prediction and may change during a conversation.
   The channel names a label "Speaker Julie"; an `ON_TRANSCRIPTION` hook that sets
   `sender_name` to the label makes it "Julie" (the diarization example does).
 
@@ -188,18 +161,15 @@ writes them.
 
 ## Errors
 
-What the service refuses or fails raises a `ProviderError` subclass
-(`VoxtralSTTError`, `VoxtralTTSError`) carrying Mistral's `code` and `type`, and
-`retryable` for a rate limit, a server fault, a realtime connection that drops, or a
-speech render that ends before its end. An HTTP transport failure (connection
-refused, timeout) comes through as httpx2's own exception (`httpx2.ConnectError`,
-`httpx2.ReadTimeout`), as with RoomKit's other HTTP providers. What the service answers:
+Catch `roomkit_providers.stt.STTError` for recognition failures. Check
+`status_code`, `code`, `error_type` and `retryable`. For synthesis, keep
+using `VoxtralTTSError` and handle HTTP transport errors from `httpx2`.
 
 | Case | Answer |
 |------|--------|
 | Wrong API key | 401 (the realtime socket refuses the upgrade) |
 | Realtime model the key cannot use | 403 with no body |
-| Streaming delay outside 80–1200, 2400 | `error` event, code 3051 (refused before connecting) |
+| Invalid streaming delay | Configuration raises `ValueError` before connecting |
 | Unknown voice | 404, code `1902`, type `invalid_voice` |
 | `expressiveness` below 1.0 | 422 (refused in the config) |
 

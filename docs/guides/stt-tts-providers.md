@@ -1066,24 +1066,22 @@ after the end of speech.
 
 ## Mistral Voxtral (Cloud API, streaming + batch)
 
-Voxtral 3 transcribes a file on Voxtral Mini or Small Transcribe 3, and live on
-Voxtral Mini Transcribe Realtime 3 with the model's own turn detection: in
-continuous mode (no pipeline VAD) each turn is a final and its start a speech
-start; behind a VAD, set `turn_detection=None` for one final per utterance.
-Install with `pip install roomkit[mistral-voice]`.
+Install `roomkit-providers>=0.12.0` for Voxtral Mini 3.1 files and live audio.
+In continuous mode, the model detects turns. With a local VAD, set
+`turn_detection=None` for one final per utterance.
 
 ```python
-from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
+from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
 
 stt = VoxtralSTTProvider(VoxtralSTTConfig(
     api_key="...",
     language="fr",                               # None: detected
     turn_detection=VoxtralTurnDetection.aggressive(),
-    streaming_delay_ms=240,                      # final ~0.7 s after speech (1.7 s by default)
+    streaming_delay_ms=240,
 ))
 ```
 
-See the [Voxtral guide](voxtral.md) for the turn timing, the measured latency and
+See the [Voxtral guide](voxtral.md) for the turn timing and
 the errors.
 
 ---
@@ -2460,7 +2458,7 @@ four, and what the room keeps of it.
 | **SherpaOnnx** | Local STT | Transducer only | Medium | Free | Privacy, offline, edge |
 | **Qwen3 ASR** | Local STT | No | Medium | Free | Multilingual batch recognition on CPU or CUDA |
 | **MAI-Transcribe** | Cloud STT | Yes (behind a VAD) | Low (final ~0.13 s after speech) | Per-hour | 57 languages, preview |
-| **Voxtral** | Cloud STT | Yes, model turn detection | Medium (final ~0.7 s after speech, fast settings; 1.7 s default) | Per-minute | Files and live on one key, Mistral end to end, preview |
+| **Voxtral** | Cloud STT | Yes, model turn detection | Configurable | Per-minute | File and live diarization |
 | **ElevenLabs** | Cloud TTS | Yes + input | Low | Per-character | Highest voice quality |
 | **Grok** | Cloud TTS | Yes + input | Low | Per-character | Expressive tags, 20 languages |
 | **Gradium** | Cloud TTS | Yes + input | Low | Per-character | Real-time with voice control |
