@@ -13,6 +13,7 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 | **Chat, classifiers, images, remote vision and messaging** | roomkit-providers | >= 0.6.0 (optional) |
 | **Phone Validation** | phonenumbers | >= 8.13 (optional) |
 | **Voice - FastRTC** | fastrtc + numpy | latest (optional) |
+| **Voice - STT** | Gradium STT (roomkit-providers) | >= 0.10.0 (optional) |
 | **Voice - STT** | Deepgram STT (roomkit-providers) | >= 0.9.0 (optional) |
 | **Voice - TTS** | ElevenLabs (elevenlabs SDK + websockets) | >= 2.40, < 2.72 / >= 14.2 (optional) |
 | **Build System** | Hatchling | latest |

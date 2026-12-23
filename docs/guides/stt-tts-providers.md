@@ -565,32 +565,46 @@ stt_whisper = SherpaOnnxSTTProvider(
 
 ## Gradium (Cloud API)
 
-Cloud STT with built-in server-side VAD and pre-connect buffering to avoid lost first words.
+Install `roomkit-providers>=0.10.0`. The client streams mono PCM16 over
+a WebSocket to Gradium. Use a constant input rate of 8, 16, 22.05, 24,
+44.1 or 48 kHz. The provider accepts decoded audio from a microphone
+or recording. Decode WAV or compressed files before transcription.
 
 ```python
-from __future__ import annotations
+import os
 
-from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
+from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
 
 stt = GradiumSTTProvider(
-    config=GradiumSTTConfig(
-        api_key="your-api-key",
-        region="us",
-        model_name="default",
-        input_format="pcm",
+    GradiumSTTConfig(
+        api_key=os.environ["GRADIUM_API_KEY"],
         language="en",
-        connect_buffer_ms=300,    # Buffer audio before WebSocket opens
-        delay_in_frames=7,        # Processing delay (7-48, each = 80ms)
-        vad_threshold=0.9,        # VAD inactivity threshold
-        vad_steps=10,             # Steps above threshold to confirm end
-        timeout_s=3.0,            # Server inactivity timeout
+        connect_buffer_ms=0,
+        delay_in_frames=7,
+        vad_threshold=0.5,
+        vad_steps=3,
+        timeout_s=10.0,
     )
 )
 ```
 
-**Streaming events**: `text` (partial), `end_text` (segment done), `step` (VAD heartbeat)
+**Turn detection.** The client checks Gradium's two-second inactivity
+prediction. Three consecutive values above 0.5 trigger a flush. The client
+includes words received before the matching acknowledgement, then yields
+a final transcript. It can listen for the next turn on the same connection.
 
-**Pre-connect buffering**: Accumulates real audio before opening the WebSocket, then sends a burst — avoids losing the first few words.
+**Input buffering.** The first nonempty block starts the connection.
+Use `connect_buffer_ms` to collect real audio before connecting. A short
+recording still sends its last samples. The model's `delay_in_frames`
+counts 80 ms frames and must be at least seven.
+
+**Setup.** Use `region="us"` or `region="eu"`. The optional `json_config`
+dictionary overrides configured language and delay settings. A per-call
+`language=` takes priority. The timeout applies during setup, while waiting
+for a server response to audio and while confirming or finishing a turn.
+
+See the [Python migration guide](migrating-providers.md#gradium-speech-recognition)
+for changes to the defaults and legacy imports.
 
 ---
 

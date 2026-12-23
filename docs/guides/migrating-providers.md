@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.9.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.10.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,57 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Gradium speech recognition
+
+Install `roomkit-providers>=0.10.0` for recognition. Keep `roomkit[gradium]`
+if the same application also uses Gradium synthesis. The speech recognizer
+runs inside the Python process and streams audio to Gradium's cloud service.
+
+Replace the former import and positional key.
+
+```python
+# Before
+import os
+
+from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
+
+stt = GradiumSTTProvider(GradiumSTTConfig(os.environ["GRADIUM_API_KEY"]))
+```
+
+```python
+# After
+import os
+
+from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
+
+stt = GradiumSTTProvider(GradiumSTTConfig(api_key=os.environ["GRADIUM_API_KEY"]))
+```
+
+Both `roomkit.voice.stt` and `roomkit.voice.stt.gradium` warn and return
+the new classes. Changing only the import leaves positional arguments
+incompatible. Use keyword arguments for every setting.
+
+| Setting | Previous Python client | Native client |
+| --- | --- | --- |
+| Input | Resampled to 24 kHz | Mono PCM16 at the input rate |
+| Audio before connection | 300 ms | First nonempty block |
+| Silence added before speech | 560 ms by default | None |
+| Inactivity threshold and consecutive predictions | 0.9 and 10 | 0.5 and 3 |
+| `timeout_s` | 3 seconds | 10 seconds |
+
+To keep the older buffering and detection thresholds, set
+`connect_buffer_ms=300`, `vad_threshold=0.9` and `vad_steps=10`. Set
+`timeout_s=3` for a shorter response deadline. These settings do not
+add silence. The client can keep a single connection across turns.
+Wait for `result.is_final` to commit each transcript and call
+`await stt.close()` when finished.
+
+Decode recordings to mono PCM16 before sending them. Invalid input raises
+`ValueError`. For service errors, catch `roomkit_providers.stt.STTError`
+and check `status_code` and `retryable`. See the
+[Gradium settings](stt-tts-providers.md#gradium-cloud-api) for sample rates,
+language overrides and turn confirmation.
 
 ## Deepgram speech recognition
 
@@ -144,7 +195,7 @@ predates these exports. To install the same SDK and native providers
 tested in the examples, use a fresh environment and run
 
 ```bash
-python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@6488c35b394a2f7a014ec3cc5693fddd3468371a' 'roomkit-providers==0.9.0'
+python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@75378ee5041d8604ea6a3791f9d5b5c3c49efa58' 'roomkit-providers==0.10.0'
 ```
 
 To check these prerequisites on an existing installation, run

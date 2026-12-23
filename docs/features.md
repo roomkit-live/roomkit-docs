@@ -4146,6 +4146,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 
 | Provider | Features | Dependency |
 |----------|----------|------------|
+| [`GradiumSTTProvider`](guides/stt-tts-providers.md#gradium-cloud-api) | Native streaming recognition, configurable buffering and server-confirmed turn boundaries | `roomkit-providers>=0.10.0` |
 | `DeepgramSTTProvider` | Streaming STT, interim results, VAD, punctuation, speaker segments per word with `diarize_model` (reliable in batch; streaming learns the voices over ~30 s), language detection (Nova-3 `multi`) and a per-call language | `roomkit-providers>=0.9.0` |
 | `SherpaOnnxSTTProvider` | Local transducer/Whisper, streaming, batch | `roomkit[sherpa-onnx]` |
 | [`StreamingSTTAdapter`](guides/stt-tts-providers.md#live-previews-with-a-batch-stt-provider) | `VoiceChannel` prefers native streaming and automatically adapts batch recognizers that declare `supports_batch_previews` with a local VAD. Set `stt_mode` to `batch`, `native` or `adapted` to override the default. Only the complete utterance reaches the room. | Same as the wrapped providers |

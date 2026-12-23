@@ -20,7 +20,7 @@ from roomkit.voice.stt import STTProvider, MockSTTProvider
 from roomkit.voice.backends import LocalAudioBackend
 ```
 
-For chat, messaging, Meta STT and Deepgram STT, use [direct provider imports](guides/migrating-providers.md).
+For chat, messaging, Meta STT, Deepgram STT and Gradium STT, use [direct provider imports](guides/migrating-providers.md).
 
 A name can be public in more than one package: `TextContent` is listed by
 both `roomkit` and `roomkit.models`. Either import is public.
