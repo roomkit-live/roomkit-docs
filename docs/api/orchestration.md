@@ -105,3 +105,15 @@ delegations to the same agent at once never read each other's result.
 ::: roomkit.orchestration.MissingResult
 
 ::: roomkit.orchestration.SUBMIT_RESULT
+
+## Status bus
+
+See the [status bus guide](../guides/status-bus.md) for sharing events across processes.
+
+::: roomkit.orchestration.StatusBus
+
+::: roomkit.orchestration.StatusBackend
+
+::: roomkit.orchestration.InMemoryStatusBackend
+
+::: roomkit_providers.orchestration.RedisStatusBackend

@@ -18,7 +18,7 @@ block, modify or observe it.
 pip install roomkit
 ```
 
-For the native chat clients, also install `pip install "roomkit-providers>=0.2.0"`.
+For the native chat clients, also install `pip install "roomkit-providers>=0.6.0"`.
 Optional SDK integrations include `"roomkit[postgres]"` and `"roomkit[mcp]"`.
 The library needs Python 3.12 or later.
 

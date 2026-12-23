@@ -10,14 +10,12 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 | **Data Validation** | Pydantic | >= 2.9 |
 | **Skill frontmatter** | PyYAML | >= 6 |
 | **HTTP Client** | httpx2 | >= 2.17, < 3 |
-| **AI - Anthropic** | anthropic SDK | >= 1.8, < 2 (optional) |
-| **AI - OpenAI** | openai SDK | >= 3, < 4 (optional) |
-| **AI - Gemini** | google-genai | >= 3.2, < 4 (optional) |
-| **AI - Mistral** | mistralai | >= 2.0, < 4 (optional) |
-| **SMS, MMS, RCS, Messenger, Telegram, Twilio WhatsApp and email** | roomkit-providers | >= 0.2.0 (optional) |
+| **Chat, classifiers, images, remote vision and messaging** | roomkit-providers | >= 0.6.0 (optional) |
 | **Phone Validation** | phonenumbers | >= 8.13 (optional) |
 | **Voice - FastRTC** | fastrtc + numpy | latest (optional) |
-| **Voice - STT** | Deepgram (deepgram-sdk) | >= 6.0.0 (optional) |
+| **Voice - STT** | Sherpa-ONNX STT (roomkit-providers) | >= 0.11.0 with sherpa-onnx-core 2.0.4 (optional) |
+| **Voice - STT** | Gradium STT (roomkit-providers) | >= 0.10.0 (optional) |
+| **Voice - STT** | Deepgram STT (roomkit-providers) | >= 0.9.0 (optional) |
 | **Voice - TTS** | ElevenLabs (elevenlabs SDK + websockets) | >= 2.40, < 2.72 / >= 14.2 (optional) |
 | **Build System** | Hatchling | latest |
 | **Package Manager** | uv | latest |
@@ -719,15 +717,15 @@ here; `pyproject.toml` is the reference. The conventions:
   kept** (`httpx`, `sse`, `fluxions`), so an install line naming it still
   resolves.
 
-An excerpt, as it stands in `pyproject.toml`:
+For [direct provider imports](guides/migrating-providers.md), install `roomkit` and `roomkit-providers>=0.6.0`. The SDK keeps the named extras for compatibility. Here is an excerpt from the development branch of `pyproject.toml`.
 
 ```toml
 [project.optional-dependencies]
 httpx = []
-anthropic = ["anthropic>=1.8,<2"]
-openai = ["openai>=3,<4"]
-gemini = ["google-genai>=3.2,<4"]
-mistral = ["mistralai>=2.0,<4"]
+anthropic = ["roomkit-providers>=0.6.0"]
+openai = ["roomkit-providers>=0.6.0", "openai>=3,<4"]
+gemini = ["roomkit-providers>=0.6.0", "google-genai>=3.2,<4"]
+mistral = ["roomkit-providers>=0.6.0"]
 websocket = ["websockets>=14.2"]
 sse = []
 ```

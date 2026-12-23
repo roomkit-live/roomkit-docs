@@ -1,6 +1,6 @@
 # Messenger Providers
 
-Install `roomkit-providers>=0.2.0` alongside RoomKit for the Graph client,
+Install `roomkit-providers>=0.6.0` alongside RoomKit for the Graph client,
 signature verification and webhook parsing. The channel, configuration,
 provider interface and mock work with the SDK alone. Existing imports of
 `FacebookMessengerProvider` and `parse_messenger_webhook` from

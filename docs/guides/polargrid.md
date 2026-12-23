@@ -1,31 +1,24 @@
 # PolarGrid Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.polargrid import PolarGrid, PolarGridConfig
-```
-
 Run `uv run --locked --extra providers python -m models.polargrid_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
 [PolarGrid](https://polargrid.ai) is a Canadian-hosted inference network with regional edges in **Toronto**, **Vancouver**, and **Montreal**. Use it when data residency on Canadian soil matters. It serves OpenAI-shaped chat completions with streaming and tool / function calling; voice is limited (see below).
 
 ## Install
 
 ```bash
-pip install roomkit[polargrid]   # requires polargrid-sdk>=0.10.0
+pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.polargrid import PolarGridAIProvider, PolarGridConfig
+from roomkit_providers.llm.polargrid import PolarGrid, PolarGridConfig
 
-provider = PolarGridAIProvider(
+provider = PolarGrid(
     PolarGridConfig(
         api_key="pg_...",          # from the PolarGrid Console
         model="qwen-3.8-27b",      # default; qwen-3.6-35b-a3b on yul-02
@@ -46,13 +39,13 @@ A full runnable example lives at [`roomkit-examples/python/models/polargrid_ai.p
 | `api_key` | _(required)_ | `pg_...` Bearer token from the PolarGrid Console |
 | `model` | `qwen-3.8-27b` | The one LLM on the public fleet. `qwen-3.5-27b` was retired on 2026-08-20; `qwen-3.6-35b-a3b` (vision) is a customer pilot with no public edge. See [Models](#models) — or call `PolarGridAIProvider.available_models()` / `list_models()`. |
 | `region` | `None` | `toronto` / `vancouver` / `montreal` — or the IDs `yto-01` / `yvr-02` / `yul-01`. `None` auto-routes to an edge already serving the configured model. |
-| `max_tokens` | `None` | At least 1. Sent as 4096 (PolarGrid's documented maximum, which polargrid-sdk enforces), or what the model's window leaves after the prompt, when `None`: the SDK's own default, 150, cuts an answer mid-sentence under a `stop` finish. A larger value is sent as 4096, with one warning. |
+| `max_tokens` | `None` | The request takes precedence over the configuration. The client caps output at 4,096 tokens. With neither limit supplied, it also checks how much of the context window remains. |
 | `top_p` | `0.9` | 0.0-1.0 |
-| `thinking` | `None` | Toggle qwen reasoning via the `enable_thinking` request flag (sdk 0.8.5+) — `True` on, `False` off, `None` leaves it unset. See [Thinking / reasoning](#thinking-reasoning). |
+| `thinking` | `None` | Toggle qwen reasoning via the `enable_thinking` request flag — `True` on, `False` off, `None` leaves it unset. See [Thinking / reasoning](#thinking-reasoning). |
 | `timeout` | `30.0` | Seconds. |
 | `connect_timeout` | `5.0` | Seconds, TCP connect alone. `timeout` stays the read budget, so a dead edge is refused in seconds rather than after it. See [Connect vs Read Timeout](production-resilience.md#connect-vs-read-timeout). |
 | `max_retries` | `0` | Defaults to 0 so RoomKit's `RetryPolicy` controls retries. |
-| `debug` | `False` | Verbose SDK logging. |
+| `debug` | `False` | Retained for compatibility. The native client ignores this flag. |
 
 ## Regions and data residency
 
@@ -60,7 +53,7 @@ PolarGrid runs three Canadian edges. Two ways to choose one:
 
 ```python
 # Auto-routing — on first call, the autorouter picks the nearest edge
-# that already has the configured model loaded (polargrid-sdk 0.10.0);
+# that already has the configured model loaded.
 # if no edge serves it, routing falls back to the default edge.
 config = PolarGridConfig(api_key="pg_...", region=None)
 
@@ -75,10 +68,10 @@ The auto-routing path is convenient for development but **pin a region in produc
 `available_regions()` is the curated, offline catalog of all PolarGrid edges (id, name, location); `connected_region()` reports the edge a provider is actually routed to. Both return `PolarGridRegion`, and `location` carries the **Canada / US** split that matters for residency:
 
 ```python
-from roomkit.providers.polargrid import PolarGridAIProvider
+from roomkit_providers.llm.polargrid import PolarGrid
 
 # All edges, filtered to the Canadian ones (Law 25 / PIPEDA).
-canadian = [r for r in PolarGridAIProvider.available_regions()
+canadian = [r for r in PolarGrid.available_regions()
             if (r.location or "").startswith("Canada")]
 # → yto-01 Toronto, yul-01 Montreal, yul-02 Montreal 02 (pilot), yvr-02 Vancouver
 
@@ -97,7 +90,7 @@ print(here.id, here.name, here.location)   # e.g. "yul-01" "Montreal" "Canada Ea
 | `dfw-01` / `dfw-02` / `chi-01` | Dallas, Chicago | US Central |
 | `sfo-01` / `sfo-03` / `lax-01` / `sea-01` / `phx-01` | San Francisco, Los Angeles, Seattle, Phoenix | US West |
 
-`available_regions()` mirrors the SDK's own routing table (16 edges in polargrid-sdk 0.10.0). PolarGrid's [regions guide](https://polargrid.mintlify.app/guides/regions) publishes 15 of them: `yul-02` left the public fleet with the `qwen-3.6-35b-a3b` pilot, but the SDK still routes it and the edge still answers, so pinning it is not refused. There is **no live full-region endpoint** (`/v1/status` 404s on edges), so `connected_region()` reports only the routed edge (its `location` is backfilled from the catalog). Every edge answered `/health` on 2026-09-02 except `yto-01`, down at the time.
+The offline catalog includes pilot regions. It does not check availability. Use `connected_region()` to inspect the routed edge and its catalog location.
 
 ## Models
 
@@ -105,11 +98,11 @@ Like every RoomKit AI provider, PolarGrid exposes two discovery entry points ret
 
 ```python
 # Curated, offline catalog — a classmethod, no API key or network.
-for m in PolarGridAIProvider.available_models():
+for m in PolarGrid.available_models():
     print(m.id, m.display_name, m.capabilities)
 
 # Live query against the connected edge (region-specific).
-provider = PolarGridAIProvider(PolarGridConfig(api_key="pg_...", region="yul-01"))
+provider = PolarGrid(PolarGridConfig(api_key="pg_...", region="yul-01"))
 for m in await provider.list_models():
     print(m.id)
 ```
@@ -132,7 +125,7 @@ The autorouter answers `GET https://autorouter.polargrid.ai/v1/route?model=<id>`
 
 PolarGrid streams via OpenAI-shaped chunked SSE. RoomKit's provider exposes both plain text deltas and structured events.
 
-A streamed turn reports its usage on its `StreamDone`, like a non-streamed one. polargrid-sdk can neither ask for a stream's usage nor read it (no `stream_options` on its request, no `usage` on its chunk, as of 0.10.0), while PolarGrid's server sends it last when asked. Until the SDK carries it, the provider streams through a patch that asks for it and reads it, the SDK still building and authenticating the request (`roomkit.providers.polargrid.sdk_patch`). The counts are the server's: its `prompt_tokens` appears to leave out the chat template and the declared tools.
+The native client requests usage in the stream and reports the server’s counts on `StreamDone`.
 
 ```python
 async for delta in provider.generate_stream(context):
@@ -152,7 +145,7 @@ qwen surfaces its reasoning **inline** as `<think>...</think>` tags in the messa
 
 `generate_stream()` (plain text) filters thinking out entirely.
 
-Reasoning is **off by default** on the edge. polargrid-sdk 0.8.5+ exposes an `enable_thinking` request flag, which the provider sets from the `thinking` config:
+Set `thinking` to send the `enable_thinking` flag. Leave it unset to use the edge default.
 
 ```python
 PolarGridConfig(api_key="pg_...", thinking=True)   # enable_thinking=true  → reasoning on
@@ -166,10 +159,10 @@ Thinking responses are **larger and slower** (the reasoning counts toward latenc
 
 ## Tool / function calling
 
-PolarGrid's chat-completions endpoint supports tool / function calling as of `polargrid-sdk>=0.8.5`. The provider forwards `context.tools` (OpenAI-shaped) and surfaces tool calls back:
+The client sends `context.tools` in the OpenAI format and returns tool calls to RoomKit.
 
 - **Non-streaming** — `generate()` returns them on `AIResponse.tool_calls`.
-- **Streaming** — `generate_structured_stream()` emits a `StreamToolCall` per call after the text deltas, accumulating the SDK's fragmented `delta.tool_calls`.
+- **Streaming** — `generate_structured_stream()` emits a `StreamToolCall` per call after the text deltas, accumulating fragmented `delta.tool_calls`.
 
 PolarGrid sends tool arguments as a JSON string; the provider parses them into a dict for RoomKit (malformed payloads are preserved under a `raw` key). For multi-turn tool loops, assistant tool calls and tool results are rendered back into structured messages (`role="assistant"` with `tool_calls`, `role="tool"` with `tool_call_id`) rather than flattened to text.
 
@@ -195,7 +188,7 @@ context.tools = [
 
 ## Vision
 
-PolarGrid added multimodal chat in `polargrid-sdk>=0.9.0`: `Message.content` now accepts OpenAI-shaped `image_url` parts. The provider renders an `AIImagePart` (in a user turn or split off an image tool result) as an `image_url` block — the URL may be a remote `https://` URL or a base64 `data:` URI.
+The provider renders an `AIImagePart` (in a user turn or split off an image tool result) as an `image_url` block — the URL may be a remote `https://` URL or a base64 `data:` URI.
 
 `supports_vision` is **model-driven**: it reads the configured model's flag from the curated catalog, pilot models included. Only `qwen-3.6-35b-a3b` actually reads images — verified live on `yul-02` while that edge was public. The default `qwen-3.8-27b` refuses image input outright (`ValidationError`: "does not support image input"), so it — and any unknown model id — is treated as text-only. Vision is the deployed model's capability, not the SDK's, and as of 2026-09-02 no public edge serves a vision-capable model: `qwen-3.6-35b-a3b` is a customer pilot.
 
@@ -209,20 +202,20 @@ PolarGridConfig(api_key="pg_...", model="qwen-3.6-35b-a3b", region="yul-02")
 
 ## Error handling
 
-The provider maps the PolarGrid SDK's exception hierarchy onto RoomKit's `ProviderError`, with the HTTP status the SDK built each exception from (only `ServerError` carries its own):
+The native client maps failures to `ProviderError` and preserves the status conventions of the previous integration.
 
-| PolarGrid exception | `retryable` | `status_code` |
+| Failure | Retryable | Status |
 |---------------------|-------------|---------------|
-| `AuthenticationError` | `False` | `401` (the SDK folds 403 into it too) |
+| Authentication or access denied | `False` | `401` (including HTTP 403) |
 | `BillingError` | `False` | `402` |
 | `ValidationError` | `False` | `400` |
 | `NotFoundError` | `False` | `404` |
 | `RateLimitError` | `True` | `429` |
-| `NetworkError` with a transport error under it | `True` | none |
-| `NetworkError` for an error written into a stream | `False` (the SDK drops its status) | none |
+| `NetworkError` from the transport | `True` | none |
+| `NetworkError` for an error written into a stream | `False` | none |
 | `TimeoutError` | `True` | none |
 | `ServerError` | `True` | its own (5xx) |
-| _unknown_ (a 408 or 409 among them: the SDK drops the status) | `False`, unless its message names a retried status, a rate limit or an overload | none |
+| Other status codes, including 408 and 409 | Depends on the error message | none |
 
 ## Roadmap
 

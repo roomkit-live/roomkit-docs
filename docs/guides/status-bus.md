@@ -101,12 +101,13 @@ distributed deployments, use `RedisStatusBackend` — entries live in a capped
 Redis list (shared history) and fan out to every process via pub/sub:
 
 ```python
-from roomkit.orchestration import RedisStatusBackend, StatusBus
+from roomkit.orchestration import StatusBus
+from roomkit_providers.orchestration import RedisStatusBackend
 
 bus = StatusBus(backend=RedisStatusBackend("redis://localhost:6379"))
 ```
 
-Requires `pip install roomkit[redis]`. Options:
+Requires `pip install 'roomkit-providers>=0.7.0'`. Options:
 
 ```python
 RedisStatusBackend(

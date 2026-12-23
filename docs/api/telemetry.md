@@ -24,12 +24,16 @@ in the same trace.
 
 ::: roomkit.telemetry.get_current_telemetry_ctx
 
-## Built-in Providers
+## Built-in providers
 
 ::: roomkit.telemetry.ConsoleTelemetryProvider
-
-::: roomkit.telemetry.OpenTelemetryProvider
 
 ::: roomkit.telemetry.NoopTelemetryProvider
 
 ::: roomkit.telemetry.MockTelemetryProvider
+
+## Optional providers
+
+::: roomkit_providers.telemetry.OpenTelemetryProvider
+
+::: roomkit_providers.telemetry.PyroscopeProfiler

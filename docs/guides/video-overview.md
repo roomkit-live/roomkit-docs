@@ -57,8 +57,8 @@ Vision providers analyze video frames and return text descriptions, OCR results,
 
 | Provider | API | Install |
 |----------|-----|---------|
-| `GeminiVisionProvider` | Google Gemini | `roomkit[gemini]` |
-| `OpenAIVisionProvider` | OpenAI / Ollama / vLLM | `roomkit[openai]` |
+| `GeminiVision` | Google Gemini | `roomkit-providers>=0.6.0` |
+| `OpenAIVision` | OpenAI / Ollama / vLLM | `roomkit-providers>=0.6.0` |
 | `MockVisionProvider` | Testing | Built-in |
 
 Vision results are delivered through the `ON_VISION_RESULT` hook, and every AI channel of the room reads the latest one in its turn's notes, as a `<vision>` block (RFC §12.8.7), with no wiring:
@@ -213,7 +213,7 @@ For room-based integration with hooks, use `RealtimeAudioVideoChannel` instead.
 
 | I want to... | Backend | + | Guide |
 |--------------|---------|---|-------|
-| **Analyze webcam frames with AI** | `LocalVideoBackend` | `GeminiVisionProvider` | [Video & Vision](video-vision.md) |
+| **Analyze webcam frames with AI** | `LocalVideoBackend` | `GeminiVision` | [Video & Vision](video-vision.md) |
 | **Build a screen assistant** | `ScreenCaptureBackend` | `ScreenInputTools` | [Screen & Vision Tools](screen-vision-tools.md) |
 | **Add video to SIP calls** | `SIPVideoBackend` | — | [Video Backends](video-backends.md) |
 | **Record video sessions** | Any backend | `PyAVVideoRecorder` | [PyAV Video Recorder](pyav-video-recorder.md) |

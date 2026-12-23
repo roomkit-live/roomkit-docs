@@ -150,7 +150,7 @@ assert stt_spans[0].attributes["stt.text_length"] == 42
 Bridges to the OpenTelemetry SDK. Requires optional dependencies:
 
 ```bash
-pip install 'roomkit[opentelemetry]'
+pip install 'roomkit-providers[opentelemetry]>=0.7.0'
 ```
 
 ```python
@@ -161,7 +161,7 @@ provider = TracerProvider()
 provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
 
 from roomkit import RoomKit
-from roomkit.telemetry import OpenTelemetryProvider
+from roomkit_providers.telemetry import OpenTelemetryProvider
 
 kit = RoomKit(telemetry=OpenTelemetryProvider(tracer_provider=provider))
 ```
@@ -208,10 +208,18 @@ their own trace.
 
 ### PyroscopeProfiler
 
-Continuous CPU profiling with [Pyroscope](https://pyroscope.io/) / Grafana Pyroscope. Unlike span-based telemetry, Pyroscope captures **CPU flamegraphs** showing where your application spends time. This is essential for identifying performance bottlenecks in voice pipelines, audio processing, and bridge mixing.
+Pyroscope captures CPU profiles. Use the optional Python integration
+to sample Python stacks. Run enough work inside a tag for the sampler to
+observe it. An idle callback may finish without a sample.
+
+Rust applications can use the
+[Pyroscope crate](https://github.com/roomkit-live/roomkit-providers/tree/main/crates/roomkit-providers-pyroscope)
+with Grafana's pprof backend. Keep tag guards around synchronous work on
+one thread. Stop the profiler outside the audio callback, as it can wait
+for the next ten-second upload tick and pending network requests.
 
 ```bash
-pip install 'roomkit[pyroscope]'
+pip install 'roomkit-providers[pyroscope]>=0.7.0'
 ```
 
 **Local Pyroscope server:**
@@ -223,7 +231,7 @@ docker run -p 4040:4040 grafana/pyroscope
 **Basic usage:**
 
 ```python
-from roomkit.telemetry import PyroscopeProfiler
+from roomkit_providers.telemetry import PyroscopeProfiler
 
 profiler = PyroscopeProfiler(
     application_name="my-voice-app",

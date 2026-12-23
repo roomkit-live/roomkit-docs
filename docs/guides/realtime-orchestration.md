@@ -25,7 +25,7 @@ The developer writes nearly identical code for both modes. The only difference i
 # Traditional (STT → LLM → TTS)
 triage = Agent(
     "agent-triage",
-    provider=GeminiAIProvider(config),    # <-- has AI provider
+    provider=Gemini(config),    # <-- has AI provider
     role="Triage receptionist",
     system_prompt="Greet callers warmly. Under 30 words.",
     voice="en-US-Journey-F",             # TTS voice ID
@@ -237,7 +237,7 @@ assert isinstance(triage, AIChannel)  # True
 # triage._provider.generate() would raise RuntimeError
 
 # Full agent (traditional)
-triage = Agent("agent-triage", provider=GeminiAIProvider(config), role="Triage", ...)
+triage = Agent("agent-triage", provider=Gemini(config), role="Triage", ...)
 # triage._provider.generate() works normally
 ```
 

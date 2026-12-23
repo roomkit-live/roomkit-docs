@@ -23,57 +23,67 @@ The second reason is narrower and just as decisive: `AIResponse.content` is a `s
 
 ## Providers
 
-| Provider | Endpoint | Models | Extra |
-|----------|----------|--------|-------|
-| `OpenAIImageProvider` | `/v1/images` (`images.generate`, `images.edit`) | `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2`, `gpt-image-1.5`, `gpt-image-1`, `gpt-image-1-mini`, `chatgpt-image-latest` | `roomkit[openai]` |
-| `GeminiImageProvider` | Interactions API (`interactions.create`) | `gemini-nano-banana-2.1`, `gemini-nano-banana-3`, `gemini-3-pro-image`, `gemini-3.1-flash-image`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image` (deprecated) | `roomkit[gemini]` |
-| `XAIImageProvider` | `/v1/images/generations`, edits as JSON on `/v1/images/edits` | `grok-imagine-image-2.0`, `grok-imagine-image` | `roomkit[xai]` |
-| `MetaImageProvider` | Meta Model API `/v1/images/generations`, edits as JSON on `/v1/images/edits` | `muse-image-1.0` | `roomkit[meta]` |
-| `OpenRouterImageProvider` | OpenRouter Image API (`POST /api/v1/images`) | 40+ aggregated slugs — `google/gemini-3.1-flash-image`, `x-ai/grok-imagine-image-2.0`, `bytedance-seed/seedream-5-0-pro`, `black-forest-labs/flux.2-pro`, … | none |
-| `AzureImageProvider` | Azure OpenAI images endpoint | your deployments (`gpt-image-*` behind user-chosen names) | `roomkit[azure]` |
-| `MockImageProvider` | — | `mock-image` | none — draws a real 1×1 PNG |
+Install the native clients with `pip install roomkit "roomkit-providers>=0.6.0"`.
+The mock and SDK catalogs work with RoomKit alone. For existing SDK imports,
+see the [compatibility entry points](../api/providers-image.md#vendor-implementations).
+
+| Client | Module | Model selection |
+|---|---|---|
+| `OpenAIImage` | `roomkit_providers.image.openai` | Specify a model such as `gpt-image-2` |
+| `GeminiImage` | `roomkit_providers.image.gemini` | `gemini-nano-banana-2.1` by default, or `gemini-nano-banana-3` for PNG |
+| `XAIImage` | `roomkit_providers.image.xai` | `grok-imagine-image-2.0` or `grok-imagine-image` |
+| `MetaImage` | `roomkit_providers.image.meta` | `muse-image-1.0` or `muse-image-2.0` |
+| `OpenRouterImage` | `roomkit_providers.image.openrouter` | A model slug such as `openai/gpt-image-2` |
+| `AzureImage` | `roomkit_providers.image.azure` | Set `model` to the deployment name |
+| `MockImageProvider` | `roomkit.providers.image` | A local 1×1 PNG |
+
+All six native clients accept `transport=` for a trusted `httpx2.AsyncBaseTransport`.
+The transport sees edits as well as generations. Close each client with
+`await images.close()` after the last request.
 
 ```python
-from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
+from roomkit_providers.image.openai import OpenAIImageConfig, OpenAIImage
 
-images = OpenAIImageProvider(
+images = OpenAIImage(
     OpenAIImageConfig(api_key=..., model="gpt-image-2", quality="high")
 )
 ```
 
 ```python
-from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider
+from roomkit_providers.image.gemini import GeminiImageConfig, GeminiImage
 
-images = GeminiImageProvider(
+images = GeminiImage(
     GeminiImageConfig(api_key=..., model="gemini-nano-banana-2.1")  # the default
 )
 ```
 
 ```python
-from roomkit.providers.openrouter import OpenRouterImageConfig, OpenRouterImageProvider
+from roomkit_providers.image.openrouter import OpenRouterImageConfig, OpenRouterImage
 
-images = OpenRouterImageProvider(
+images = OpenRouterImage(
     OpenRouterImageConfig(api_key=..., model="x-ai/grok-imagine-image-2.0")
 )
 ```
 
 ```python
-from roomkit.providers.meta import MetaImageConfig, MetaImageProvider
+from roomkit_providers.image.meta import MetaImageConfig, MetaImage
 
-images = MetaImageProvider(
+images = MetaImage(
     MetaImageConfig(api_key=..., reasoning_strength="low")  # one refinement pass, ~10 s
 )
 ```
 
-Meta's generator can search the web, fetch reference images and run code while
+Muse Image 1.0 can search the web, fetch reference images and run code while
 it draws, and Meta turns all three on when a request says nothing.
-`MetaImageProvider` always sends them **off** unless `MetaImageConfig.tools`
+`MetaImage` always sends them **off** unless `MetaImageConfig.tools`
 lists them (`"web_search"`, `"image_search"`, `"shell"`) or a call asks through
 `ImageOptions.search_types` — a prompt does not leave for the web by default.
 Its default format is WebP, and `size` sets the aspect ratio only: the service
 draws at its own resolution (`1536x1024` came back 1920x1280, 2026-09-27). It
 takes `output_format`, `moderation`, `thinking_level` (`minimal` → one pass,
-`high`) and `search_types` per call; no mask.
+`high`) and `search_types` per call. Muse Image 2.0 accepts an output format
+and up to ten references. Omit tools, moderation and reasoning strength
+when selecting 2.0.
 
 Connection settings and deployment defaults live on the provider config. OpenAI, Gemini and Meta also support per-request `ImageOptions` through `generate_with_options()`. Existing `generate()` calls keep their shape. Other providers reject unsupported advanced controls before making a request.
 
@@ -104,7 +114,9 @@ Editing is `generate()` with references, not a second method:
 )
 ```
 
-Under the hood the vendors disagree — OpenAI routes to `images.edit` with a multipart upload, Gemini puts the images in the same call's content, xAI wants JSON on a separate `/images/edits` path (its API refuses the SDK's multipart form), OpenRouter takes them as `input_references` on the same request — and each provider absorbs its vendor's split. A provider that cannot edit reports `supports_editing == False` and raises when handed references, rather than quietly generating from the prompt alone; `XAIImageProvider` reads that answer per model off its catalog, since the base `grok-imagine-image` does not edit while its siblings do.
+OpenAI and Azure use multipart uploads. Gemini includes references in the
+request content. Meta and xAI send JSON to `/images/edits`, while OpenRouter
+uses `input_references` on the generation request. A provider that cannot edit reports `supports_editing == False` and raises when handed references, rather than quietly generating from the prompt alone; `XAIImage` reads that answer per model off its catalog, since the base `grok-imagine-image` does not edit while its siblings do.
 
 ## The data-URI invariant
 
@@ -209,7 +221,7 @@ that interaction later. Omitting `store` preserves the SDK default (stored).
 Retention depends on the provider account and configuration; see the
 [Interactions storage contract](https://ai.google.dev/gemini-api/docs/interactions-overview).
 Keep the same credential identity and check access to prior inputs before reuse.
-`GeminiImageProvider.resolve_size(size)` exposes the adapter’s portable-size
+The SDK helper `roomkit.providers.gemini.GeminiImageProvider.resolve_size(size)` exposes the adapter’s portable-size
 conversion for applications that need matching preflight and execution geometry;
 it checks the size against Gemini's whole lineup, not the selected model.
 A size whose ratio or tier the selected model does not offer is refused before
@@ -280,6 +292,6 @@ A catalogue's `cost_for({})` is arithmetic, not proof of a free generation.
 Run `roomkit-examples/python/media/images/image_generation_options.py` without a key for its offline path;
 select OpenAI or Gemini explicitly to make a paid request.
 
-Every image provider disables SDK retries, so a paid request with an unknown outcome is never
-repeated; the image configs take no `max_retries`. The Gemini extra requires `google-genai>=3.2`, whose
-Interactions adapter honors the status retry configuration.
+The native clients do not automatically retry paid image requests. If the
+outcome is unknown, check the recorded attempts before submitting another
+generation. The image configurations have no `max_retries` setting.

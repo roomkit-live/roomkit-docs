@@ -1,6 +1,6 @@
 # Telegram Provider
 
-Install `pip install "roomkit[telegram]"` or add `roomkit-providers>=0.2.0`
+Install `pip install "roomkit[telegram]"` or add `roomkit-providers>=0.6.0`
 to an existing RoomKit installation. The SDK's `providers` and `all` extras
 do not install the native package. The SDK supplies `TelegramChannel`,
 `TelegramProvider`, `TelegramConfig` and `MockTelegramProvider` on their own.

@@ -1,0 +1,566 @@
+# Migrate Python providers
+
+Install the native package alongside the Python SDK. The current RoomKit development
+branch warns when an application imports a migrated provider through its old public
+name. The old names will be removed in a future release. Check the
+[storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
+
+```bash
+python -m pip install --upgrade roomkit "roomkit-providers>=0.11.0"
+```
+
+Upgrading the base SDK alone can leave an older provider package installed.
+If a classifier uses `client=` or a webhook uses a custom transport, upgrade
+both packages together. The SDK reports the installed version when these
+operations require a newer binding.
+
+Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
+the provider and its configuration together. Recreate clients after changing
+credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Sherpa-ONNX speech recognition
+
+Install the native provider and its optional CPU runtime.
+
+```bash
+python -m pip install --upgrade "roomkit-providers[sherpa-onnx]>=0.11.0"
+python -m roomkit.local_models download zipformer-en-2023-06-26
+```
+
+### Before
+
+```python
+from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
+stt = SherpaOnnxSTTProvider(SherpaOnnxSTTConfig.from_local_model("zipformer-en-2023-06-26"))
+```
+
+### Now
+
+```python
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
+config = SherpaOnnxSTTConfig.from_local_model("zipformer-en-2023-06-26", num_threads=2)
+stt = SherpaOnnxSTTProvider(config)
+```
+
+The two original imports, `roomkit.voice.stt` and
+`roomkit.voice.stt.sherpa_onnx`, warn and will be removed. Import the
+config and provider together. Pass options by keyword. Use
+`config.model_dump()` in place of `dataclasses.asdict(config)`.
+For an existing config, replace `dataclasses.replace(config, language="fr")`
+with `config.model_copy(update={"language": "fr"})` for trusted values.
+Pass overrides to `from_local_model` to validate them at construction.
+Manual model files and the existing local model cache still work.
+
+The Rust provider runs in the Python process. It loads the graphs on
+`await stt.warmup()` or first use. Pass mono PCM16. Use
+`transcribe_stream` for online transducers and `transcribe` for complete
+passages, including Parakeet TDT, Whisper and Moonshine v2. Close the
+recognizer with `await stt.close()`.
+
+Use the same 2.0.4 runtime for other Sherpa stages in the process. For a
+GPU installation, follow the [CUDA instructions](sherpa-onnx.md#gpu-acceleration-cuda)
+in a separate environment.
+
+### Local speech output with Sherpa STT
+
+Sherpa 2 [removed the built-in eSpeak frontend](https://github.com/k2-fsa/sherpa-onnx/pull/4055).
+The older Amy and Siwis Piper exports can return empty audio. If you
+still need them, keep a separate TTS environment with `sherpa-onnx==1.13.8`
+and the matching core. Keep the 2.0.4 recognizer in its own environment.
+
+The local vLLM, Smart Turn, SIP and Parakeet examples use the independent
+Gradium Phonon provider for English synthesis. Cache the checkpoint once.
+
+```bash
+uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
+```
+
+```python
+from roomkit_providers.tts.phonon import PhononTTSConfig, PhononTTSProvider
+
+tts = PhononTTSProvider(PhononTTSConfig(model="phonon-31m-en", language="en"))
+```
+
+Use 24 kHz for local playback. For French, cache the corresponding
+`gradium/phonon-40m-fr` files and set `TTS_MODEL=phonon-40m-fr`.
+If your local voice catalog includes Coralie, add `TTS_VOICE=Coralie`.
+Choose a French recognition model and prompt in the application as well.
+
+For an alternative English voice with
+Sherpa, download `kokoro-int8-multi-lang-v1_0` using the RoomKit catalog
+and set `TTS_MODEL=kokoro-int8-multi-lang-v1_0`. The included English
+lexicon supports the example prompts.
+
+## Gradium speech recognition
+
+Install `roomkit-providers>=0.10.0` for recognition. Keep `roomkit[gradium]`
+if the same application also uses Gradium synthesis. The speech recognizer
+runs inside the Python process and streams audio to Gradium's cloud service.
+
+Replace the former import and positional key.
+
+```python
+# Before
+import os
+
+from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
+
+stt = GradiumSTTProvider(GradiumSTTConfig(os.environ["GRADIUM_API_KEY"]))
+```
+
+```python
+# After
+import os
+
+from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
+
+stt = GradiumSTTProvider(GradiumSTTConfig(api_key=os.environ["GRADIUM_API_KEY"]))
+```
+
+Both `roomkit.voice.stt` and `roomkit.voice.stt.gradium` warn and return
+the new classes. Changing only the import leaves positional arguments
+incompatible. Use keyword arguments for every setting.
+
+| Setting | Previous Python client | Native client |
+| --- | --- | --- |
+| Input | Resampled to 24 kHz | Mono PCM16 at the input rate |
+| Audio before connection | 300 ms | First nonempty block |
+| Silence added before speech | 560 ms by default | None |
+| Inactivity threshold and consecutive predictions | 0.9 and 10 | 0.5 and 3 |
+| `timeout_s` | 3 seconds | 10 seconds |
+
+To keep the older buffering and detection thresholds, set
+`connect_buffer_ms=300`, `vad_threshold=0.9` and `vad_steps=10`. Set
+`timeout_s=3` for a shorter response deadline. These settings do not
+add silence. The client can keep a single connection across turns.
+Wait for `result.is_final` to commit each transcript and call
+`await stt.close()` when finished.
+
+Decode recordings to mono PCM16 before sending them. Invalid input raises
+`ValueError`. For service errors, catch `roomkit_providers.stt.STTError`
+and check `status_code` and `retryable`. See the
+[Gradium settings](stt-tts-providers.md#gradium-cloud-api) for sample rates,
+language overrides and turn confirmation.
+
+## Deepgram speech recognition
+
+Install `roomkit-providers>=0.9.0` for Nova and Flux. RoomKit's
+`deepgram` extra installs the native client on the development branch.
+The Rust client runs in the Python process and sends audio to Deepgram.
+The separate `realtime-deepgram` Voice Agent is unchanged.
+
+### Previous Deepgram imports
+
+```python
+import os
+
+from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+
+config = DeepgramConfig(os.environ["DEEPGRAM_API_KEY"], model="nova-3", endpointing=100)
+stt = DeepgramSTTProvider(config)
+```
+
+### Native Deepgram imports
+
+```python
+import os
+
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+
+config = DeepgramSTTConfig(
+    api_key=os.environ["DEEPGRAM_API_KEY"],
+    model="nova-3",
+    endpointing=100,
+)
+stt = DeepgramSTTProvider(config)
+```
+
+The SDK names in `roomkit.voice.stt` and `roomkit.voice.stt.deepgram`
+emit a `FutureWarning` and resolve to the native classes. Change both
+imports and pass every setting by name. The configuration masks the key
+and rejects unknown options. Earlier wheels can silently drop Nova options.
+
+- Nova defaults to `nova-2`, English and 300 ms of silence. Use
+  `endpointing=False` to disable silence endpointing. For speaker segments,
+  set `diarize_model="latest"` and keep the live stream in continuous mode.
+  Use `diarize=True` alone for word labels.
+- For recordings, pass PCM16 or an HTTP or HTTPS `AudioContent` URL.
+  Deepgram fetches that URL directly. Flux uses a live mono stream only.
+- Catch `roomkit_providers.stt.STTError` for service failures and check
+  `status_code` and `retryable`. Close the provider with `await stt.close()`
+  in a `finally` block. Keep `VoiceChannel`, the audio pipeline and mocks in
+  `roomkit`.
+
+See [Deepgram speech recognition](stt-tts-providers.md#deepgram-cloud-api)
+for model, language and turn settings.
+
+## Meta speech recognition
+
+RoomKit Providers 0.8.0 runs the Rust client inside Python. It sends audio to
+Meta for transcription. Keep `VoiceChannel`, audio frames, VAD and mocks in
+`roomkit`. The SDK's `meta-stt` extra installs the native package.
+
+### Previous SDK imports
+
+```python
+import os
+
+from roomkit.voice.stt import MetaSTTConfig, MetaSTTError, MetaSTTProvider
+
+config = MetaSTTConfig(os.environ["META_API_KEY"], timeout_s=12.5)
+stt = MetaSTTProvider(config)
+```
+
+### Native imports
+
+```python
+import os
+
+from roomkit_providers.stt import STTError
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
+
+config = MetaSttConfig(api_key=os.environ["META_API_KEY"], timeout_s=13)
+stt = MetaSttProvider(config)
+```
+
+The old imports from `roomkit.voice.stt`, `roomkit.voice.stt.meta` and
+`roomkit.voice.stt.meta_protocol` emit a `FutureWarning` and resolve to the
+native classes. Update the constructor even if you keep an old import for now.
+
+- Pass `api_key=` by name. The configuration stores the key as a masked secret.
+- Choose positive whole seconds for `timeout_s` and `handshake_timeout_s`.
+  The example rounds 12.5 up to 13 so the request keeps its original time allowance.
+- Use `MetaSttConfig.supported_languages()` for the accepted language names.
+- Replace `except MetaSTTError` with `except STTError`. Check
+  `exc.provider == "MetaSTT"` for Meta-specific handling. Use `status_code`,
+  `code`, `error_type` and `retryable` instead of matching the service message.
+  For example, a 503 is retryable and a 401 requires a credential check.
+- Use `ENDPOINTING` or `DIARIZATION` for continuous audio and `PUSH_TO_TALK`
+  when the pipeline's VAD decides where each utterance ends. A final result
+  can report `is_speech_end`. A microphone error can follow the last final
+  transcript. Close the provider with `await stt.close()` in a `finally` block.
+- For a finished clip, use `await stt.transcribe(audio)` with PCM or a WAV
+  data URI. The client rejects remote audio URLs.
+
+See [Meta streaming and batch recognition](stt-tts-providers.md#meta-muse-voice-transcribe-cloud-api-streaming-batch)
+for the mode settings and audio limits.
+
+## Storage, coordination and telemetry
+
+With RoomKit Providers 0.7.0 the class names stay the same. Move these
+imports and keep the interfaces, in-memory implementations, test doubles
+and `SpanKind` in `roomkit`.
+
+| Classes | Old module | New module |
+| --- | --- | --- |
+| `SQLiteStore`, `SQLiteSchemaError` | `roomkit` or `roomkit.store` | `roomkit_providers.store` |
+| `PostgresStore`, `PostgresSchemaError`, `PostgresAdvisoryLockManager` | `roomkit.store` | `roomkit_providers.store` |
+| `PostgresKnowledgeSource` | `roomkit.knowledge` | `roomkit_providers.knowledge` |
+| `RedisTurnBackend` | `roomkit` or `roomkit.turns` | `roomkit_providers.turns` |
+| `RedisDeliveryBackend` | `roomkit.delivery` | `roomkit_providers.delivery` |
+| `RedisStatusBackend` | `roomkit.orchestration` | `roomkit_providers.orchestration` |
+| `RedisRealtimeBackend` | `roomkit.realtime` | `roomkit_providers.realtime` |
+| `OpenTelemetryProvider`, `PyroscopeProfiler` | `roomkit.telemetry` | `roomkit_providers.telemetry` |
+
+**SQL prerequisites.** Both stores require `roomkit.store.written`. The
+lock manager also needs `roomkit.track_host_room_lock`. RoomKit 0.126.0
+predates these exports. To install the same SDK and native providers
+tested in the examples, use a fresh environment and run
+
+```bash
+python -m pip install 'roomkit @ git+https://github.com/roomkit-live/roomkit.git@75378ee5041d8604ea6a3791f9d5b5c3c49efa58' 'roomkit-providers==0.10.0'
+```
+
+To check these prerequisites on an existing installation, run
+
+```bash
+python -c "from roomkit.store import written; from roomkit import track_host_room_lock"
+```
+
+**SQLite breaking change.** The Python driver has been removed. The previous
+imports now load the native classes, so they also require
+`roomkit-providers>=0.7.0`. [Check your file before upgrading](#upgrade-an-existing-sqlite-database).
+
+**Connection ownership.** Pass a URL to Redis or PostgreSQL. PostgreSQL
+also accepts the standard `PG*` environment settings. The providers open
+and close their own connections. Keep the previous import while sharing a
+Python `asyncpg` pool or `redis.asyncio` client. The new classes reject
+a non-null `pool=` or `client=` so they cannot silently open a second pool.
+
+**Telemetry.** Install the extras you use with
+`pip install 'roomkit-providers[opentelemetry,pyroscope]>=0.7.0'`.
+The old SDK names resolve to the new classes. Keep existing tracer and
+meter providers in the application. See [telemetry](telemetry.md) for a
+profiling example with per-session tags.
+
+## Upgrade an existing SQLite database
+
+If you see `SQLiteSchemaError` with `older than supported version`, the
+Python driver mentioned in the error is the one bundled with
+`roomkit==0.126.0`. Changing the import on the new SDK still loads the
+native driver. Use the isolated command below.
+
+Stop all processes using the database and keep a backup. In the directory
+containing your file, replace `roomkit.db` with its actual path. Check
+the schema without creating or modifying the file.
+
+```sh
+python - roomkit.db <<'PYTHON'
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+
+uri = Path(sys.argv[1]).resolve().as_uri() + "?mode=ro"
+with closing(sqlite3.connect(uri, uri=True)) as db:
+    print(db.execute("PRAGMA user_version").fetchone()[0])
+PYTHON
+```
+
+| Schema | Action |
+| --- | --- |
+| 1–11 | Run the isolated upgrade below before switching drivers. |
+| 12–13 | The native driver upgrades the file on first use. |
+| 14 | Open the file directly with the native driver. |
+| Above 14 | Use a newer driver that supports that schema. |
+
+A new database needs no migration. For an existing file reporting 0,
+verify that you selected a RoomKit database. Never set the version by
+hand. That would skip changes to the tables and their contents.
+
+For schemas 1 through 11, run the following command with Python 3.12+
+and uv. It uses the last SDK with the bundled Python driver, reads the
+original in read-only mode and refuses to overwrite an existing target.
+The first store read triggers the migration on the copy.
+
+```sh
+uv run --no-project --isolated --with roomkit==0.126.0 python -I - roomkit.db upgraded.db <<'PY'
+import asyncio
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+from roomkit import SQLiteStore
+
+source, target = map(Path, sys.argv[1:])
+with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as old:
+    version = old.execute("PRAGMA user_version").fetchone()[0]
+    if not 1 <= version <= 11:
+        raise SystemExit(f"Expected a RoomKit schema from 1 to 11, found {version}")
+    target.touch(exist_ok=False)
+    with closing(sqlite3.connect(target)) as copy:
+        old.backup(copy)
+
+async def migrate():
+    store = SQLiteStore(target)
+    try:
+        await store.get_room("migration-check")
+    finally:
+        await store.close()
+
+asyncio.run(migrate())
+with closing(sqlite3.connect(target)) as db:
+    if db.execute("PRAGMA user_version").fetchone() != (14,):
+        raise SystemExit("Unexpected schema version")
+    if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise SystemExit("SQLite integrity check failed")
+print(f"Verified {target} at schema 14")
+PY
+```
+
+Close any connections opened with Python's `sqlite3` before opening
+the same file in the native driver. The two engines keep independent lock
+state in the process. Mixing them on an open file can cause I/O errors.
+
+After the integrity check passes, open `upgraded.db` with
+`roomkit_providers.store.SQLiteStore` and verify a known room and its
+history. Point the application at this copy only after those checks.
+If the upgrade fails, retain the original and investigate the error before
+retrying with a new target name. An error that asks you to open an old file
+with the Python implementation refers to RoomKit 0.126.0.
+
+## Chat
+
+Before
+
+```python
+import os
+from roomkit import AIChannel
+from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
+
+config = OpenAIConfig(api_key=os.environ["OPENAI_API_KEY"], model="gpt-6.2-sol")
+channel = AIChannel("assistant", provider=OpenAIAIProvider(config))
+```
+
+After
+
+```python
+import os
+from roomkit import AIChannel
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
+
+config = OpenAIConfig(api_key=os.environ["OPENAI_API_KEY"], model="gpt-6.2-sol")
+channel = AIChannel("assistant", provider=OpenAI(config))
+```
+
+Set the API key and any supported gateway URL explicitly. A vendor SDK's environment
+variables may have no effect on the native client. Check the
+[chat client table](../api/providers-ai.md#native-chat-clients) for each vendor.
+For vLLM, replace the factory call with `VLLM(config)`.
+
+## Delivery and inbound webhooks
+
+Before
+
+```python
+from roomkit.providers.twilio import TwilioConfig, TwilioWhatsAppProvider
+from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider, parse_http_webhook
+```
+
+After
+
+```python
+from roomkit_providers.whatsapp.twilio import TwilioConfig, TwilioWhatsApp
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
+```
+
+- Pass `TwilioWhatsApp(config)` to `WhatsAppChannel`. The SMS and WhatsApp
+  clients share `TwilioConfig`. Verify the webhook signature with the public URL
+  Twilio called, then use `parse_twilio_whatsapp_webhook` for WhatsApp.
+- For [HTTP webhooks](../api/providers-http.md), pass a trusted
+  `httpx2.AsyncBaseTransport` to `WebhookHTTP(config, transport=transport)` if
+  your application controls connections. The native package is required even with
+  a custom transport. Redirects are disabled. Keep the transport dedicated to this
+  client. Closing the provider closes it.
+- For [WhatsApp Personal](../api/providers-whatsapp.md#moving-from-neonize),
+  pair the device in a new private directory and pass a `WhatsAppDevice` instead
+  of `db=`. Existing Neonize databases remain untouched. Move raw client callbacks
+  to the source's typed operations. A Twilio account does not need this pairing.
+- For [Buzz](../api/providers-buzz.md), use the relay and its paired provider.
+  Replace access to `BuzzRelaySource.client` with public relay operations.
+  Voice huddles still use BuzzKit.
+
+## Classifiers and media
+
+Pass RoomKit question and answer types to the classifier. Use an explicit
+`model="gemini-decision-1"` to retain the SDK's Gemini default when replacing
+it with the new client, which defaults to `gemini-decision-2`.
+
+```python
+from roomkit_providers.classifiers.openai import OpenAIClassifier
+
+def classify_with(existing_client):
+    return OpenAIClassifier(client=existing_client)
+```
+
+OpenAI, Gemini, Jev and System One support caller-owned Python SDK clients.
+Install the corresponding vendor SDK for this mode. The adapter runs on the
+application's event loop and leaves the client open. Ordinary calls without
+`client=` use the native implementation.
+
+For [image generation](../api/providers-image.md) and frame analysis, pass
+JSON-compatible options. Handle service failures with the provider error types
+documented for that API. Keep the RoomKit frame and result types.
+
+## Import reference
+
+Each row lists an old public import and the replacement. Names in each column
+correspond in order. Import directly from the module on the right. Migrate any
+deep implementation imports through the same public names.
+
+| Previous import | Direct import |
+| --- | --- |
+| `from roomkit import CerebrasAIProvider, CerebrasConfig` | `from roomkit_providers.llm.cerebras import Cerebras, CerebrasConfig` |
+| `from roomkit import GeminiClassifier` | `from roomkit_providers.classifiers.gemini import GeminiClassifier` |
+| `from roomkit import JevClassifier` | `from roomkit_providers.classifiers.jev import JevClassifier` |
+| `from roomkit import LlamaCppClassifier` | `from roomkit_providers.classifiers.llamacpp import LlamaCppClassifier` |
+| `from roomkit import OpenAIClassifier` | `from roomkit_providers.classifiers.openai import OpenAIClassifier` |
+| `from roomkit import SystemOneClassifier` | `from roomkit_providers.classifiers.system_one import SystemOneClassifier` |
+| `from roomkit.classifiers import GeminiClassifier` | `from roomkit_providers.classifiers.gemini import GeminiClassifier` |
+| `from roomkit.classifiers import JevClassifier` | `from roomkit_providers.classifiers.jev import JevClassifier` |
+| `from roomkit.classifiers import LlamaCppClassifier` | `from roomkit_providers.classifiers.llamacpp import LlamaCppClassifier` |
+| `from roomkit.classifiers import OpenAIClassifier` | `from roomkit_providers.classifiers.openai import OpenAIClassifier` |
+| `from roomkit.classifiers import SystemOneClassifier` | `from roomkit_providers.classifiers.system_one import SystemOneClassifier` |
+| `from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig` | `from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig` |
+| `from roomkit.providers.azure import AzureAIConfig, AzureAIProvider` | `from roomkit_providers.llm.azure import AzureAIConfig, AzureAI` |
+| `from roomkit.providers.azure import AzureImageConfig, AzureImageProvider` | `from roomkit_providers.image.azure import AzureImageConfig, AzureImage` |
+| `from roomkit.providers.buzz import BuzzConfig, BuzzProvider` | `from roomkit_providers.buzz.relay import BuzzConfig, Buzz` |
+| `from roomkit.providers.cerebras import CerebrasAIProvider, CerebrasConfig` | `from roomkit_providers.llm.cerebras import Cerebras, CerebrasConfig` |
+| `from roomkit.providers.deepseek import DeepSeekAIProvider, DeepSeekConfig` | `from roomkit_providers.llm.deepseek import DeepSeek, DeepSeekConfig` |
+| `from roomkit.providers.discord import DiscordBotProvider, DiscordConfig` | `from roomkit_providers.discord.bot import DiscordBot, DiscordConfig` |
+| `from roomkit.providers.elasticemail import ElasticEmailConfig, ElasticEmailProvider` | `from roomkit_providers.email.elasticemail import ElasticEmailConfig, ElasticEmail` |
+| `from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig` | `from roomkit_providers.llm.gemini import Gemini, GeminiConfig` |
+| `from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider` | `from roomkit_providers.image.gemini import GeminiImageConfig, GeminiImage` |
+| `from roomkit.providers.gemini import GeminiVertexConfig, GeminiVertexProvider` | `from roomkit_providers.llm.vertex import GeminiVertexConfig, GeminiVertex` |
+| `from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider` | `from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP` |
+| `from roomkit.providers.http import parse_http_webhook` | `from roomkit_providers.http.webhook import parse_http_webhook` |
+| `from roomkit.providers.kimi import KimiAIProvider, KimiConfig` | `from roomkit_providers.llm.kimi import Kimi, KimiConfig` |
+| `from roomkit.providers.litellm import LiteLLMAIProvider, LiteLLMConfig` | `from roomkit_providers.llm.litellm import LiteLLM, LiteLLMConfig` |
+| `from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig` | `from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig` |
+| `from roomkit.providers.messenger import FacebookMessengerProvider, MessengerConfig` | `from roomkit_providers.messenger.facebook import FacebookMessenger, MessengerConfig` |
+| `from roomkit.providers.messenger import parse_messenger_webhook` | `from roomkit_providers.messenger.facebook import parse_messenger_webhook` |
+| `from roomkit.providers.meta import MetaAIProvider, MetaConfig` | `from roomkit_providers.llm.meta import Meta, MetaConfig` |
+| `from roomkit.providers.meta import MetaImageConfig, MetaImageProvider` | `from roomkit_providers.image.meta import MetaImageConfig, MetaImage` |
+| `from roomkit.providers.minimax import MiniMaxAIProvider, MiniMaxConfig` | `from roomkit_providers.llm.minimax import MiniMax, MiniMaxConfig` |
+| `from roomkit.providers.mistral import MistralAIProvider, MistralConfig` | `from roomkit_providers.llm.mistral import Mistral, MistralConfig` |
+| `from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig` | `from roomkit_providers.llm.ollama import Ollama, OllamaConfig` |
+| `from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig` | `from roomkit_providers.llm.openai import OpenAI, OpenAIConfig` |
+| `from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider` | `from roomkit_providers.image.openai import OpenAIImageConfig, OpenAIImage` |
+| `from roomkit.providers.openrouter import OpenRouterAIProvider, OpenRouterConfig` | `from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig` |
+| `from roomkit.providers.openrouter import OpenRouterImageConfig, OpenRouterImageProvider` | `from roomkit_providers.image.openrouter import OpenRouterImageConfig, OpenRouterImage` |
+| `from roomkit.providers.polargrid import PolarGridAIProvider, PolarGridConfig` | `from roomkit_providers.llm.polargrid import PolarGrid, PolarGridConfig` |
+| `from roomkit.providers.qwen import QwenAIProvider, QwenConfig` | `from roomkit_providers.llm.qwen import Qwen, QwenConfig` |
+| `from roomkit.providers.sendgrid import SendGridConfig, SendGridProvider` | `from roomkit_providers.email.sendgrid import SendGridConfig, SendGrid` |
+| `from roomkit.providers.sinch import SinchConfig, SinchSMSProvider` | `from roomkit_providers.sms.sinch import SinchConfig, SinchSMS` |
+| `from roomkit.providers.sinch import parse_sinch_webhook` | `from roomkit_providers.sms.sinch import parse_sinch_webhook` |
+| `from roomkit.providers.sms import extract_sms_meta` | `from roomkit_providers.sms import extract_sms_meta` |
+| `from roomkit.providers.teams import BotFrameworkTeamsProvider, TeamsConfig` | `from roomkit_providers.teams.botframework import BotFrameworkTeams, TeamsConfig` |
+| `from roomkit.providers.teams import is_bot_added, parse_teams_activity` | `from roomkit_providers.teams.botframework import is_bot_added, parse_teams_activity` |
+| `from roomkit.providers.teams import parse_teams_reactions, parse_teams_webhook` | `from roomkit_providers.teams.botframework import parse_teams_reactions, parse_teams_webhook` |
+| `from roomkit.providers.telegram import TelegramBotAPI, TelegramBotProvider` | `from roomkit_providers.telegram.botapi import TelegramBotAPI, TelegramBot` |
+| `from roomkit.providers.telegram import TelegramConfig, entity_text` | `from roomkit_providers.telegram.botapi import TelegramConfig, entity_text` |
+| `from roomkit.providers.telegram import mentions_bot, parse_telegram_callback` | `from roomkit_providers.telegram.botapi import mentions_bot, parse_telegram_callback` |
+| `from roomkit.providers.telegram import parse_telegram_message, parse_telegram_update` | `from roomkit_providers.telegram.botapi import parse_telegram_message, parse_telegram_update` |
+| `from roomkit.providers.telegram import parse_telegram_webhook` | `from roomkit_providers.telegram.botapi import parse_telegram_webhook` |
+| `from roomkit.providers.telegram import TelegramCallback, TelegramMessageParts` | `from roomkit_providers.telegram import TelegramCallback, TelegramMessageParts` |
+| `from roomkit.providers.telegram import TelegramUpdate` | `from roomkit_providers.telegram import TelegramUpdate` |
+| `from roomkit.providers.telnyx import TelnyxConfig, TelnyxSMSProvider` | `from roomkit_providers.sms.telnyx import TelnyxConfig, TelnyxSMS` |
+| `from roomkit.providers.telnyx import parse_telnyx_webhook` | `from roomkit_providers.sms.telnyx import parse_telnyx_webhook` |
+| `from roomkit.providers.telnyx import TelnyxRCSConfig, TelnyxRCSProvider` | `from roomkit_providers.rcs.telnyx import TelnyxRCSConfig, TelnyxRCS` |
+| `from roomkit.providers.telnyx import parse_telnyx_rcs_webhook` | `from roomkit_providers.rcs.telnyx import parse_telnyx_rcs_webhook` |
+| `from roomkit.providers.twilio import TwilioConfig, TwilioSMSProvider` | `from roomkit_providers.sms.twilio import TwilioConfig, TwilioSMS` |
+| `from roomkit.providers.twilio import parse_twilio_webhook` | `from roomkit_providers.sms.twilio import parse_twilio_webhook` |
+| `from roomkit.providers.twilio import TwilioRCSConfig, TwilioRCSProvider` | `from roomkit_providers.rcs.twilio import TwilioRCSConfig, TwilioRCS` |
+| `from roomkit.providers.twilio import parse_twilio_rcs_webhook` | `from roomkit_providers.rcs.twilio import parse_twilio_rcs_webhook` |
+| `from roomkit.providers.twilio import TwilioWhatsAppProvider, parse_twilio_whatsapp_webhook` | `from roomkit_providers.whatsapp.twilio import TwilioWhatsApp, parse_twilio_whatsapp_webhook` |
+| `from roomkit.providers.vllm import VLLMConfig, create_vllm_provider` | `from roomkit_providers.llm.vllm import VLLMConfig, VLLM` |
+| `from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider` | `from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS` |
+| `from roomkit.providers.whatsapp import WhatsAppPersonalProvider` | `from roomkit_providers.whatsapp.personal import WhatsAppPersonalProvider` |
+| `from roomkit.providers.xai import XAIAIProvider, XAIConfig` | `from roomkit_providers.llm.xai import XAI, XAIConfig` |
+| `from roomkit.providers.xai import XAIImageConfig, XAIImageProvider` | `from roomkit_providers.image.xai import XAIImageConfig, XAIImage` |
+| `from roomkit.sources import BuzzRelaySource, parse_buzz_event` | `from roomkit_providers.buzz.relay import BuzzRelay, parse_buzz_event` |
+| `from roomkit.sources import DiscordGatewaySource, parse_discord_message` | `from roomkit_providers.discord.bot import DiscordGateway, parse_discord_message` |
+| `from roomkit.sources import WhatsAppPersonalSourceProvider` | `from roomkit_providers.whatsapp.personal import WhatsAppPersonalSourceProvider` |
+| `from roomkit.video import GeminiVisionConfig, GeminiVisionProvider` | `from roomkit_providers.vision.gemini import GeminiVisionConfig, GeminiVision` |
+| `from roomkit.video import OpenAIVisionConfig, OpenAIVisionProvider` | `from roomkit_providers.vision.openai import OpenAIVisionConfig, OpenAIVision` |
+| `from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider` | `from roomkit_providers.vision.gemini import GeminiVisionConfig, GeminiVision` |
+| `from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider` | `from roomkit_providers.vision.openai import OpenAIVisionConfig, OpenAIVision` |
+| `from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider` | `from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider` |
+| `from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider` | `from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider` |
+| `from roomkit.voice.stt import MetaSTTError` | `from roomkit_providers.stt import STTError` |
+
+## Check an application
+
+Run the test suite with the migration warnings treated as errors to find imports
+on executed paths. Check startup, an inbound event, a reply, cancellations and
+shutdown with the real application settings or a local test transport.
+
+```bash
+python -m pytest -W "error::FutureWarning"
+```
+
+A warning identifies the old name and the replacement import. Abstractions such
+as `AIProvider`, `STTProvider`, `WhatsAppProvider` and `Classifier` remain in RoomKit. Keep
+`MockHTTPProvider`, `MockSTTProvider`, `MockWhatsAppProvider` and other test doubles there too.

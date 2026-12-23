@@ -1,11 +1,9 @@
 # Email Providers
 
-Install both delivery providers with `pip install "roomkit-providers>=0.2.0"`.
-The SDK alone supports configuration validation and `MockEmailProvider`. Existing
-applications can keep importing `SendGridConfig` and `SendGridProvider` from
+Install both delivery providers with `pip install "roomkit-providers>=0.6.0"`.
+The SDK alone supports configuration validation and `MockEmailProvider`. For compatibility, applications can still import `SendGridConfig` and `SendGridProvider` from
 `roomkit.providers.sendgrid`, or `ElasticEmailConfig` and `ElasticEmailProvider`
-from `roomkit.providers.elasticemail`. Constructing either provider loads the
-optional package. Each provider reads its configuration once. Create a new
+from `roomkit.providers.elasticemail`. These imports are deprecated. New applications should use the direct imports below. Each provider reads its configuration once. Create a new
 provider when rotating a key or changing the sender.
 
 When calling `send()` with the direct imports below, the Python binding

@@ -2,7 +2,7 @@
 
 `DiscordGateway` receives messages over a persistent WebSocket. `DiscordBot`
 uses the same session to send replies and reactions over the REST API.
-Install `roomkit[discord]` or add `roomkit-providers>=0.2.0` to your RoomKit application.
+Install `roomkit[discord]` or add `roomkit-providers>=0.6.0` to your RoomKit application.
 
 Recreate the gateway and bot together after changing the token or intents. Restarting the same gateway reuses its original settings.
 

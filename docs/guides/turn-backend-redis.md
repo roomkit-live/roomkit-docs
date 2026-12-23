@@ -12,7 +12,7 @@ commits and the broadcasts stay where they were; for the room, a turn
 elsewhere is an `on_event` that returns a stream.
 
 ```bash
-pip install "roomkit[redis]" roomkit-providers
+pip install "roomkit-providers>=0.7.0"
 docker run --rm -d -p 6379:6379 redis:7
 ```
 
@@ -22,8 +22,9 @@ The room owner's process holds the agent by its declaration alone: it knows
 what the agent is, not its provider, its MCP clients or its memory.
 
 ```python
-from roomkit import AgentIdentity, ChannelDeclaration, RedisTurnBackend, RoomKit
-from roomkit.store import PostgresStore
+from roomkit import AgentIdentity, ChannelDeclaration, RoomKit
+from roomkit_providers.turns import RedisTurnBackend
+from roomkit_providers.store import PostgresStore
 
 kit = RoomKit(
     store=PostgresStore(dsn=DSN),
@@ -37,7 +38,8 @@ kit.register_channel(
 The executor's process builds the agent and runs its turns:
 
 ```python
-from roomkit import Agent, RedisTurnBackend, TurnExecutor
+from roomkit import Agent, TurnExecutor
+from roomkit_providers.turns import RedisTurnBackend
 
 
 def build_agent(channel_id: str) -> Agent | None:
@@ -367,10 +369,10 @@ deployment.
 
 ## Connecting
 
-`RedisTurnBackend(url)` connects with a pool its callers wait on when every
-connection is in use. To use a client of your own (a sentinel, custom TLS),
-pass both: `RedisTurnBackend(url, client=client)`; the process's beat thread
-connects with `url`, so it must name the same server.
+`roomkit_providers.turns.RedisTurnBackend(url)` owns its connections.
+To keep using a caller-owned Python client during migration, install
+`roomkit[redis]` and use `roomkit.RedisTurnBackend(url, client=client)`.
+Its heartbeat connects with `url`, which must name the same server.
 
 Every connection the backend opens gives up a call after half of
 `heartbeat_timeout` (5 s by default); the inbox's blocking read waits the time
@@ -378,9 +380,11 @@ Redis holds it more, a second at most and never over `heartbeat_interval`.
 The beat or the read it cut is tried again at once on a new connection, so
 while `heartbeat_interval` stays under half of `heartbeat_timeout` (the
 defaults: 2 s and 10 s), a Redis gone silent without closing the connection
-costs one call, never the process's place among the living. A client you pass
-keeps its own settings, and the backend builds no pool beside it: give it a
-`socket_timeout` of the same order (redis-py before 8.0 sets none). Options in
+costs one call, never the process's place among the living.
+
+When sharing a client through the legacy SDK import, the client keeps its
+own settings. Give it a
+`socket_timeout` of the same order (redis-py before 8.0 sets none). For redis-py, options in
 the URL's query (`?socket_timeout=...`) take precedence over the backend's,
 the inbox's connection included: one shorter than the inbox's blocking read
 fails each of its idle reads.

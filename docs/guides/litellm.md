@@ -1,38 +1,28 @@
 # LiteLLM Proxy Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.litellm import LiteLLM, LiteLLMConfig
-```
-
 Run `uv run --locked --extra providers python -m models.litellm_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
 [LiteLLM](https://docs.litellm.ai) is best known as a Python library, but its **proxy** is a different thing: a self-hosted **AI gateway** that fronts 100+ upstream providers behind one OpenAI-compatible endpoint, adding **virtual keys, per-key budgets, rate limits, and central routing**. Enterprises deploy it so applications never hold vendor keys — they hold a gateway key with a budget.
 
-RoomKit talks to that gateway with `LiteLLMAIProvider`, a thin subclass of `OpenAIAIProvider`: message building, tool calling, streaming, and thinking-trace surfacing all come for free. Only the reasoning parameters and model discovery differ.
-
-!!! note "The proxy, not the SDK"
-    `pip install roomkit[litellm]` installs the `openai` SDK, **not** the `litellm` package. RoomKit is already a provider abstraction with native, full-fidelity providers; running LiteLLM's in-process abstraction underneath it would add a second normalisation layer and a heavy dependency for nothing. The gateway keeps all of LiteLLM's value (keys, budgets, routing) on the server where it belongs.
+The native `LiteLLM` client connects to a running gateway over its OpenAI-compatible API. It does not start the gateway or require the LiteLLM Python package.
 
 ## Install
 
 ```bash
-pip install roomkit[litellm]
+python -m pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.litellm import LiteLLMAIProvider, LiteLLMConfig
+from roomkit_providers.llm.litellm import LiteLLM, LiteLLMConfig
 
-provider = LiteLLMAIProvider(
+provider = LiteLLM(
     LiteLLMConfig(
         api_key="sk-...",                  # virtual key or master key
         base_url="http://localhost:4000",  # your proxy; /v1 suffix also works
@@ -72,7 +62,7 @@ LiteLLM normalises reasoning across every upstream it fronts: OpenAI's `reasonin
 ```python
 ai = AIChannel(
     "assistant",
-    provider=LiteLLMAIProvider(LiteLLMConfig(
+    provider=LiteLLM(LiteLLMConfig(
         api_key="sk-...",
         model="claude-sonnet",
         reasoning_effort="high",   # used when thinking_budget is None
@@ -120,7 +110,7 @@ See `roomkit-examples/python/models/litellm_ai.py` for an interactive chat and a
 | Aspect | Behaviour |
 |--------|-----------|
 | Transport | OpenAI Chat Completions API at your proxy's URL (with or without `/v1`) |
-| Config | `LiteLLMConfig` **subclasses** `OpenAIConfig`, inheriting every request field (`reasoning_effort`, `include_stream_usage`, `extra_body`, …) so the two never drift |
-| Streaming & tools | Inherited unchanged from `OpenAIAIProvider`, including `reasoning_content` thinking handling |
+| Config | Pass `LiteLLMConfig` from the same module as the client. |
+| Streaming & tools | Supports the OpenAI-compatible stream format, including `reasoning_content` thinking handling |
 | Vision | `supports_vision` is `True`: whether a routed model reads images is the gateway's call, so images pass through and a text-only route answers with an error |
 | Telemetry | Errors and TTFB metrics are tagged `provider="litellm"` |

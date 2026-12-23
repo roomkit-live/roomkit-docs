@@ -1,37 +1,30 @@
 # Qwen Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.qwen import Qwen, QwenConfig
-```
-
 Run `uv run --locked --extra providers python -m models.qwen_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
 [Alibaba Cloud Model Studio](https://www.alibabacloud.com/help/en/model-studio/) serves the **Qwen** lineup behind an OpenAI-compatible Chat Completions API. RoomKit's catalog lists `qwen3.7-max`, `qwen3.7-plus`, `qwen3.6-flash` and `qwen3-vl-plus`, with 1M-token context windows on most of the line and image input on all but the flagship.
 
-Because Model Studio speaks the OpenAI API verbatim, RoomKit's provider is a thin subclass of `OpenAIAIProvider`: message building, tool calling and streaming all come for free. Four things are Qwen's own, and they are what the subclass exists for.
+The native client uses the OpenAI-compatible Chat Completions API for messages, tools and streaming. Configure the endpoint and model with the provider’s own configuration type.
 
 For speech-to-speech sessions, see [Qwen Audio Live](qwen-audio-live.md).
 
 ## Install
 
 ```bash
-pip install roomkit[qwen-ai]
+python -m pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
-The extra is `qwen-ai`, not `qwen` — `qwen-tts` and `qwen-asr` are separate voice extras installing different packages.
+The Python SDK extras `qwen-tts` and `qwen-asr` are for voice.
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.qwen import QwenAIProvider, QwenConfig
+from roomkit_providers.llm.qwen import Qwen, QwenConfig
 
-provider = QwenAIProvider(
+provider = Qwen(
     QwenConfig(
         api_key="sk-...",        # from https://bailian.console.aliyun.com
         model="qwen3.7-max",
@@ -73,7 +66,7 @@ QwenConfig(
 Per turn, `AIChannel(thinking_budget=2048)` maps **straight onto** Qwen's `thinking_budget` — this is the one provider where RoomKit's budget is the vendor's parameter rather than an approximation of it. A budget of `0` switches thinking off. The trace comes back in a dedicated field and surfaces as `AIResponse.thinking` (and as `StreamThinkingDelta` while streaming).
 
 !!! note "`reasoning_effort` is not sent"
-    The field is inherited from `OpenAIConfig` and deliberately ignored here. Model Studio accepts it only for the third-party DeepSeek models it also hosts — see the [DeepSeek guide](deepseek.md) for talking to those directly.
+    The client accepts this field for compatibility. Model Studio accepts it only for the third-party DeepSeek models it also hosts — see the [DeepSeek guide](deepseek.md) for talking to those directly.
 
 ## Model discovery
 
@@ -88,7 +81,7 @@ An id outside the catalog still works on the wire; it just reports `context_wind
 
 ## Scope: Qwen, not the gateway
 
-Model Studio also hosts DeepSeek, Kimi, GLM and MiniMax on the same endpoint. This provider is scoped to the Qwen family it is named for — its catalog, prices and thinking switch are Qwen's. Reaching the others through it would work on the wire and report the wrong metadata for every one of them; use their own providers, or `OpenRouterAIProvider` if a single key across vendors is what you want.
+Model Studio also hosts DeepSeek, Kimi, GLM and MiniMax on the same endpoint. This provider is scoped to the Qwen family it is named for — its catalog, prices and thinking switch are Qwen's. Reaching the others through it would work on the wire and report the wrong metadata for every one of them; use their own providers, or `OpenRouter` if a single key across vendors is what you want.
 
 ## Pricing
 

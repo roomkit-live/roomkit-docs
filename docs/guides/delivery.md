@@ -499,7 +499,7 @@ For multi-worker deployments, use `RedisDeliveryBackend` with Redis Streams:
 
 ```python
 from roomkit import RoomKit, WaitForIdle
-from roomkit.delivery import RedisDeliveryBackend
+from roomkit_providers.delivery import RedisDeliveryBackend
 
 kit = RoomKit(
     delivery_strategy=WaitForIdle(buffer=3.0),
@@ -507,7 +507,7 @@ kit = RoomKit(
 )
 ```
 
-Requires `pip install roomkit[redis]`.
+Requires `pip install 'roomkit-providers>=0.7.0'`.
 
 Features:
 
@@ -515,15 +515,18 @@ Features:
 - **At-least-once delivery** via Redis Streams PEL (Pending Entries List)
 - **Bounded dead-letter stream** for items that exhaust retries
 - **Delayed retries** held in a sorted set on the server's clock
-- **Injected client support** for connection pooling
+
+The native backend manages its own connections. To keep a caller-owned
+client during migration, install `roomkit[redis]` and use the legacy import.
 
 ```python
 import redis.asyncio as redis
+from roomkit.delivery import RedisDeliveryBackend as LegacyRedisDeliveryBackend
 
 pool = redis.ConnectionPool.from_url("redis://localhost:6379", socket_timeout=6.0)
 client = redis.Redis(connection_pool=pool)
 
-backend = RedisDeliveryBackend(
+backend = LegacyRedisDeliveryBackend(
     client=client,
     stream_prefix="myapp:delivery",
     group_name="myapp-workers",
@@ -546,7 +549,7 @@ over the backend's.
 | Backend | Persistence | Multi-worker | Install |
 |---------|------------|-------------|---------|
 | `InMemoryDeliveryBackend` | No | No | Built-in |
-| `RedisDeliveryBackend` | Yes | Yes | `roomkit[redis]` |
+| `RedisDeliveryBackend` | Yes | Yes | `roomkit-providers>=0.7.0` |
 
 ### Retry and dead-letter
 

@@ -1,33 +1,26 @@
 # OpenRouter Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig
-```
-
 Run `uv run --locked --extra providers python -m models.openrouter_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
 [OpenRouter](https://openrouter.ai) is an aggregator that exposes **300+ models** from Anthropic, OpenAI, Google, Meta, DeepSeek, Mistral, xAI, Qwen, and more — all behind a **single API key** and the OpenAI-compatible Chat Completions API. Use it to switch models (or providers) by changing one slug, without managing a key per vendor.
 
-Because OpenRouter speaks the OpenAI API verbatim, RoomKit's provider is a thin subclass of `OpenAIAIProvider`: message building, tool calling, streaming, and reasoning all come for free. Only the routing endpoint, app-attribution headers, and model discovery differ.
+The native client uses the OpenAI-compatible Chat Completions API for messages, tools and streaming. Configure the endpoint and model with the provider’s own configuration type.
 
 ## Install
 
 ```bash
-pip install roomkit[openrouter]
+python -m pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.openrouter import OpenRouterAIProvider, OpenRouterConfig
+from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig
 
-provider = OpenRouterAIProvider(
+provider = OpenRouter(
     OpenRouterConfig(
         api_key="sk-or-...",                     # from https://openrouter.ai/keys
         model="anthropic/claude-sonnet-5",       # any OpenRouter slug
@@ -62,11 +55,11 @@ OpenRouter's catalog is large and moves fast, so model discovery is a first-clas
 
 ```python
 # Offline, curated snapshot — a classmethod, so no key, network, or SDK needed.
-for m in OpenRouterAIProvider.available_models():
+for m in OpenRouter.available_models():
     print(m.id, m.display_name, m.context_window, m.supports_vision)
 
 # Live — every model OpenRouter exposes right now, with rich metadata.
-provider = OpenRouterAIProvider(OpenRouterConfig(api_key="sk-or-...", model="openai/gpt-5.5"))
+provider = OpenRouter(OpenRouterConfig(api_key="sk-or-...", model="openai/gpt-5.5"))
 models = await provider.list_models()          # 300+ ModelInfo entries
 print(len(models))
 for m in models:
@@ -76,9 +69,6 @@ await provider.close()
 
 - **`available_models()`** returns a small, hand-maintained slice of current flagships (sourced from the live endpoint). Use it to discover sensible defaults without a key.
 - **`list_models()`** is **authoritative**: it reads OpenRouter's `/models` endpoint and maps each entry's id, display name, `context_length`, and vision support (from `architecture.input_modalities`). Curated metadata backfills anything the endpoint leaves blank.
-
-!!! note "Why `list_models()` reads raw JSON"
-    OpenRouter's `/models` items omit the `object`/`owned_by` fields that the OpenAI SDK's `Model` type requires, so the standard `client.models.list()` cannot parse them. The provider fetches the raw JSON instead — you don't need to do anything, it just works.
 
 From `roomkit-examples/python`, run
 `uv run --locked --extra providers python -m models.list_models` to compare
@@ -96,7 +86,7 @@ from roomkit import AIChannel
 
 ai = AIChannel(
     "assistant",
-    provider=OpenRouterAIProvider(OpenRouterConfig(
+    provider=OpenRouter(OpenRouterConfig(
         api_key="sk-or-...",
         model="anthropic/claude-sonnet-5",
         reasoning_effort="high",     # used when thinking_budget is None
@@ -123,8 +113,8 @@ The reasoning trace streams as `StreamThinkingDelta` events, so a `CLIChannel(sh
 | Aspect | Behaviour |
 |--------|-----------|
 | Transport | OpenAI Chat Completions API at `https://openrouter.ai/api/v1` |
-| Config | `OpenRouterConfig` **subclasses** `OpenAIConfig`, inheriting every request field (`reasoning_effort`, `include_stream_usage`, `use_max_completion_tokens`, …) so the two never drift |
-| Streaming & tools | Inherited unchanged from `OpenAIAIProvider`, including `<think>` / `reasoning_content` handling |
+| Config | Pass `OpenRouterConfig` from the same module as the client. |
+| Streaming & tools | Supports the OpenAI-compatible stream format, including `<think>` / `reasoning_content` handling |
 | Telemetry | Errors and TTFB metrics are tagged `provider="openrouter"` |
 
 To target a self-hosted OpenRouter-compatible proxy, override `base_url`.

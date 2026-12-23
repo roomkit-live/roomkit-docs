@@ -172,7 +172,7 @@ a diarizing provider at construction, and so does a `ConferenceChannel`, which
 knows who spoke from each participant's track and transcribes utterance by
 utterance.
 
-Four providers fill `segments`: `MetaSTTProvider` in `DIARIZATION` mode
+Four providers fill `segments`: `MetaSttProvider` in `DIARIZATION` mode
 (labels per turn), `DeepgramSTTProvider` with `diarize_model` (labels per word),
 `VoxtralSTTProvider` with `diarize` (labels per run of a speaker, in a file and
 live; named voices from reference clips) and `GeminiSTTProvider` with
@@ -237,15 +237,19 @@ utterances score low whoever speaks.
 
 ## Deepgram (Cloud API)
 
-The most feature-rich cloud STT provider. Real-time streaming with interim results, keyword boosting, and entity detection.
+Install `roomkit-providers>=0.9.0` for the native Deepgram client.
+It sends audio to Deepgram for recognition. Nova accepts recorded or live
+speech, and Flux detects turns on a live stream. See the
+[migration guide](migrating-providers.md#deepgram-speech-recognition)
+for the previous SDK names.
 
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
 stt = DeepgramSTTProvider(
-    config=DeepgramConfig(
+    config=DeepgramSTTConfig(
         api_key="your-api-key",
         model="nova-3",
         language="en",
@@ -298,7 +302,7 @@ labels are `"0"`, `"1"`…, and the offsets are Deepgram's word times.
 
 ```python
 stt = DeepgramSTTProvider(
-    DeepgramConfig(api_key="...", model="nova-3", language="fr", diarize_model="latest")
+    DeepgramSTTConfig(api_key="...", model="nova-3", language="fr", diarize_model="latest")
 )
 result = await stt.transcribe(recording)
 for segment in result.segments:
@@ -319,8 +323,16 @@ Measured on a two-voice French dialogue (2026-09-27):
   `supports_diarization` — so an existing configuration behaves the same, a
   `VoiceChannel` behind a VAD included.
 
-`diarize_model` travels as a query parameter, so it works with every SDK the
-`deepgram` extra allows.
+The Rust client sends `diarize_model` directly in the request and omits
+`diarize` when a model is selected.
+
+### Flux turns
+
+Use `model="flux-general-en"` for English or `model="flux-general-multi"`
+for multilingual turns. Supply mono PCM to `transcribe_stream`.
+The multilingual model accepts an optional language hint. Set
+`eot_threshold` (0.5 to 1.0) or `eot_timeout_ms` (500 to 60000) to
+tune the boundary. Flux rejects batch audio and speaker diarization.
 
 ### Language: detect, then lock
 
@@ -337,7 +349,7 @@ next stream on; `None` returns to the provider's configuration. The typical
 caller is an `ON_TRANSCRIPTION` hook reading `event.language`:
 
 ```python
-stt = DeepgramSTTProvider(DeepgramConfig(api_key="...", model="nova-3", language="multi"))
+stt = DeepgramSTTProvider(DeepgramSTTConfig(api_key="...", model="nova-3", language="multi"))
 voice = VoiceChannel("voice", stt=stt, backend=backend, pipeline=AudioPipelineConfig())
 
 @kit.hook(HookTrigger.ON_TRANSCRIPTION)
@@ -496,12 +508,14 @@ set `preview` to `Some(streaming_stt)` in `StreamingSttAdapterOptions`.
 
 ## SherpaOnnx (Local/Offline)
 
-Run STT locally without API calls using ONNX models. Supports transducer (streaming) and Whisper (batch) modes.
+Install `roomkit-providers[sherpa-onnx]>=0.11.0` for local CPU recognition.
+Online transducers support streaming. Parakeet TDT, Whisper and Moonshine v2
+work on complete passages and batch previews. See [migration examples](migrating-providers.md#sherpa-onnx-speech-recognition).
 
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 # Streaming transducer mode
 stt = SherpaOnnxSTTProvider(
@@ -553,32 +567,46 @@ stt_whisper = SherpaOnnxSTTProvider(
 
 ## Gradium (Cloud API)
 
-Cloud STT with built-in server-side VAD and pre-connect buffering to avoid lost first words.
+Install `roomkit-providers>=0.10.0`. The client streams mono PCM16 over
+a WebSocket to Gradium. Use a constant input rate of 8, 16, 22.05, 24,
+44.1 or 48 kHz. The provider accepts decoded audio from a microphone
+or recording. Decode WAV or compressed files before transcription.
 
 ```python
-from __future__ import annotations
+import os
 
-from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
+from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
 
 stt = GradiumSTTProvider(
-    config=GradiumSTTConfig(
-        api_key="your-api-key",
-        region="us",
-        model_name="default",
-        input_format="pcm",
+    GradiumSTTConfig(
+        api_key=os.environ["GRADIUM_API_KEY"],
         language="en",
-        connect_buffer_ms=300,    # Buffer audio before WebSocket opens
-        delay_in_frames=7,        # Processing delay (7-48, each = 80ms)
-        vad_threshold=0.9,        # VAD inactivity threshold
-        vad_steps=10,             # Steps above threshold to confirm end
-        timeout_s=3.0,            # Server inactivity timeout
+        connect_buffer_ms=0,
+        delay_in_frames=7,
+        vad_threshold=0.5,
+        vad_steps=3,
+        timeout_s=10.0,
     )
 )
 ```
 
-**Streaming events**: `text` (partial), `end_text` (segment done), `step` (VAD heartbeat)
+**Turn detection.** The client checks Gradium's two-second inactivity
+prediction. Three consecutive values above 0.5 trigger a flush. The client
+includes words received before the matching acknowledgement, then yields
+a final transcript. It can listen for the next turn on the same connection.
 
-**Pre-connect buffering**: Accumulates real audio before opening the WebSocket, then sends a burst — avoids losing the first few words.
+**Input buffering.** The first nonempty block starts the connection.
+Use `connect_buffer_ms` to collect real audio before connecting. A short
+recording still sends its last samples. The model's `delay_in_frames`
+counts 80 ms frames and must be at least seven.
+
+**Setup.** Use `region="us"` or `region="eu"`. The optional `json_config`
+dictionary overrides configured language and delay settings. A per-call
+`language=` takes priority. The timeout applies during setup, while waiting
+for a server response to audio and while confirming or finishing a turn.
+
+See the [Python migration guide](migrating-providers.md#gradium-speech-recognition)
+for changes to the defaults and legacy imports.
 
 ---
 
@@ -846,11 +874,13 @@ turn ends by itself; and a REST endpoint for one finished clip.
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+import os
 
-stt = MetaSTTProvider(
-    MetaSTTConfig(
-        api_key="your-meta-model-api-key",
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
+
+stt = MetaSttProvider(
+    MetaSttConfig(
+        api_key=os.environ["META_API_KEY"],
         mode="ENDPOINTING",  # no pipeline VAD: the model ends each turn
         language_bias=["French"],
         keywords=["RoomKit", "Tremblay"],
@@ -867,11 +897,12 @@ stt = MetaSTTProvider(
 | `language_bias` | `[]` | Language **names** to bias toward (`"French"`, not `"fr"`) |
 | `base_url` | `https://api.meta.ai/v1` | REST endpoint root |
 | `realtime_url` | `wss://api.meta.ai/v1/asr/realtime` | Realtime WebSocket endpoint |
-| `timeout_s` | `60.0` | REST transcription timeout |
-| `handshake_timeout_s` | `10.0` | How long a stream waits for the service to accept its configuration |
+| `timeout_s` | `60` | REST and final drain timeout in whole seconds |
+| `handshake_timeout_s` | `10` | Whole seconds a stream waits for the service to accept its configuration |
 
-Install with `pip install roomkit[meta-stt]` (`websockets` for streams;
-`transcribe()` runs on httpx2, in the core).
+Install `roomkit-providers>=0.8.0` and set `META_API_KEY`.
+The Rust client runs inside the Python process. Audio is sent to Meta for recognition.
+Close the client with `await stt.close()` when capture ends.
 
 ### Pick the mode from the channel
 
@@ -894,18 +925,18 @@ turn.
 - **Audio**: mono 16-bit PCM at 16 or 24 kHz goes through as it is; any other
   rate is resampled to 24 kHz (the model's native rate) by the provider, so an
   8 kHz telephony leg works without a pipeline resampler.
-- **Language**: `language_bias` biases, it does not pin, so the provider
-  reports `supports_language_override = False` and the channel never passes it
-  a per-call language. The names are checked at construction against the 25
-  Meta documents (`SUPPORTED_LANGUAGES`): the service itself accepts a
-  misspelt one silently, and the bias then does nothing. Meta reports no
-  detected language and no confidence.
-- **Sessions**: a stream lasts at most 60 minutes, then the service closes it
-  with code 1011. Every failure raises `MetaSTTError`, which carries Meta's
-  `code` and `error_type` (e.g. `billing_not_configured` / `billing_error`)
-  and `retryable`: true for a server fault (1011), a rate limit (1013, HTTP
-  429), a 5xx and a dropped connection, false for a refused request (1008,
-  HTTP 4xx).
+- **Language hints.** Use `MetaSttConfig.supported_languages()` to list
+  the 25 accepted names. The client checks them at construction. A hint
+  influences recognition without fixing the language. The channel skips
+  per-call overrides because `supports_language_override` is false.
+  Meta returns neither a detected language nor a confidence score.
+- **Sessions and errors.** The service closes a stream after 60 minutes
+  with code 1011. Catch `STTError` from `roomkit_providers.stt` and inspect
+  `status_code` for HTTP failures, plus `code` and `error_type` when supplied
+  by Meta. The `retryable` flag covers WebSocket codes 1011 and 1013,
+  HTTP 429 and 5xx responses, and dropped connections. Check the request
+  before retrying code 1008 or other HTTP 4xx errors. If the microphone
+  fails, a final transcript can arrive before the original input exception.
 - **Backlog**: the service refuses a stream sent 7 s or more ahead of real
   time at once (`Audio processing backlog too large`; 6 s passes, measured
   2026-10-07). That happens after a reconnect: a handshake the service does
@@ -915,9 +946,10 @@ turn.
   `VoiceChannel` carries at most the last 5 s of audio into the next stream,
   logging a warning with the seconds it dropped (RFC §12.2).
 - **REST** (`transcribe()`): one WAV of at most 10 minutes and 32 MB, sent in
-  `PUSH_TO_TALK` mode; the provider wraps the PCM in the WAV itself. An
-  `AudioContent` carrying a WAV `data:` URI is decoded locally; an http(s)
-  URL is refused rather than fetched.
+  `DIARIZATION` mode for speaker attribution or `PUSH_TO_TALK` otherwise.
+  The provider accepts a PCM16 `AudioChunk`, an 8, 16 or 32-bit integer
+  `AudioFrame` or an `AudioContent` with an inline WAV data URI. It rejects
+  remote audio URLs.
 - **Speakers**: in `DIARIZATION` mode every final carries its turn as one
   `SpeakerSegment` labelled `"A"`, `"B"`…, with the turn's offsets; a turn Meta
   could not attribute has `speaker=None`. `transcribe()` answers the clip's
@@ -1316,24 +1348,15 @@ without stitching to two WAV files for comparison.
 
 ## SherpaOnnx TTS (Local/Offline)
 
-Local TTS using VITS/Piper ONNX models. No API calls required.
+Sherpa 2 can synthesize English locally with the Kokoro lexicon. For older Piper exports see the [migration guide](migrating-providers.md#local-speech-output-with-sherpa-stt).
+
+Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
 
 ```python
-from __future__ import annotations
-
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 tts = SherpaOnnxTTSProvider(
-    config=SherpaOnnxTTSConfig(
-        model="path/to/model.onnx",
-        tokens="path/to/tokens.txt",
-        data_dir="path/to/espeak-ng-data",     # For Piper models
-        speaker_id=0,                           # Multi-speaker models
-        speed=1.0,                              # < 1.0 = faster, > 1.0 = slower
-        sample_rate=22050,
-        num_threads=2,
-        provider="cpu",                         # or "cuda"
-    )
+    SherpaOnnxTTSConfig.from_local_model("kokoro-int8-multi-lang-v1_0", voice="af_heart")
 )
 ```
 
@@ -2444,7 +2467,7 @@ four, and what the room keeps of it.
 | **ElevenLabs** | Cloud TTS | Yes + input | Low | Per-character | Highest voice quality |
 | **Grok** | Cloud TTS | Yes + input | Low | Per-character | Expressive tags, 20 languages |
 | **Gradium** | Cloud TTS | Yes + input | Low | Per-character | Real-time with voice control |
-| **SherpaOnnx** | Local TTS | Yes | Medium | Free | Privacy, offline, VITS/Piper |
+| **SherpaOnnx** | Local TTS | Yes | Medium | Free | Privacy, offline, Kokoro |
 | **Qwen3 TTS** | Local TTS | Post-gen | Medium | Free | Voice cloning, GPU |
 | **NeuTTS** | Local TTS | GGUF only | Medium | Free | Voice cloning, GGUF quantized |
 | **Vui Nano** | Local TTS | Yes | Low (GPU) | Free | Replies conditioned on the dialogue audio, English |
@@ -2463,10 +2486,10 @@ from __future__ import annotations
 from roomkit.channels import VoiceChannel
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 
-stt = DeepgramSTTProvider(config=DeepgramConfig(api_key="..."))
+stt = DeepgramSTTProvider(config=DeepgramSTTConfig(api_key="..."))
 tts = ElevenLabsTTSProvider(
     config=ElevenLabsConfig(api_key="...", output_format="pcm_16000")  # a VoiceChannel plays PCM
 )

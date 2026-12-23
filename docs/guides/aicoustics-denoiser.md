@@ -85,11 +85,20 @@ config = AICousticsDenoiserConfig(enhancement_level=1.0)
 
 ## Full Voice Pipeline Integration
 
+For the microphone example, install the voice dependencies and set
+`DEEPGRAM_API_KEY` and `ELEVENLABS_API_KEY` in your environment.
+
+```bash
+pip install "roomkit[aicoustics,local-audio,sherpa-onnx,elevenlabs]" "roomkit-providers>=0.9.0"
+```
+
 ```python
+import os
+
 from roomkit import RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.stt import DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsTTSProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.denoiser import (
     AICousticsDenoiserConfig,
@@ -114,8 +123,10 @@ pipeline = AudioPipelineConfig(
 voice = VoiceChannel(
     "voice",
     backend=LocalAudioBackend(),
-    stt=DeepgramSTTProvider(...),
-    tts=ElevenLabsTTSProvider(...),
+    stt=DeepgramSTTProvider(DeepgramSTTConfig(api_key=os.environ["DEEPGRAM_API_KEY"])),
+    tts=ElevenLabsTTSProvider(
+        ElevenLabsConfig(api_key=os.environ["ELEVENLABS_API_KEY"], output_format="pcm_24000")
+    ),
     pipeline=pipeline,
 )
 

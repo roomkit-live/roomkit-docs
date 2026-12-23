@@ -188,7 +188,8 @@ policy = MockSpeakPolicy(["silent", SpeakDecision("speak", notes=("Answer briefl
 about the turn, in one call, and composes the answers in code:
 
 ```python
-from roomkit import AIChannel, ClassifierSpeakPolicy, JevClassifier
+from roomkit import AIChannel, ClassifierSpeakPolicy
+from roomkit_providers.classifiers.jev import JevClassifier
 
 policy = ClassifierSpeakPolicy(
     JevClassifier(),  # or OpenAIClassifier(), GeminiClassifier(key), LLMClassifier(provider)...
@@ -362,7 +363,8 @@ listens: its answer, when it is silent, to "what are you thinking about?"
 would say if given the turn, and whether that cannot wait.
 
 ```python
-from roomkit import AIChannel, ClassifierSpeakPolicy, JevClassifier, LLMThinker
+from roomkit import AIChannel, ClassifierSpeakPolicy, LLMThinker
+from roomkit_providers.classifiers.jev import JevClassifier
 
 nova = AIChannel(
     "nova",

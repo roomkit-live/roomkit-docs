@@ -37,3 +37,5 @@
 ::: roomkit.DeliveryItemStatus
 
 ::: roomkit.InMemoryDeliveryBackend
+
+::: roomkit_providers.delivery.RedisDeliveryBackend

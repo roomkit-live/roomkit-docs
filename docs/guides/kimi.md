@@ -1,31 +1,24 @@
 # Kimi Provider
 
-For a new chat application, install `roomkit` and `roomkit-providers>=0.2.0`
-and use [the native client](../api/providers-ai.md#native-chat-clients).
-
-```python
-from roomkit_providers.llm.kimi import Kimi, KimiConfig
-```
-
 Run `uv run --locked --extra providers python -m models.kimi_ai`
 from `roomkit-examples/python` after setting up the model and its credentials.
-The SDK integration below remains available for existing applications.
+See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
-[Kimi](https://platform.kimi.ai) serves `kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed` and `kimi-k3`, and publishes its weights, behind an OpenAI-compatible Chat Completions API. RoomKit's provider is a thin subclass of `OpenAIAIProvider`. Its reason to exist is a model's reasoning: Kimi requires it back on a tool round, and RoomKit sends none to a generic server.
+[Kimi](https://platform.kimi.ai) serves `kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed` and `kimi-k3`, and publishes its weights, behind an OpenAI-compatible Chat Completions API. The native client handles reasoning during tool calls. Kimi requires it back on a tool round, and RoomKit sends none to a generic server.
 
 ## Install
 
 ```bash
-pip install roomkit[kimi]
+python -m pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 ## Quick start
 
 ```python
 from roomkit import AIChannel, RoomKit
-from roomkit.providers.kimi import KimiAIProvider, KimiConfig
+from roomkit_providers.llm.kimi import Kimi, KimiConfig
 
-provider = KimiAIProvider(
+provider = Kimi(
     KimiConfig(
         api_key="...",           # from https://platform.kimi.ai
         model="kimi-k3.1-pro",   # or kimi-k3.1-pro-highspeed, kimi-k3
@@ -43,21 +36,21 @@ See `roomkit-examples/python/models/kimi_ai.py` for a turn with a tool, then a s
 The class is the choice, whatever the URL. A model served by a vLLM or a gateway gets its reasoning back the same way:
 
 ```python
-provider = KimiAIProvider(
+provider = Kimi(
     KimiConfig(api_key="unused", base_url="http://gpu:8000/v1", model="moonshotai/Kimi-K3")
 )
 ```
 
-`OpenAIAIProvider` on that URL sends no reasoning, and has no setting for it. Kimi's own rules stay on its own endpoint: behind another URL the server decides the tool names, and what a model the catalogue does not name reads. `supports_custom_temperature=True` sends a temperature to a server that honours it.
+`OpenAI` on that URL sends no reasoning, and has no setting for it. Kimi's own rules stay on its own endpoint: behind another URL the server decides the tool names, and what a model the catalogue does not name reads. `supports_custom_temperature=True` sends a temperature to a server that honours it.
 
 ## What goes back
 
 A tool round of a turn, with this provider and with a generic one:
 
 ```python
-# KimiAIProvider
+# Kimi
 {"role": "assistant", "content": "Looking.", "reasoning_content": "Why.", "tool_calls": [...]}
-# OpenAIAIProvider
+# OpenAI
 {"role": "assistant", "content": "Looking.", "tool_calls": [...]}
 ```
 

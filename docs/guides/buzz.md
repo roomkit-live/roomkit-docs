@@ -12,14 +12,16 @@ the conversation to a room.
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.2.0"
+pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
 For a new key that still needs an invite, install `roomkit[buzz]` for the
 [`buzzkit` client](https://pypi.org/project/buzzkit/). Voice huddles also use
-that extra. Existing integrations that access `BuzzRelaySource.client` can
-keep the SDK pair. The native relay exposes no BuzzKit client. Send messages
-and reactions through its paired `Buzz` provider.
+that extra. On the RoomKit development branch, the SDK imports
+`BuzzRelaySource` and `BuzzProvider` resolve to the native `BuzzRelay`
+and `Buzz` classes. Replace any access to `BuzzRelaySource.client` with
+messages and reactions sent through the paired provider. Your existing
+`BuzzConfig` and agent key still work.
 
 ## Join the community
 
@@ -126,8 +128,7 @@ A malformed response can raise `ValueError`, and a provider failure can raise
 `roomkit.providers.ai.ProviderError`. Handle each delivery independently so
 that a failed reaction still allows a threaded reply. Avoid logging the
 response body or exception details, which can contain message data.
-The 0.2.0 provider can log an HTTP error body at WARNING before returning
-a failed result. Both examples set `roomkit.providers.buzz` to ERROR or
+To avoid logging HTTP error bodies, both examples set `roomkit.providers.buzz` to ERROR or
 higher while running, report delivery failures without the response and
 restore the previous level on exit.
 
@@ -164,7 +165,7 @@ Two pieces bridge huddles to RoomKit's realtime voice stack:
 
 ```python
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.buzz import BuzzConfig
+from roomkit_providers.buzz.relay import BuzzConfig
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.backends import BuzzHuddleBackend, BuzzHuddleWatcher
 
@@ -300,8 +301,7 @@ said. A proxy the source cannot use (named by the proxy environment variables),
 a relay URL it refuses and a redirect it will not follow are named in its error
 without the user and password written before their host, and `repr(BuzzConfig)`
 shows the relay URL the same way. Avoid logging relay URLs with credentials.
-If you use the SDK's `BuzzRelaySource` with BuzzKit, keep the Python
-`websockets` logger above DEBUG to avoid logging the opening request.
+
 `BuzzConfig.leave_on_stop`
 opts into a NIP-29 leave (kind 9022) when the source stops — leave it off for private
 channels, where an admin granted the membership and self-join cannot get it
@@ -326,7 +326,7 @@ BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
 BUZZ_PRIVATE_KEY=nsec1... \
 BUZZ_AUTH_TAG='["auth","<owner-pubkey>","","<sig>"]' \
 BUZZ_CHANNEL_ID='<channel-uuid>' \
-uv run --locked --extra buzz python -m messaging.buzz_agent
+uv run --locked --extra providers python -m messaging.buzz_agent
 ```
 
 [`roomkit-examples/python/messaging/buzz_bot.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/messaging/buzz_bot.py)
@@ -336,7 +336,7 @@ is the minimal end-to-end echo bot:
 BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
 BUZZ_PRIVATE_KEY=nsec1... \
 BUZZ_CHANNEL_ID='<channel-uuid>' \
-uv run --locked --extra buzz python -m messaging.buzz_bot
+uv run --locked --extra providers python -m messaging.buzz_bot
 ```
 
 And [`roomkit-examples/python/voice/assistants/buzz_voice_agent.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/buzz_voice_agent.py)

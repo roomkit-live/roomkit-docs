@@ -153,20 +153,23 @@ Each channel has a unique ID and can be attached to rooms independently.
   RoomKit. Attach it with `kit.attach_source(channel_id, source)`.
 
 For **bidirectional** traffic over one connection, the channel's provider sends
-through the source. WhatsApp Personal works this way:
+through the source. For WhatsApp Personal, [link a test device](api/providers-whatsapp.md)
+first, then attach it to an open kit.
 
 ```python
-from roomkit import RoomKit, WhatsAppPersonalChannel
-from roomkit.providers.whatsapp import WhatsAppPersonalProvider
-from roomkit.sources import WhatsAppPersonalSourceProvider
+from pathlib import Path
 
-kit = RoomKit()
+from roomkit_providers.whatsapp.personal import (
+    WhatsAppDevice,
+    WhatsAppPersonalProvider,
+    WhatsAppPersonalSourceProvider,
+)
 
-source = WhatsAppPersonalSourceProvider(db="wa-session.db", channel_id="wa-personal")
-provider = WhatsAppPersonalProvider(source)  # outbound goes through the source's session
-
-kit.register_channel(WhatsAppPersonalChannel("wa-personal", provider=provider))
-await kit.attach_source("wa-personal", source, auto_restart=True)
+device = WhatsAppDevice(Path.home() / ".roomkit" / "whatsapp")
+source = WhatsAppPersonalSourceProvider(device, "wa-personal", live_only=True)
+provider = WhatsAppPersonalProvider(source)
+kit.register_channel(provider.channel())
+await kit.attach_source(source.channel_id, source)
 ```
 
 See [Sources](api/sources.md#bidirectional-pattern-source-provider) for the
@@ -251,10 +254,11 @@ RoomKit uses a **pluggable store** abstraction. The default `InMemoryStore` is
 ephemeral. For persistent deployments, RoomKit ships two backends:
 
 ```python
-from roomkit import RoomKit, SQLiteStore
-from roomkit.store import PostgresAdvisoryLockManager, PostgresStore
+from roomkit import RoomKit
+from roomkit_providers.store import SQLiteStore
+from roomkit_providers.store import PostgresAdvisoryLockManager, PostgresStore
 
-# Embedded persistence for one process, no optional dependency.
+# Embedded persistence for one process.
 embedded = RoomKit(store=SQLiteStore("roomkit.db"))
 
 # Shared persistence for horizontally scaled workers.
@@ -276,7 +280,7 @@ Yes, with the right store backend. For multi-instance deployments:
 
 1. Share one `PostgresStore`, with `PostgresAdvisoryLockManager` (below)
 2. Share ephemeral events (typing, presence) through `RedisRealtimeBackend`
-   from `roomkit.realtime` (`roomkit[redis]`)
+   from `roomkit_providers.realtime` (`roomkit-providers>=0.7.0`)
 3. Coordinate source connections yourself (one instance per source)
 
 ### How do I handle provider rate limits?
@@ -312,7 +316,7 @@ manager for exactly this — pair it with `PostgresStore`:
 
 ```python
 from roomkit import RoomKit
-from roomkit.store import PostgresStore, PostgresAdvisoryLockManager
+from roomkit_providers.store import PostgresStore, PostgresAdvisoryLockManager
 
 store = PostgresStore(dsn="postgresql://user:pass@db/roomkit")
 await store.init()
@@ -338,14 +342,17 @@ bumps the room counters in a single transaction, backed by a
 `UNIQUE(room_id, index)` constraint — so a misconfigured lock surfaces as a loud
 constraint error, never silent corruption.
 
-To back the lock with another system (Redis, etcd, …), implement
-`RoomLockManager` yourself — but keep the same guarantees: a **stable** key, and
-lock/unlock on the **same** connection.
+To use another backend, implement `RoomLockManager`. Use a stable key
+and release the lock on the same connection that acquired it. Pass the
+backend's context manager to `track_host_room_lock` before entering it.
+A call into RoomKit for the same room and manager can then reuse the
+lock without waiting for itself.
 
 ```python
 from contextlib import asynccontextmanager
 
-from roomkit import RoomLockManager
+from roomkit import RoomLockManager, track_host_room_lock
+
 
 class RedisLockManager(RoomLockManager):
     def __init__(self, redis_client):
@@ -353,9 +360,14 @@ class RedisLockManager(RoomLockManager):
 
     @asynccontextmanager
     async def locked(self, room_id: str):
-        async with self._redis.lock(f"roomkit:room:{room_id}", timeout=30):
+        acquire = self._redis.lock(f"roomkit:room:{room_id}", timeout=30)
+        async with track_host_room_lock(self, room_id, acquire):
             yield
 ```
+
+A child task can reuse the lock only while the outer block is active.
+The provider still handles cancellation, release and any renewal needed
+to keep the lock valid for the entire operation.
 
 A release that fails (the Redis lock above expired, its connection dropped)
 undoes nothing the locked section did: an event it committed stays committed

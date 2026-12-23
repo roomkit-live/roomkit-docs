@@ -149,7 +149,7 @@ Pair a `PostgresStore` with a `PostgresAdvisoryLockManager`:
 from __future__ import annotations
 
 from roomkit import RoomKit
-from roomkit.store import PostgresAdvisoryLockManager, PostgresStore
+from roomkit_providers.store import PostgresAdvisoryLockManager, PostgresStore
 
 store = PostgresStore(dsn="postgresql://user:pass@db/roomkit")
 await store.init()
@@ -254,8 +254,9 @@ never sees the other's events:
 
 ```python
 from roomkit import RoomKit
-from roomkit.orchestration import RedisStatusBackend, StatusBus
-from roomkit.realtime import RedisRealtimeBackend
+from roomkit.orchestration import StatusBus
+from roomkit_providers.orchestration import RedisStatusBackend
+from roomkit_providers.realtime import RedisRealtimeBackend
 
 kit = RoomKit(
     store=store,
@@ -265,7 +266,7 @@ kit = RoomKit(
 )
 ```
 
-Both require `pip install roomkit[redis]`. For persistent cross-worker
+Both require `pip install 'roomkit-providers>=0.7.0'`. For persistent cross-worker
 *delivery* (queued outbound messages surviving restarts), see the separate
 [`RedisDeliveryBackend`](delivery.md#redis-backend).
 

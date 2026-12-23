@@ -1,13 +1,12 @@
 # HTTP Providers
 
-Install `roomkit-providers>=0.2.0` for outbound delivery and inbound parsing.
+Install `roomkit-providers>=0.6.0` for outbound delivery and inbound parsing.
 The SDK still supplies the channel, `HTTPProvider` and `MockHTTPProvider`.
-Existing imports from `roomkit.providers.http` remain available.
+The legacy client and parser imports now warn about their future removal.
 
 ```python
 from roomkit import HTTPChannel
-from roomkit.providers.http import parse_http_webhook
-from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
 
 config = HTTPProviderConfig(webhook_url="https://api.example.com/messages")
 http = HTTPChannel("webhook", provider=WebhookHTTP(config))
@@ -16,22 +15,22 @@ http = HTTPChannel("webhook", provider=WebhookHTTP(config))
 Attach the channel with `metadata={"recipient_id": "user-123"}`. Authenticate
 incoming requests in your application before calling
 `parse_http_webhook(payload, channel_id="webhook")`. The parser does not
-authenticate the sender. Use the SDK reader with the 0.2.0 wheel to keep
-large integers exact in metadata and the original request. Recreate the
+authenticate the sender. The native reader preserves large integer identifiers
+in metadata and the original request. Recreate the
 provider after changing its endpoint or credentials.
 
 The configuration rejects private, loopback, link-local, reserved and
 multicast addresses. DNS can change after validation. To check the address
-at connection time, keep the SDK adapter and supply your own
+at connection time, pass the native client a trusted
 `httpx2.AsyncBaseTransport`. This also works with `httpx2.MockTransport`
-in tests. Every POST then goes through that transport. A transport built
+in tests. All requests use this transport and redirects are disabled. A transport built
 on `httpx` raises `TypeError`.
 
 ```python
-from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP
 
 config = HTTPProviderConfig(webhook_url="https://api.example.com/messages")
-provider = WebhookHTTPProvider(config, transport=my_transport)
+provider = WebhookHTTP(config, transport=my_transport)
 ```
 
 ::: roomkit.providers.http.HTTPProvider

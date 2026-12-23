@@ -23,9 +23,8 @@ pip install roomkit
 # Local webcam capture
 pip install roomkit[local-video]    # opencv-python-headless
 
-# Vision providers (pick one)
-pip install roomkit[gemini]         # Gemini 3.8 Flash (recommended)
-pip install roomkit[openai]         # OpenAI GPT-6.2 Sol / Ollama / vLLM
+# Gemini, OpenAI and compatible vision endpoints
+pip install "roomkit-providers>=0.6.0"
 ```
 
 ## Quick Start
@@ -33,7 +32,7 @@ pip install roomkit[openai]         # OpenAI GPT-6.2 Sol / Ollama / vLLM
 ```python
 import asyncio
 from roomkit import RoomKit, VideoChannel, AIChannel, ChannelCategory
-from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 from roomkit.providers.ai import MockAIProvider
 from roomkit.video.backends import LocalVideoBackend
 
@@ -42,7 +41,7 @@ async def main():
 
     # Video: webcam + Gemini vision
     backend = LocalVideoBackend(device=0, fps=15)
-    vision = GeminiVisionProvider(GeminiVisionConfig(api_key="AIza..."))
+    vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
     video = VideoChannel("video", backend=backend, vision=vision)
     kit.register_channel(video)
 
@@ -92,20 +91,27 @@ backend = LocalVideoBackend(
 
 ### VisionProvider
 
+The native clients take a RoomKit `VideoFrame` and encode raw pixels as JPEG
+in Rust. Both accept a trusted `httpx2` transport and a
+response schema. Call `await vision.close()` when you finish. For Gemini,
+supply JSON-compatible values in `extra_config`. On the SDK's main branch,
+the original `OpenAIVisionProvider` and `GeminiVisionProvider` constructors
+delegate to the same clients.
+
 Analyzes video frames and returns structured descriptions. Three implementations:
 
 | Provider | Backend | Install |
 |----------|---------|---------|
-| `GeminiVisionProvider` | Google Gemini 3.8 Flash | `roomkit[gemini]` |
-| `OpenAIVisionProvider` | OpenAI, Ollama, vLLM | `roomkit[openai]` |
+| `GeminiVision` | Google Gemini 3.8 Flash | `roomkit-providers>=0.6.0` |
+| `OpenAIVision` | OpenAI, Ollama, vLLM | `roomkit-providers>=0.6.0` |
 | `MockVisionProvider` | Unit tests | Built-in |
 
 #### Gemini (recommended for speed)
 
 ```python
-from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 
-vision = GeminiVisionProvider(GeminiVisionConfig(
+vision = GeminiVision(GeminiVisionConfig(
     api_key="AIza...",
     model="gemini-3.8-flash",
 ))
@@ -114,9 +120,9 @@ vision = GeminiVisionProvider(GeminiVisionConfig(
 #### Ollama (local, free)
 
 ```python
-from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
-vision = OpenAIVisionProvider(OpenAIVisionConfig(
+vision = OpenAIVision(OpenAIVisionConfig(
     base_url="http://localhost:11434/v1",
     model="qwen3-vl:8b",
     api_key="ollama",
@@ -126,9 +132,9 @@ vision = OpenAIVisionProvider(OpenAIVisionConfig(
 #### OpenAI
 
 ```python
-from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
-vision = OpenAIVisionProvider(OpenAIVisionConfig(
+vision = OpenAIVision(OpenAIVisionConfig(
     api_key="sk-...",
     base_url="https://api.openai.com/v1",
     model="gpt-6.2-sol",

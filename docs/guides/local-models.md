@@ -18,7 +18,7 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
 )
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 stt = SherpaOnnxSTTProvider(SherpaOnnxSTTConfig.from_local_model("zipformer-en-2023-06-26"))
@@ -35,6 +35,10 @@ The complete agent, with a local LLM through llama.cpp and RNNoise, is
 [`roomkit-examples/python/voice/assistants/voice_local_offline.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/assistants/voice_local_offline.py).
 
 ## The models
+
+The Piper Amy and Siwis entries below are legacy exports. They use the
+eSpeak frontend removed in Sherpa 2. For a local voice alongside the new
+recognizer, see [Phonon setup](migrating-providers.md#local-speech-output-with-sherpa-stt).
 
 | Name | Config | Download | What it is |
 |---|---|---|---|

@@ -175,7 +175,7 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADConfig,
     SherpaOnnxVADProvider,
 )
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import NeuTTSConfig, NeuTTSProvider, NeuTTSVoiceConfig
 
 # VAD

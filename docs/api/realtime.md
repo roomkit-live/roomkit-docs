@@ -169,12 +169,12 @@ async def websocket_endpoint(ws: WebSocket, room_id: str, user_id: str):
 ## Distributed Backends
 
 By default, RoomKit uses `InMemoryRealtime` which works for single-process
-deployments. For distributed systems, `RedisRealtimeBackend` ships with the
-library (requires `pip install roomkit[redis]`):
+deployments. For distributed systems, `RedisRealtimeBackend` ships with
+RoomKit Providers (requires `pip install 'roomkit-providers>=0.7.0'`):
 
 ```python
 from roomkit import RoomKit
-from roomkit.realtime import RedisRealtimeBackend
+from roomkit_providers.realtime import RedisRealtimeBackend
 
 kit = RoomKit(realtime=RedisRealtimeBackend("redis://localhost:6379"))
 ```
@@ -197,4 +197,4 @@ transport (NATS, ...), implement the `RealtimeBackend` ABC below.
 
 ::: roomkit.realtime.InMemoryRealtime
 
-::: roomkit.realtime.RedisRealtimeBackend
+::: roomkit_providers.realtime.RedisRealtimeBackend

@@ -23,9 +23,8 @@ Screen (mss)
 # Screen capture (always needed)
 pip install roomkit[screen-capture]    # mss
 
-# Vision providers (pick one)
-pip install roomkit[gemini]            # Gemini (recommended)
-pip install roomkit[openai]            # OpenAI GPT-6.2 Sol / Ollama / vLLM
+# Gemini, OpenAI and compatible vision endpoints
+pip install "roomkit-providers>=0.6.0"
 ```
 
 ## Quick Start
@@ -33,7 +32,7 @@ pip install roomkit[openai]            # OpenAI GPT-6.2 Sol / Ollama / vLLM
 ```python
 import asyncio
 from roomkit import RoomKit, VideoChannel, AIChannel, ChannelCategory
-from roomkit.video.vision import GeminiVisionConfig, GeminiVisionProvider
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 from roomkit.providers.ai import MockAIProvider
 from roomkit.video.backends import ScreenCaptureBackend
 
@@ -44,7 +43,7 @@ async def main():
     backend = ScreenCaptureBackend(monitor=1, fps=2, scale=0.5)
 
     # Vision AI
-    vision = GeminiVisionProvider(GeminiVisionConfig(api_key="AIza..."))
+    vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
 
     # Video channel with 5-second analysis interval
     video = VideoChannel("video", backend=backend, vision=vision, vision_interval_ms=5000)
@@ -157,10 +156,10 @@ The diff check samples a sparse subset of pixels (every 300th byte) for O(1) com
 Wire the screen capture to a `VisionProvider` for AI-powered screen understanding:
 
 ```python
-from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
 # Ollama with a vision model
-vision = OpenAIVisionProvider(OpenAIVisionConfig(
+vision = OpenAIVision(OpenAIVisionConfig(
     base_url="http://localhost:11434/v1",
     model="qwen3-vl:8b",
     api_key="ollama",

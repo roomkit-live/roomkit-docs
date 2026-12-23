@@ -57,7 +57,7 @@ await kit.attach_channel("planning", "teams-main", group=True)
 
 ### Stamping `sender_name`
 
-Two built-in ingress paths already write it: the Teams webhook parser (`parse_teams_webhook`, `parse_teams_activity` and `parse_teams_reactions`) and the WhatsApp Personal (neonize) source. A host feeding `process_inbound` itself passes the name on the message:
+The Teams webhook parsers (`parse_teams_webhook`, `parse_teams_activity` and `parse_teams_reactions`) write this field. The linked WhatsApp Personal source supplies `push_name` as unverified display metadata. A host feeding `process_inbound` itself passes the name on the message:
 
 ```python
 from roomkit import InboundMessage, TextContent

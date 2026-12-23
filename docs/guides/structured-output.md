@@ -224,7 +224,7 @@ A channel default outside the portable subset fails when the channel is built.
 A `VisionProvider` answers a frame in a schema the same way:
 `analyze_frame(frame, prompt=..., response_schema=SCHEMA)` returns a
 `VisionResult` whose `description` is the JSON document, checked before it is
-returned. `GeminiVisionProvider` and `OpenAIVisionProvider` support it
+returned. `GeminiVision` and `OpenAIVision` support it
 (`OpenAIVisionConfig(supports_response_schema=False)` for a server that does
 not); `vision.supports_response_schema` says which do. The screen input tools'
 `click_element` uses it to locate an element.
