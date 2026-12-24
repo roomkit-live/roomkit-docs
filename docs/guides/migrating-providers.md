@@ -42,6 +42,11 @@ old backbone, codec, device and pre-buffer settings. Use a local Mini
 voice directory in place of `NeuTTSVoiceConfig`. Qwen3 and Vui retain
 their optional Python engines and voice settings. Vui needs Python 3.12.
 
+Install the `neutts` and `qwen-tts` extras in separate environments.
+NeuTTS Mini requires `huggingface-hub>=1`. The version of Transformers
+pinned by Qwen3-TTS requires `huggingface-hub<1`. When switching between
+examples, select just one of these extras per `uv run` command.
+
 ## Remote speech synthesis
 
 Install `roomkit-providers>=0.13.0`. The configuration and provider names
