@@ -52,6 +52,7 @@ module and pass settings by name.
 | --- | --- |
 | Azure Speech | `roomkit_providers.tts.azure_speech` |
 | ElevenLabs | `roomkit_providers.tts.elevenlabs` |
+| Fish Audio | `roomkit_providers.tts.fish_audio` |
 | Gradium | `roomkit_providers.tts.gradium` |
 | Fluxions | `roomkit_providers.tts.fluxions` |
 | Grok | `roomkit_providers.tts.grok` |

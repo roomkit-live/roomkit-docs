@@ -2051,7 +2051,7 @@ from __future__ import annotations
 
 import os
 
-from roomkit.voice.tts import FishAudioTTSConfig, FishAudioTTSProvider
+from roomkit_providers.tts.fish_audio import FishAudioTTSConfig, FishAudioTTSProvider
 
 tts = FishAudioTTSProvider(
     FishAudioTTSConfig(
@@ -2079,8 +2079,7 @@ async for chunk in tts.synthesize_stream(
 | `base_url` / `ws_url` | Fish's | The REST API and the streaming-input socket (https/wss; plain on loopback only) |
 | `timeout` / `connect_timeout` | `60.0` / `5.0` | Read and connect budgets, in seconds |
 
-Install with `pip install roomkit[fish-audio]` (`websockets`, `msgpack`; no
-Fish SDK; its REST calls run on httpx2, in the core).
+Install with `pip install "roomkit-providers>=0.13.0"`. Rust handles both the HTTP and WebSocket transports.
 
 **An unknown model name is refused**: the API renders any name it does not
 know with `s2.1-pro`, bills it so and says nothing (measured by the balance).
@@ -2133,7 +2132,7 @@ waits for about 300 characters or the end, and a flush after every token
 breaks the words apart. No keep-alive is needed: a socket idle for 130 s still
 answered. Over the account's concurrency limit (5 sessions on the starter
 tier) Fish closes the extra socket when its text arrives, with no message;
-the provider raises `FishAudioTTSError`.
+the provider raises `ProviderError`.
 
 ### Dialogue
 
@@ -2165,7 +2164,7 @@ pick voices you have the right to use.
 - An account without API credit is refused with 402 (`insufficient_balance`):
   API credit is bought apart from the platform's.
 - No conversation context: each render stands on its own.
-- A refused render raises `FishAudioTTSError`, with `status_code` and
+- A refused render raises `ProviderError`, with `status_code` and
   `retryable` (true for 429 and 5xx).
 
 **Output**: mono 16-bit PCM at `sample_rate`. `roomkit-examples/python/voice/tts/voice_fish_audio.py`
