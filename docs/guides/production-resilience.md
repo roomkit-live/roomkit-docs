@@ -174,9 +174,9 @@ Outside `roomkit.providers`, the same pair sits on `GrokTTSConfig`,
 - `SSESource.timeout` bounds write and pool only. Its read side is left
   unbounded on purpose, so the stream survives idle periods between events;
   `connect_timeout` is what gives up on a dead host.
-- Gemini speech synthesis passes its httpx2 client to google-genai.
-  The client preserves separate connect and read timeouts. Its request
-  hook restores the default budget when the SDK sets `timeout=None`.
+- Native Gemini synthesis and voice management default to a 5-second
+  connection timeout and 120 seconds for reads. Set `connect_timeout` and
+  `timeout` independently on the corresponding configuration.
 - Native Gemini recording recognition uses `connect_timeout` (5 seconds)
   for connections and `timeout` (600 seconds) for each HTTP request,
   including uploads. Temporary file cleanup has a 10-second budget.

@@ -381,18 +381,18 @@ streaming lines, per-speaker tracks and timed words.
 
 ### Gemini TTS (Google)
 
-::: roomkit.voice.tts.GeminiTTSProvider
+::: roomkit_providers.tts.gemini.GeminiTTSProvider
 
-::: roomkit.voice.tts.GeminiTTSConfig
+::: roomkit_providers.tts.gemini.GeminiTTSConfig
 
-::: roomkit.voice.tts.GeminiVoiceLibrary
+::: roomkit_providers.tts.gemini_library.GeminiVoiceLibrary
 
-::: roomkit.voice.tts.GeminiVoiceLibraryConfig
+::: roomkit_providers.tts.gemini_library.GeminiVoiceLibraryConfig
 
 #### Usage
 
 ```python
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 tts = GeminiTTSProvider(GeminiTTSConfig(
     api_key="your-gemini-api-key",

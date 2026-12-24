@@ -1487,7 +1487,7 @@ is for. 30 prebuilt voices and more than 70 documented languages.
 ```python
 from __future__ import annotations
 
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 tts = GeminiTTSProvider(
     config=GeminiTTSConfig(
@@ -1500,9 +1500,9 @@ tts = GeminiTTSProvider(
 )
 ```
 
-Install with `pip install roomkit[gemini]` — the same extra the Gemini AI
-provider and Gemini Live use. It requires `google-genai>=3.2`; the 3.8
-`speech_metadata` annotation it reads came with 2.25.0.
+Install with `pip install "roomkit-providers>=0.13.0"`. The native speech
+client and voice library call the Developer API directly. For a Gemini
+Live session, install `roomkit[realtime-gemini]` separately.
 
 ### Latency: not a conversational TTS
 
@@ -1620,7 +1620,7 @@ alternating speakers. See `roomkit-examples/python/voice/tts/gemini_tts_voices.p
   days, which Google keeps nothing addressable for.
 
 ```python
-from roomkit.voice.tts import GeminiVoiceLibrary, GeminiVoiceLibraryConfig
+from roomkit_providers.tts.gemini_library import GeminiVoiceLibrary, GeminiVoiceLibraryConfig
 
 library = GeminiVoiceLibrary(GeminiVoiceLibraryConfig(api_key="..."))
 narrator = await library.design_voice("Une narratrice québécoise chaleureuse", name="Narratrice")
