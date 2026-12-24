@@ -4167,7 +4167,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | [`GradiumTTSProvider`](guides/gradium-dialogue.md) | Single-voice synthesis and streamed dialogues with two or three speakers, timed words and optional separate tracks | `roomkit[gradium]` |
 | `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `roomkit-providers>=0.13.0` |
 | `GeminiTTSProvider` | Generative speech on `gemini-3.8-flash-tts` by default, natural-language style direction, inline audio tags, 30 voices, 80+ languages. About a second to first audio — for prompts and messages, not live turn-taking | `roomkit[gemini]` |
-| `SherpaOnnxTTSProvider` | Local VITS/Piper and Kokoro (`model_type="kokoro"`: 54 voices in nine languages, `lang` for espeak-ng), CPU or CUDA, streaming at the model's rate, multi-speaker. See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxttsprovider) | `roomkit[sherpa-onnx]` |
+| `SherpaOnnxTTSProvider` | Local VITS/Piper and Kokoro (`model_type="kokoro"`: 54 voices in nine languages, `lang` for espeak-ng), CPU or CUDA, streaming at the model's rate, multi-speaker. See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxttsprovider) | `roomkit-providers[sherpa-onnx]` |
 | [`NeuTTSProvider`](guides/neutts.md) | Mini 1 with local weights and voices | `roomkit-providers[neutts]` |
 | `Qwen3TTSProvider` | Optional Python engine with reference audio | `roomkit-providers[qwen-tts]` |
 | `VuiTTSProvider` | Vui Nano on a local CUDA GPU: replies generated inside the dialogue (`TTSContextLevel.AUDIO`), the user's voice included, cut to what was heard after a barge-in; preset or cloned voices; English | `roomkit-providers[vui]` (Python 3.12) |
@@ -4180,7 +4180,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | `MockTTSProvider` | Simulated audio content | None |
 | `RimeTTSProvider` | Coda and Mist v3, streamed text input and PCM16 output at 8/16/24/48 kHz, independent synthesis contexts, live voice catalog; complete synthesis returns WAV. See the [Rime guide](guides/rime.md) | `roomkit-providers>=0.13.0` |
 
-**Denoisers:** WebRTC NS, RNNoise, ai|coustics, sherpa-onnx GTCRN and DPDFNet (streaming, 16/48 kHz). See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxdenoiserprovider). RNNoise uses the system `librnnoise`, else the copy `pip install roomkit[rnnoise]` installs (Linux, macOS, Windows).
+**Denoisers:** WebRTC NS, RNNoise, ai|coustics, sherpa-onnx GTCRN and DPDFNet (streaming, 16/48 kHz). See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxdenoiserprovider). RNNoise uses the system `librnnoise`, else the copy `pip install "roomkit-providers[rnnoise]>=0.14.0"` installs (Linux, macOS, Windows).
 
 [Local playback suppression](guides/audio-pipeline-stages.md#suppressing-local-playback)
 uses a host-supplied stereo reference to reduce loudspeaker music. Speech

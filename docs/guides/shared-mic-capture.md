@@ -167,7 +167,7 @@ failed. `pre_roll_ms` (500 by default) is the audio kept before the phrase.
 train and no voice to record:
 
 ```bash
-pip install roomkit[sherpa-onnx]
+pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
 python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
 ```
 

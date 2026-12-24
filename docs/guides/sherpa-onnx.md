@@ -1,11 +1,11 @@
 # sherpa-onnx Providers
 
-For speech recognition, install the native provider and the optional
-CPU runtime. Other local stages such as VAD and synthesis use the
-`roomkit[sherpa-onnx]` extra. Keep both on sherpa-onnx 2.0.4.
+For speech recognition or synthesis alone, install the `sherpa-onnx` extra.
+For VAD or denoising, install `sherpa-pipeline`. It includes the Python API
+and the same Sherpa 2.0.4 CPU runtime used by the speech providers.
 
 ```bash
-python -m pip install "roomkit-providers[sherpa-onnx]>=0.11.0"
+python -m pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
 ```
 
 The models below can be downloaded by name instead of by hand, pinned to their
@@ -111,13 +111,9 @@ Set `provider="cuda"` in the configuration of each stage that should use the GPU
 ### Example
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxDenoiserConfig,
-    SherpaOnnxDenoiserProvider,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.denoiser import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
@@ -161,11 +157,8 @@ Unlike `RNNoiseDenoiserProvider` (which requires `librnnoise` installed via apt/
 ### Quick start
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxDenoiserConfig,
-    SherpaOnnxDenoiserProvider,
-)
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.denoiser import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
 
 denoiser = SherpaOnnxDenoiserProvider(
     SherpaOnnxDenoiserConfig(model="path/to/gtcrn_simple.onnx")
@@ -270,7 +263,7 @@ The denoiser is created lazily on the first call to `process()`, not at construc
 imported:
 
 ```python
-from roomkit.voice.pipeline import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+from roomkit_providers.pipeline.denoiser import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
 
 denoiser = SherpaOnnxDenoiserProvider(
     SherpaOnnxDenoiserConfig(model="gtcrn_simple.onnx")
@@ -280,13 +273,9 @@ denoiser = SherpaOnnxDenoiserProvider(
 ### Denoiser + VAD together
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxDenoiserConfig,
-    SherpaOnnxDenoiserProvider,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.denoiser import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
 denoiser = SherpaOnnxDenoiserProvider(
     SherpaOnnxDenoiserConfig(model="gtcrn_simple.onnx")
@@ -309,11 +298,8 @@ Unlike `EnergyVADProvider` (simple RMS thresholding), the neural VAD can disting
 ### Quick start
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
 vad = SherpaOnnxVADProvider(
     SherpaOnnxVADConfig(
@@ -399,7 +385,7 @@ from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 
 vad_model = os.environ.get("VAD_MODEL", "")
 if vad_model:
-    from roomkit.voice.pipeline import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+    from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
     vad = SherpaOnnxVADProvider(
         SherpaOnnxVADConfig(
@@ -420,7 +406,7 @@ config = AudioPipelineConfig(vad=vad)
 imported:
 
 ```python
-from roomkit.voice.pipeline import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
 vad = SherpaOnnxVADProvider(SherpaOnnxVADConfig(model="ten-vad.onnx"))
 ```
@@ -628,11 +614,8 @@ The `model_type="nemo_transducer"` tells sherpa-onnx how to handle the NeMo mode
 ```python
 from roomkit import VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 vad = SherpaOnnxVADProvider(

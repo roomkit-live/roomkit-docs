@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.13.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.14.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,55 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Audio pipeline
+
+The SDK keeps `AudioPipelineConfig`, the stage interfaces, energy VAD,
+simple gain control and the mocks. Move each external stage and its
+configuration together. The old public imports issue a `FutureWarning`
+on the development branch and will be removed in a future release.
+
+Before, an application could import TEN-VAD directly from the SDK.
+
+```python
+from roomkit.voice.pipeline import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+```
+
+Now install the pipeline extra. The model names and options are unchanged.
+This example also enables the optional native gain controller. Omit
+`agc=` to keep the previous input level.
+
+```bash
+python -m pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
+python -m roomkit.local_models download ten-vad
+```
+
+```python
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.agc import WebRTCAGCProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+
+pipeline = AudioPipelineConfig(
+    agc=WebRTCAGCProvider(),
+    vad=SherpaOnnxVADProvider(SherpaOnnxVADConfig.from_local_model("ten-vad")),
+)
+```
+
+| Stage | Import from | Optional dependency |
+| --- | --- | --- |
+| `WebRTCAGCProvider` | `roomkit_providers.pipeline.agc` | Included in the wheel |
+| `WebRTCAECProvider` | `roomkit_providers.pipeline.aec` | `webrtc-aec` |
+| `SpeexAECProvider` | `roomkit_providers.pipeline.aec` | System `libspeexdsp` |
+| `WebRTCNoiseSuppressorProvider` | `roomkit_providers.pipeline.denoiser` | `webrtc-aec` |
+| `RNNoiseDenoiserProvider` | `roomkit_providers.pipeline.denoiser` | System `librnnoise` or `rnnoise` |
+| `AICousticsDenoiserProvider` | `roomkit_providers.pipeline.denoiser` | `aicoustics` |
+| `SherpaOnnxDenoiserProvider` | `roomkit_providers.pipeline.denoiser` | `sherpa-pipeline` |
+| `SherpaOnnxVADProvider` | `roomkit_providers.pipeline.vad` | `sherpa-pipeline` |
+| `SmartTurnDetector` | `roomkit_providers.pipeline.turn` | `smart-turn` |
+
+The `sherpa-onnx` extra for STT and TTS installs the native runtime alone.
+The `sherpa-pipeline` extra includes the Python API the VAD and denoiser
+need. For details, see [Audio pipeline stages](audio-pipeline-stages.md).
 
 ## Local speech synthesis
 

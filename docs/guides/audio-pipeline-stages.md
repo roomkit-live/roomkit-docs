@@ -209,7 +209,7 @@ What redaction covers, and what it deliberately does not:
 Removes speaker audio echoing back through the microphone. Essential for speakerphone and speaker+mic setups.
 
 ```python
-from roomkit.voice.pipeline.aec import SpeexAECProvider, WebRTCAECProvider
+from roomkit_providers.pipeline.aec import SpeexAECProvider, WebRTCAECProvider
 
 speex_aec = SpeexAECProvider(
     sample_rate=16000,
@@ -343,15 +343,24 @@ Each processed frame includes `metadata.gain_applied_db`. Provider-specific
 
 ---
 
+WebRTC AGC2 runs in the Rust extension and accepts aligned mono or stereo
+PCM16 at 8, 16, 32, 44.1 or 48 kHz. The pipeline skips this stage when the
+backend advertises `NATIVE_AGC`. Leave `enable_agc` off when you also use a
+WebRTC echo canceller with this standalone gain stage.
+
+```python
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.agc import WebRTCAGCProvider
+
+pipeline = AudioPipelineConfig(agc=WebRTCAGCProvider())
+```
+
 ## Stage: Denoiser
 
 Reduces background noise (fans, traffic, keyboard clicks).
 
 ```python
-from roomkit.voice.pipeline.denoiser import (
-    RNNoiseDenoiserProvider,
-    WebRTCNoiseSuppressorProvider,
-)
+from roomkit_providers.pipeline.denoiser import RNNoiseDenoiserProvider, WebRTCNoiseSuppressorProvider
 
 webrtc_ns = WebRTCNoiseSuppressorProvider(sample_rate=24000)
 rnnoise = RNNoiseDenoiserProvider(sample_rate=24000)
@@ -361,7 +370,7 @@ rnnoise = RNNoiseDenoiserProvider(sample_rate=24000)
 |----------|---------|-------|
 | `WebRTCNoiseSuppressorProvider` | aec-audio-processing (pip) | Continuous WebRTC NS; 10 ms internal frames |
 | `PlaybackDenoiserProvider` | NumPy (`roomkit[local-audio]`) | Time-paired stereo playback and mono capture at 16 kHz |
-| `RNNoiseDenoiserProvider` | librnnoise (system, or `roomkit[rnnoise]`) | Mono PCM16 at 16, 24, or 48 kHz |
+| `RNNoiseDenoiserProvider` | librnnoise (system, or `roomkit-providers[rnnoise]`) | Mono PCM16 at 16, 24, or 48 kHz |
 | `SherpaOnnxDenoiserProvider` | sherpa-onnx (pip) | ONNX models, configurable context and silence threshold |
 | `AICousticsDenoiserProvider` | aic-sdk (pip) | Quail neural enhancement, Voice Focus, ~2 ms/frame |
 
@@ -448,7 +457,8 @@ Detects speech start and end. This is the most critical pipeline stage — it dr
 
 ```python
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider, VADConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit.voice.pipeline.vad import VADConfig
 
 vad = SherpaOnnxVADProvider(SherpaOnnxVADConfig(model="ten-vad.onnx"))
 
@@ -746,9 +756,10 @@ from __future__ import annotations
 from roomkit.channels import VoiceChannel
 from roomkit.voice import InterruptionConfig, InterruptionStrategy
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.pipeline.aec import SpeexAECProvider
-from roomkit.voice.pipeline.denoiser import RNNoiseDenoiserProvider
-from roomkit.voice.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider, VADConfig
+from roomkit_providers.pipeline.aec import SpeexAECProvider
+from roomkit_providers.pipeline.denoiser import RNNoiseDenoiserProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit.voice.pipeline.vad import VADConfig
 
 # Configure stages
 vad = SherpaOnnxVADProvider(SherpaOnnxVADConfig(model="ten-vad.onnx"))

@@ -248,7 +248,7 @@ When avatar audio plays through the caller's speaker and feeds back into their m
 
 ```python
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.pipeline.aec import WebRTCAECProvider
+from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
 av = AudioVideoChannel(
     "voice",

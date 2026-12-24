@@ -22,15 +22,19 @@ Audio processing pipeline for voice channels. See the [Audio Pipeline Stages gui
 
 ::: roomkit.voice.pipeline.vad.DenoisedVADProvider
 
+::: roomkit_providers.pipeline.vad.SherpaOnnxVADConfig
+
+::: roomkit_providers.pipeline.vad.SherpaOnnxVADProvider
+
 ::: roomkit.voice.pipeline.vad.MockVADProvider
 
 ## Acoustic Echo Cancellation
 
 ::: roomkit.voice.pipeline.aec.AECProvider
 
-::: roomkit.voice.pipeline.aec.WebRTCAECProvider
+::: roomkit_providers.pipeline.aec.WebRTCAECProvider
 
-::: roomkit.voice.pipeline.aec.SpeexAECProvider
+::: roomkit_providers.pipeline.aec.SpeexAECProvider
 
 ## Automatic Gain Control
 
@@ -40,21 +44,25 @@ Audio processing pipeline for voice channels. See the [Audio Pipeline Stages gui
 
 ::: roomkit.voice.pipeline.agc.SimpleAGCProvider
 
+::: roomkit_providers.pipeline.agc.WebRTCAGCProvider
+
 ::: roomkit.voice.pipeline.agc.MockAGCProvider
 
 ## Denoiser
 
 ::: roomkit.voice.pipeline.denoiser.DenoiserProvider
 
-::: roomkit.voice.pipeline.denoiser.AICousticsDenoiserConfig
+::: roomkit_providers.pipeline.denoiser.AICousticsDenoiserConfig
 
-::: roomkit.voice.pipeline.denoiser.AICousticsDenoiserProvider
+::: roomkit_providers.pipeline.denoiser.AICousticsDenoiserProvider
 
-::: roomkit.voice.pipeline.denoiser.RNNoiseDenoiserProvider
+::: roomkit_providers.pipeline.denoiser.RNNoiseDenoiserProvider
 
-::: roomkit.voice.pipeline.denoiser.SherpaOnnxDenoiserProvider
+::: roomkit_providers.pipeline.denoiser.SherpaOnnxDenoiserConfig
 
-::: roomkit.voice.pipeline.denoiser.WebRTCNoiseSuppressorProvider
+::: roomkit_providers.pipeline.denoiser.SherpaOnnxDenoiserProvider
+
+::: roomkit_providers.pipeline.denoiser.WebRTCNoiseSuppressorProvider
 
 ::: roomkit.voice.pipeline.denoiser.PlaybackDenoiserProvider
 
@@ -87,3 +95,9 @@ Audio processing pipeline for voice channels. See the [Audio Pipeline Stages gui
 ::: roomkit.voice.BargeInCallback
 
 ::: roomkit.voice.AudioReceivedCallback
+
+## Smart Turn
+
+::: roomkit_providers.pipeline.turn.SmartTurnConfig
+
+::: roomkit_providers.pipeline.turn.SmartTurnDetector

@@ -474,15 +474,10 @@ one fails; an unknown id does nothing.
 The `FastRTCVoiceBackend` integrates with the full AudioPipeline. You can add any combination of pipeline stages:
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    RNNoiseDenoiserProvider,
-    RecordingConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-    WavFileRecorder,
-)
-from roomkit.voice.pipeline.aec import WebRTCAECProvider
+from roomkit.voice.pipeline import AudioPipelineConfig, RecordingConfig, WavFileRecorder
+from roomkit_providers.pipeline.denoiser import RNNoiseDenoiserProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
 pipeline = AudioPipelineConfig(
     vad=SherpaOnnxVADProvider(SherpaOnnxVADConfig(model="path/to/model.onnx")),

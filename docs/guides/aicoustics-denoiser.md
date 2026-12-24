@@ -12,7 +12,7 @@ Key characteristics:
 ## Installation
 
 ```bash
-pip install roomkit[aicoustics]
+pip install "roomkit-providers[aicoustics]>=0.14.0"
 ```
 
 Set your license key as an environment variable:
@@ -30,10 +30,7 @@ config = AICousticsDenoiserConfig(license_key="your-license-key")
 ## Quick Start
 
 ```python
-from roomkit.voice.pipeline.denoiser import (
-    AICousticsDenoiserConfig,
-    AICousticsDenoiserProvider,
-)
+from roomkit_providers.pipeline.denoiser import AICousticsDenoiserConfig, AICousticsDenoiserProvider
 from roomkit.voice.pipeline import AudioPipelineConfig
 
 denoiser = AICousticsDenoiserProvider(
@@ -89,7 +86,7 @@ For the microphone example, install the voice dependencies and set
 `DEEPGRAM_API_KEY` and `ELEVENLABS_API_KEY` in your environment.
 
 ```bash
-pip install "roomkit[aicoustics,local-audio,sherpa-onnx,elevenlabs]" "roomkit-providers>=0.9.0"
+pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers[aicoustics,sherpa-pipeline]>=0.14.0"
 ```
 
 ```python
@@ -100,11 +97,8 @@ from roomkit.voice.backends import LocalAudioBackend
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.pipeline.denoiser import (
-    AICousticsDenoiserConfig,
-    AICousticsDenoiserProvider,
-)
-from roomkit.voice.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit_providers.pipeline.denoiser import AICousticsDenoiserConfig, AICousticsDenoiserProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
 kit = RoomKit()
 

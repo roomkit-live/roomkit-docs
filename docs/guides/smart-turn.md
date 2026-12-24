@@ -3,7 +3,7 @@
 Audio-native turn detection using [pipecat-ai/smart-turn](https://github.com/pipecat-ai/smart-turn). Instead of relying on silence duration to decide when a user is done speaking, the smart-turn model analyzes **prosody and intonation** from raw speech audio to distinguish mid-utterance pauses from actual turn completions.
 
 ```bash
-pip install roomkit[smart-turn]
+pip install "roomkit-providers[smart-turn]>=0.14.0"
 ```
 
 This installs `numpy`, `onnxruntime`, and `transformers`.
@@ -66,12 +66,9 @@ wget https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.
 ## Quick start
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
-from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 
 # VAD is required — it detects speech segments and provides audio to the turn detector
 vad = SherpaOnnxVADProvider(

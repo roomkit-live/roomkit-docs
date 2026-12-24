@@ -345,7 +345,7 @@ tts = SherpaOnnxTTSProvider(
 )
 ```
 
-Install with: `pip install roomkit[sherpa-onnx]`
+Install with: `pip install "roomkit-providers[sherpa-onnx]>=0.14.0"`
 
 ### Grok TTS (xAI)
 

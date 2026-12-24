@@ -12,12 +12,9 @@ python -m roomkit.local_models download zipformer-en-2023-06-26 kokoro-int8-mult
 ```
 
 ```python
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
-from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
@@ -174,7 +171,7 @@ the copy the `pyrnnoise` wheel ships for Linux (x86_64, aarch64), macOS and
 Windows:
 
 ```bash
-pip install roomkit[rnnoise]
+pip install "roomkit-providers[rnnoise]>=0.14.0"
 ```
 
 Only the native library is loaded; the `pyrnnoise` package is never imported.

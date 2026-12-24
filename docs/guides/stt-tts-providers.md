@@ -617,7 +617,7 @@ Sherpa-ONNX runs Qwen3-ASR 0.6B INT8 in the application process. Download
 the model once. You can then transcribe 16 kHz mono PCM16 offline.
 
 ```bash
-python -m pip install --upgrade "roomkit[sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.12.0"
+python -m pip install --upgrade "roomkit-providers[sherpa-onnx]>=0.14.0"
 python -m roomkit.local_models download qwen3-asr-0.6b-int8
 ```
 
