@@ -42,7 +42,7 @@ uv run --extra gradium --extra ollama python -m voice.assistants.radio_orbite \
 
 ## Make a clip
 
-Install `roomkit[gradium]` for your own application. Use a voice ID for every
+Install `roomkit-providers>=0.13.0` for your own application. Use a voice ID for every
 speaker. A complete script numbers the speakers in order of first appearance.
 Extra entries in the map are ignored. The example casts the French catalog
 voices Chloé and Timothée as Chloé and Max. If a voice is unavailable for
@@ -51,7 +51,7 @@ the model, replace its ID with one from your Gradium catalog.
 ```python
 import os
 from roomkit import DialogueTurn
-from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
+from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
 
 tts = GradiumTTSProvider(GradiumTTSConfig(
     api_key=os.environ["GRADIUM_API_KEY"], output_format="pcm",

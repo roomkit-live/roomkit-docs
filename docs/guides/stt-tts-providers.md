@@ -1218,7 +1218,7 @@ High-quality cloud TTS with streaming output, and request stitching from the con
 ```python
 from __future__ import annotations
 
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
 tts = ElevenLabsTTSProvider(
     config=ElevenLabsConfig(
@@ -1459,7 +1459,7 @@ Cloud TTS with streaming input support and fine-grained voice control.
 ```python
 from __future__ import annotations
 
-from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
+from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
 
 tts = GradiumTTSProvider(
     config=GradiumTTSConfig(
@@ -2441,7 +2441,7 @@ from roomkit.channels import VoiceChannel
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
 stt = DeepgramSTTProvider(config=DeepgramSTTConfig(api_key="..."))
 tts = ElevenLabsTTSProvider(

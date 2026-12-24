@@ -98,7 +98,7 @@ import os
 from roomkit import RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.denoiser import (
     AICousticsDenoiserConfig,

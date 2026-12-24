@@ -51,6 +51,8 @@ module and pass settings by name.
 | Service | Python module |
 | --- | --- |
 | Azure Speech | `roomkit_providers.tts.azure_speech` |
+| ElevenLabs | `roomkit_providers.tts.elevenlabs` |
+| Gradium | `roomkit_providers.tts.gradium` |
 | Fluxions | `roomkit_providers.tts.fluxions` |
 | Grok | `roomkit_providers.tts.grok` |
 | Rime | `roomkit_providers.tts.rime` |
@@ -354,9 +356,31 @@ Sherpa, download `kokoro-int8-multi-lang-v1_0` using the RoomKit catalog
 and set `TTS_MODEL=kokoro-int8-multi-lang-v1_0`. The included English
 lexicon supports the example prompts.
 
+## ElevenLabs and Gradium speech synthesis
+
+Both adapters run in Rust. Keep the class names, use keyword arguments and
+pass secrets with `api_key=`. Handle remote failures with
+`roomkit.providers.ai.ProviderError`. Read `status_code` when a response
+includes one and check `retryable` before retrying.
+
+```python
+# Before
+from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
+
+# After
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
+```
+
+Keep `use_context=True` for ElevenLabs request stitching. Call
+`release_context(context_id)` when managing a conversation outside a channel.
+For Gradium, [scripted dialogues](gradium-dialogue.md) keep the full cast,
+timed words and separate audio streams. Use PCM for live playback.
+
 ## Gradium speech recognition
 
-Install `roomkit-providers>=0.10.0` for recognition. Keep `roomkit[gradium]`
+Install `roomkit-providers>=0.10.0` for recognition. Use 0.13.0 or later
 if the same application also uses Gradium synthesis. The speech recognizer
 runs inside the Python process and streams audio to Gradium's cloud service.
 

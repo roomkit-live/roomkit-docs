@@ -4097,7 +4097,7 @@ Real-time voice communication with STT, TTS, and VAD integration:
 ```python
 from roomkit import VoiceChannel
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 
 # Create providers

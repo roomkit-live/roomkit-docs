@@ -16,7 +16,7 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 | **Voice - STT** | Sherpa-ONNX STT (roomkit-providers) | >= 0.11.0 with sherpa-onnx-core 2.0.4 (optional) |
 | **Voice - STT** | Gradium STT (roomkit-providers) | >= 0.10.0 (optional) |
 | **Voice - STT** | Deepgram STT (roomkit-providers) | >= 0.9.0 (optional) |
-| **Voice - TTS** | ElevenLabs (elevenlabs SDK + websockets) | >= 2.40, < 2.72 / >= 14.2 (optional) |
+| **Voice - TTS** | ElevenLabs via roomkit-providers | >= 0.13.0 (optional) |
 | **Build System** | Hatchling | latest |
 | **Package Manager** | uv | latest |
 | **Test Framework** | pytest | >= 8.0 |

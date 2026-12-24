@@ -371,11 +371,11 @@ Install `roomkit-providers>=0.13.0` for HTTP and WebSocket synthesis.
 
 ### Gradium TTS
 
-::: roomkit.voice.tts.GradiumTTSProvider
+::: roomkit_providers.tts.gradium.GradiumTTSProvider
 
-::: roomkit.voice.tts.GradiumTTSConfig
+::: roomkit_providers.tts.gradium.GradiumTTSConfig
 
-::: roomkit.voice.tts.GradiumDialogueEvent
+::: roomkit_providers.tts.gradium.GradiumDialogueEvent
 
 See the [Gradium radio show](../guides/gradium-dialogue.md) for complete scripts,
 streaming lines, per-speaker tracks and timed words.
