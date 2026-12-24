@@ -18,6 +18,28 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+## Phonon speech synthesis
+
+Install `roomkit-providers>=0.12.0`. The SDK's `phonon` extra installs the
+native runtime. Both old imports warn and will be removed.
+
+```python
+# Before
+from roomkit.voice.tts import PhononTTSConfig, PhononTTSProvider
+
+# Now
+from roomkit_providers.tts.phonon import PhononTTSConfig, PhononTTSProvider
+
+tts = PhononTTSProvider(PhononTTSConfig(model="phonon-40m-fr", language="fr"))
+```
+
+- Use named arguments and `model_dump()` instead of `dataclasses.asdict()`.
+- [Prepare the model and any catalog voices](phonon.md#prepare-the-french-model)
+  before starting. `warmup()` and `list_voices()` read local files. Pass a
+  directory for a custom checkpoint and `catalog=` for a local voice index.
+- Remove `ptts.set_num_threads()` and `PHONON_THREADS`. The wheel owns the
+  runtime. Catch `roomkit.providers.ai.ProviderError` on load failures.
+
 ## Gemini speech recognition
 
 Install `roomkit-providers>=0.12.0`. The old STT imports now issue a

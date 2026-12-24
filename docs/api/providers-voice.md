@@ -298,13 +298,13 @@ Install with: `pip install roomkit[pocket-tts]` (CPU or CUDA GPU).
 
 ### Phonon TTS
 
-::: roomkit.voice.tts.PhononTTSProvider
+::: roomkit_providers.tts.phonon.PhononTTSProvider
 
-::: roomkit.voice.tts.PhononTTSConfig
+::: roomkit_providers.tts.phonon.PhononTTSConfig
 
-See the [Phonon guide](../guides/phonon.md) for models, voices and measured speed.
+See the [Phonon guide](../guides/phonon.md) for models, voice files and cache setup.
 
-Install with: `pip install roomkit[phonon]` (CPU).
+Install with `pip install "roomkit-providers>=0.12.0"` (CPU).
 
 ### Rime TTS (Coda and Mist v3)
 
