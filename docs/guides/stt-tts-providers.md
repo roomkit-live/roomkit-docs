@@ -1920,7 +1920,7 @@ from __future__ import annotations
 
 import os
 
-from roomkit.voice.tts import FluxionsTTSConfig, FluxionsTTSProvider
+from roomkit_providers.tts.fluxions import FluxionsTTSConfig, FluxionsTTSProvider
 
 tts = FluxionsTTSProvider(
     FluxionsTTSConfig(
@@ -1936,7 +1936,7 @@ async for chunk in tts.synthesize_stream("Hello from Vui, hosted by Fluxions."):
 
 **Local or hosted**:
 
-| | Vui Nano (`roomkit-providers[vui]`) | Fluxions (no extra) |
+| | Vui Nano (`roomkit-providers[vui]`) | Fluxions (`roomkit-providers>=0.13.0`) |
 |---|---|---|
 | Runs on | Your CUDA GPU (about 3.4 GB), Python 3.12 | Fluxions' servers, any Python |
 | Conversation context | `AUDIO`: replies generated inside the dialogue, the user's voice included, cut to what was heard | `NONE`: each text on its own |
@@ -1958,7 +1958,7 @@ the server no longer knows the id it cached. A full id (or a cloned voice's
 - The local model speaks English; Fluxions documents no other language.
 - A cold start after an idle period can take up to about 30 s before the first
   audio; the read timeout is 60 s by default.
-- Errors come back as `httpx2.HTTPStatusError`: 402 when the account is out of
+- Check `roomkit.providers.ai.ProviderError.status_code` for 402 when out of
   credit, 429 when requests are rate-limited, 502 or 503 when Fluxions is at
   capacity.
 - Fluxions keeps every render in the account's history; it documents no
@@ -1981,7 +1981,7 @@ from __future__ import annotations
 
 import os
 
-from roomkit.voice.tts import AzureSpeechTTSConfig, AzureSpeechTTSProvider
+from roomkit_providers.tts.azure_speech import AzureSpeechTTSConfig, AzureSpeechTTSProvider
 
 tts = AzureSpeechTTSProvider(
     AzureSpeechTTSConfig(
@@ -2008,7 +2008,7 @@ async for chunk in tts.synthesize_stream("Hello from MAI Voice."):
 | `sample_rate` | `24000` | 8, 16, 22.05, 24, 44.1 or 48 kHz |
 | `timeout` / `connect_timeout` | `30.0` / `5.0` | Read and connect budgets, in seconds |
 
-It needs no extra: it runs on httpx2, in the core, with no Azure SDK.
+Install `roomkit-providers>=0.13.0`. The Azure SDK is optional.
 
 **Text is spoken, never read as markup**: the provider builds the SSML
 itself and escapes everything in it, so a `<break/>` or a `</voice>` in an
@@ -2036,7 +2036,7 @@ dropped.
 - Cloning a voice from a clip is gated by Microsoft (Limited Access review)
   and not exposed by the provider.
 - No conversation context: each text is rendered on its own.
-- A refused render raises `AzureSpeechTTSError`, with `status_code` and
+- A refused render raises `roomkit.providers.ai.ProviderError`, with `status_code` and
   `retryable` (true for 429 and 5xx).
 
 **Output**: mono 16-bit PCM at `sample_rate`. `roomkit-examples/python/voice/assistants/voice_azure_mai_agent.py`
@@ -2188,7 +2188,7 @@ audio about 0.4–0.5 s; 36 Voxtral 3 presets offline (four French), inline emot
 and pace tags. Install with `pip install roomkit[mistral-voice]`.
 
 ```python
-from roomkit.voice.tts import VoxtralTTSConfig, VoxtralTTSProvider
+from roomkit_providers.tts.voxtral import VoxtralTTSConfig, VoxtralTTSProvider
 
 tts = VoxtralTTSProvider(VoxtralTTSConfig(api_key="...", voice="voice_3137"))  # Manon, French
 ```

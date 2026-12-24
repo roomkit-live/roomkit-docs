@@ -259,19 +259,19 @@ Install with: `pip install roomkit-providers[vui]` (Python 3.12, CUDA GPU).
 
 ### Fluxions TTS (Hosted Vui)
 
-::: roomkit.voice.tts.FluxionsTTSProvider
+::: roomkit_providers.tts.fluxions.FluxionsTTSProvider
 
-::: roomkit.voice.tts.FluxionsTTSConfig
+::: roomkit_providers.tts.fluxions.FluxionsTTSConfig
 
-It needs no extra: it runs on httpx2, in the core.
+Install `roomkit-providers>=0.13.0`.
 
 ### Azure Speech TTS (MAI-Voice)
 
-::: roomkit.voice.tts.AzureSpeechTTSProvider
+::: roomkit_providers.tts.azure_speech.AzureSpeechTTSProvider
 
-::: roomkit.voice.tts.AzureSpeechTTSConfig
+::: roomkit_providers.tts.azure_speech.AzureSpeechTTSConfig
 
-::: roomkit.voice.tts.AzureSpeechTTSError
+Handle service errors with `roomkit.providers.ai.ProviderError`.
 
 Install with: `pip install roomkit[azure-speech]`.
 
@@ -318,11 +318,11 @@ See the [Rime guide](../guides/rime.md) for streamed text input and the voice ca
 
 ### Voxtral Speech TTS (Mistral)
 
-::: roomkit.voice.tts.VoxtralTTSProvider
+::: roomkit_providers.tts.voxtral.VoxtralTTSProvider
 
-::: roomkit.voice.tts.VoxtralTTSConfig
+::: roomkit_providers.tts.voxtral.VoxtralTTSConfig
 
-::: roomkit.voice.tts.VoxtralTTSError
+Handle service errors with `roomkit.providers.ai.ProviderError`.
 
 See the [Voxtral guide](../guides/voxtral.md) for the voices and the tags.
 

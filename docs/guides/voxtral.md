@@ -4,7 +4,7 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 
 The hosted [Voxtral 3.1 release](https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family/)
 adds immediate flushing in realtime and voice references on recordings.
-Install `roomkit-providers>=0.12.0` for recognition. Mistral hosts both
+Install `roomkit-providers>=0.12.0` for recognition and 0.13.0 or later for synthesis. Mistral hosts both
 endpoints and receives audio, hints and any voice samples you configure.
 
 | Use | Model ID | Configuration field |
@@ -125,7 +125,7 @@ labels the voices around one microphone (`REFERENCES="Julie=julie.wav"`).
 ## Text-to-speech
 
 ```python
-from roomkit.voice.tts import VoxtralTTSConfig, VoxtralTTSProvider
+from roomkit_providers.tts.voxtral import VoxtralTTSConfig, VoxtralTTSProvider
 
 tts = VoxtralTTSProvider(VoxtralTTSConfig(
     api_key="...",
@@ -162,15 +162,15 @@ writes them.
 ## Errors
 
 Catch `roomkit_providers.stt.STTError` for recognition failures. Check
-`status_code`, `code`, `error_type` and `retryable`. For synthesis, keep
-using `VoxtralTTSError` and handle HTTP transport errors from `httpx2`.
+`status_code`, `code`, `error_type` and `retryable`. For synthesis, catch
+`roomkit.providers.ai.ProviderError` and inspect `status_code` and `retryable`.
 
 | Case | Answer |
 |------|--------|
 | Wrong API key | 401 (the realtime socket refuses the upgrade) |
 | Realtime model the key cannot use | 403 with no body |
 | Invalid streaming delay | Configuration raises `ValueError` before connecting |
-| Unknown voice | 404, code `1902`, type `invalid_voice` |
+| Unknown voice | 404 (non-retryable) |
 | `expressiveness` below 1.0 | 422 (refused in the config) |
 
 ## Example

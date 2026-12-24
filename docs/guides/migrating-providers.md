@@ -35,6 +35,43 @@ old backbone, codec, device and pre-buffer settings. Use a local Mini
 voice directory in place of `NeuTTSVoiceConfig`. Qwen3 and Vui retain
 their optional Python engines and voice settings. Vui needs Python 3.12.
 
+## Remote speech synthesis
+
+Install `roomkit-providers>=0.13.0`. The configuration and provider names
+stay the same. Replace imports from `roomkit.voice.tts` with the matching
+module and pass settings by name.
+
+| Service | Python module |
+| --- | --- |
+| Azure Speech | `roomkit_providers.tts.azure_speech` |
+| Fluxions | `roomkit_providers.tts.fluxions` |
+| Voxtral | `roomkit_providers.tts.voxtral` |
+
+```python
+import os
+
+from roomkit.providers.ai import ProviderError
+from roomkit_providers.tts.voxtral import VoxtralTTSConfig, VoxtralTTSProvider
+
+tts = VoxtralTTSProvider(VoxtralTTSConfig(api_key=os.environ["MISTRAL_API_KEY"]))
+
+async def play(text, output):
+    try:
+        async for chunk in tts.synthesize_stream(text):
+            await output(chunk)
+    except ProviderError as exc:
+        print(exc.provider, exc.status_code, exc.retryable)
+        raise
+```
+
+The status is `None` if there was no HTTP response. A 429 or a server error
+can be retried. Check how much audio has already played before retrying.
+
+Legacy imports warn. Replace `AzureSpeechTTSError`, `VoxtralTTSError` and
+Fluxions HTTP client exceptions with `ProviderError`. Use `provider` to
+distinguish services. Vendor-specific exception fields such as Voxtral
+`code` and `error_type` are no longer part of the synthesis contract.
+
 ## Phonon speech synthesis
 
 Install `roomkit-providers>=0.12.0`. The SDK's `phonon` extra installs the
