@@ -4165,7 +4165,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | [`StreamingTTSAdapter`](guides/stt-tts-providers.md#speaking-a-reply-as-text-arrives) | `VoiceChannel` prefers streaming text input, adapts opted-in engines per approved sentence and otherwise sends the complete reply. Select delivery with `tts_mode`. | Core |
 | `ElevenLabsTTSProvider` | Streaming synthesis on Eleven v4 / v4 Turbo and earlier models, streaming text input over WebSocket, expressive audio tags, request stitching, voice listing | `roomkit[elevenlabs]` |
 | [`GradiumTTSProvider`](guides/gradium-dialogue.md) | Single-voice synthesis and streamed dialogues with two or three speakers, timed words and optional separate tracks | `roomkit[gradium]` |
-| `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `roomkit[websocket]` (streaming) |
+| `GrokTTSProvider` | REST + WebSocket streaming, 5 voices, 20 languages, expressive tags | `roomkit-providers>=0.13.0` |
 | `GeminiTTSProvider` | Generative speech on `gemini-3.8-flash-tts` by default, natural-language style direction, inline audio tags, 30 voices, 80+ languages. About a second to first audio — for prompts and messages, not live turn-taking | `roomkit[gemini]` |
 | `SherpaOnnxTTSProvider` | Local VITS/Piper and Kokoro (`model_type="kokoro"`: 54 voices in nine languages, `lang` for espeak-ng), CPU or CUDA, streaming at the model's rate, multi-speaker. See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxttsprovider) | `roomkit[sherpa-onnx]` |
 | [`NeuTTSProvider`](guides/neutts.md) | Mini 1 with local weights and voices | `roomkit-providers[neutts]` |
@@ -4178,7 +4178,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | `PhononTTSProvider` | Local CPU synthesis, cached voices and Studio files. See the [Phonon guide](guides/phonon.md) | `roomkit_providers.tts.phonon` |
 | `VoxtralTTSProvider` | Mistral Voxtral Speech 3: each text rendered and streamed as 24 kHz PCM (first audio about 0.45 s), 36 Voxtral 3 presets in 21 languages (four French) plus Voxtral 2's and the workspace's saved voices, inline emotion and pace tags, expressiveness; public preview. See the [Voxtral guide](guides/voxtral.md) | `roomkit-providers>=0.13.0` |
 | `MockTTSProvider` | Simulated audio content | None |
-| `RimeTTSProvider` | Coda and Mist v3, streamed text input and PCM16 output at 8/16/24/48 kHz, independent synthesis contexts, live voice catalog; complete synthesis returns WAV. See the [Rime guide](guides/rime.md) | `roomkit[rime]` |
+| `RimeTTSProvider` | Coda and Mist v3, streamed text input and PCM16 output at 8/16/24/48 kHz, independent synthesis contexts, live voice catalog; complete synthesis returns WAV. See the [Rime guide](guides/rime.md) | `roomkit-providers>=0.13.0` |
 
 **Denoisers:** WebRTC NS, RNNoise, ai|coustics, sherpa-onnx GTCRN and DPDFNet (streaming, 16/48 kHz). See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxdenoiserprovider). RNNoise uses the system `librnnoise`, else the copy `pip install roomkit[rnnoise]` installs (Linux, macOS, Windows).
 

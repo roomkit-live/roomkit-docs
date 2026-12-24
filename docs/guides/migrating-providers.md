@@ -45,6 +45,8 @@ module and pass settings by name.
 | --- | --- |
 | Azure Speech | `roomkit_providers.tts.azure_speech` |
 | Fluxions | `roomkit_providers.tts.fluxions` |
+| Grok | `roomkit_providers.tts.grok` |
+| Rime | `roomkit_providers.tts.rime` |
 | Voxtral | `roomkit_providers.tts.voxtral` |
 
 ```python
@@ -67,7 +69,7 @@ async def play(text, output):
 The status is `None` if there was no HTTP response. A 429 or a server error
 can be retried. Check how much audio has already played before retrying.
 
-Legacy imports warn. Replace `AzureSpeechTTSError`, `VoxtralTTSError` and
+Legacy imports warn. Replace `RimeTTSError`, `AzureSpeechTTSError`, `VoxtralTTSError` and
 Fluxions HTTP client exceptions with `ProviderError`. Use `provider` to
 distinguish services. Vendor-specific exception fields such as Voxtral
 `code` and `error_type` are no longer part of the synthesis contract.

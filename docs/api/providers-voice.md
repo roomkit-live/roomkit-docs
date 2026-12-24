@@ -308,11 +308,11 @@ Install with `pip install "roomkit-providers>=0.12.0"` (CPU).
 
 ### Rime TTS (Coda and Mist v3)
 
-::: roomkit.voice.tts.RimeTTSProvider
+::: roomkit_providers.tts.rime.RimeTTSProvider
 
-::: roomkit.voice.tts.RimeTTSConfig
+::: roomkit_providers.tts.rime.RimeTTSConfig
 
-::: roomkit.voice.tts.RimeTTSError
+Handle service errors with `roomkit.providers.ai.ProviderError`.
 
 See the [Rime guide](../guides/rime.md) for streamed text input and the voice catalog.
 
@@ -350,14 +350,14 @@ Install with: `pip install roomkit[sherpa-onnx]`
 
 ### Grok TTS (xAI)
 
-::: roomkit.voice.tts.GrokTTSProvider
+::: roomkit_providers.tts.grok.GrokTTSProvider
 
-::: roomkit.voice.tts.GrokTTSConfig
+::: roomkit_providers.tts.grok.GrokTTSConfig
 
 #### Usage
 
 ```python
-from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
+from roomkit_providers.tts.grok import GrokTTSConfig, GrokTTSProvider
 
 tts = GrokTTSProvider(GrokTTSConfig(
     api_key="your-xai-api-key",
@@ -367,7 +367,7 @@ tts = GrokTTSProvider(GrokTTSConfig(
 ))
 ```
 
-Install with: `pip install roomkit[websocket]` (the WebSocket streaming; REST runs on httpx2, in the core)
+Install `roomkit-providers>=0.13.0` for HTTP and WebSocket synthesis.
 
 ### Gradium TTS
 

@@ -2,7 +2,7 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-Run `python -m pip install 'roomkit[rime]' 'roomkit-providers>=0.12.0'` and supply `RIME_API_KEY` from the environment.
+Run `python -m pip install 'roomkit[rime]' 'roomkit-providers>=0.13.0'` and supply `RIME_API_KEY` from the environment.
 The three providers implement RoomKit's existing voice contracts independently:
 
 | Provider | Use | Audio and language |
@@ -64,7 +64,7 @@ the end marker. Context terms joined with `", "` must fit in 1024 UTF-8 bytes.
 ## Synthesis
 
 ```python
-from roomkit.voice.tts import RimeTTSConfig, RimeTTSProvider
+from roomkit_providers.tts.rime import RimeTTSConfig, RimeTTSProvider
 
 tts = RimeTTSProvider(RimeTTSConfig(
     api_key=os.environ["RIME_API_KEY"],

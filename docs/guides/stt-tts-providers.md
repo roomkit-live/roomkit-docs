@@ -1410,7 +1410,7 @@ xAI Grok TTS with REST and bidirectional WebSocket streaming. 5 voices, 20 langu
 ```python
 from __future__ import annotations
 
-from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
+from roomkit_providers.tts.grok import GrokTTSConfig, GrokTTSProvider
 
 tts = GrokTTSProvider(
     config=GrokTTSConfig(
