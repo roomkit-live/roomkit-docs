@@ -1350,15 +1350,15 @@ tts = SherpaOnnxTTSProvider(
 
 ## Qwen3 TTS (Local/GPU, Voice Cloning)
 
-LLM-based TTS with zero-shot voice cloning from reference audio.
+Install `roomkit-providers[qwen-tts]>=0.13.0` to clone a voice from an authorized reference clip.
 
 ```python
 from __future__ import annotations
 
-from roomkit.voice.tts import (
+from roomkit_providers.tts.qwen3 import (
     Qwen3TTSConfig,
     Qwen3TTSProvider,
-    Qwen3VoiceCloneConfig as VoiceCloneConfig,
+    VoiceCloneConfig,
 )
 
 tts = Qwen3TTSProvider(
@@ -1752,34 +1752,20 @@ See `roomkit-examples/python/voice/tts/gemini_tts.py`.
 
 ---
 
-## NeuTTS (Local/GPU, Voice Cloning)
+## NeuTTS Mini 1
 
-GGUF-quantized LLM-based TTS with native streaming and voice cloning.
+[Install the runtime and prepare the weights](neutts.md) before use.
+Pass the installed package directory as `library`. Mini streams 24 kHz
+mono PCM16 from local weights.
 
 ```python
-from __future__ import annotations
+from importlib.util import find_spec
 
-from roomkit.voice.tts import NeuTTSConfig, NeuTTSProvider, NeuTTSVoiceConfig
+from roomkit_providers.tts.neutts import NeuTTSConfig, NeuTTSProvider
 
-tts = NeuTTSProvider(
-    config=NeuTTSConfig(
-        backbone_repo="neuphonic/neutts-nano-french-q8-gguf",
-        codec_repo="neuphonic/neucodec",
-        device="cpu",                           # or "cuda"
-        voices={
-            "default": NeuTTSVoiceConfig(
-                ref_audio="reference.wav",       # 3-15s, 16kHz mono
-                ref_text="Transcript of reference audio.",
-            ),
-        },
-        streaming_pre_buffer=2,                  # Chunks to buffer before yielding
-    )
-)
+library = find_spec("neutts").submodule_search_locations[0]
+tts = NeuTTSProvider(NeuTTSConfig(library=library, language="fr"))
 ```
-
-**Pre-buffering**: On CPU, accumulates 2 chunks (~1 second) before yielding to prevent playback underruns when inference is slower than real-time.
-
-**Output**: Fixed 24kHz PCM.
 
 ---
 
@@ -1830,7 +1816,7 @@ step with the voice session ([TTS Conversation Context](tts-context.md)).
 from __future__ import annotations
 
 from roomkit import TTSContextConfig, VoiceChannel
-from roomkit.voice.tts import VuiTTSConfig, VuiTTSProvider, VuiVoice
+from roomkit_providers.tts.vui import VuiTTSConfig, VuiTTSProvider, VuiVoice
 
 tts = VuiTTSProvider(
     VuiTTSConfig(
@@ -1866,7 +1852,7 @@ What the provider does with the context:
 **Constraints**:
 
 - English only.
-- Python 3.12 only (a `vui-tts` requirement): `pip install roomkit[vui]` on
+- Python 3.12 only (a `vui-tts` requirement): `pip install roomkit-providers[vui]` on
   another Python installs nothing, and the provider says so at `warmup()`.
 - A CUDA GPU for real-time streaming (about 3.4 GB of VRAM, measured at 2.6x
   real time on an RTX 4070 without flash-attn).
@@ -1903,7 +1889,8 @@ filter what reaches Vui, keeping its own tags:
 ```python
 from __future__ import annotations
 
-from roomkit.voice.tts import VUI_TAGS, StripBrackets, StripEmoji, TTSFilterChain
+from roomkit_providers.tts.vui import VUI_TAGS
+from roomkit.voice.tts import StripBrackets, StripEmoji, TTSFilterChain
 
 voice = VoiceChannel(
     "voice", stt=stt, tts=tts, backend=backend,
@@ -1949,7 +1936,7 @@ async for chunk in tts.synthesize_stream("Hello from Vui, hosted by Fluxions."):
 
 **Local or hosted**:
 
-| | Vui Nano (`roomkit[vui]`) | Fluxions (no extra) |
+| | Vui Nano (`roomkit-providers[vui]`) | Fluxions (no extra) |
 |---|---|---|
 | Runs on | Your CUDA GPU (about 3.4 GB), Python 3.12 | Fluxions' servers, any Python |
 | Conversation context | `AUDIO`: replies generated inside the dialogue, the user's voice included, cut to what was heard | `NONE`: each text on its own |
@@ -2444,7 +2431,7 @@ four, and what the room keeps of it.
 | **Gradium** | Cloud TTS | Yes + input | Low | Per-character | Real-time with voice control |
 | **SherpaOnnx** | Local TTS | Yes | Medium | Free | Privacy, offline, Kokoro |
 | **Qwen3 TTS** | Local TTS | Post-gen | Medium | Free | Voice cloning, GPU |
-| **NeuTTS** | Local TTS | GGUF only | Medium | Free | Voice cloning, GGUF quantized |
+| **NeuTTS Mini** | Local TTS | Yes | Local | Model license | Mini voices, 24 kHz |
 | **Vui Nano** | Local TTS | Yes | Low (GPU) | Free | Replies conditioned on the dialogue audio, English |
 | **Fluxions** | Cloud TTS | Yes | Low | Per-character | Vui without a GPU, English |
 | **Azure Speech** | Cloud TTS | Yes | Medium (MAI Flash ~0.65 s to first audio) | Per-character | MAI-Voice and Azure's neural voices, preview |

@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.12.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.13.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,23 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Local synthesis with Mini, Qwen3 and Vui
+
+Install the corresponding extra with `roomkit-providers>=0.13.0`. Import
+providers and settings directly. The old imports warn on use.
+
+| Previous import from `roomkit.voice.tts` | New import | Runtime extra |
+| --- | --- | --- |
+| `NeuTTSConfig`, `NeuTTSProvider` | `roomkit_providers.tts.neutts` | `neutts` |
+| `Qwen3TTSConfig`, `Qwen3TTSProvider` | `roomkit_providers.tts.qwen3` | `qwen-tts` |
+| `Qwen3VoiceCloneConfig` | `VoiceCloneConfig` from `roomkit_providers.tts.qwen3` | `qwen-tts` |
+| `VuiTTSConfig`, `VuiTTSProvider`, `VuiVoice`, `VUI_TAGS` | `roomkit_providers.tts.vui` | `vui` |
+
+[Prepare NeuTTS Mini](neutts.md) before replacing Nano or Air. Remove the
+old backbone, codec, device and pre-buffer settings. Use a local Mini
+voice directory in place of `NeuTTSVoiceConfig`. Qwen3 and Vui retain
+their optional Python engines and voice settings. Vui needs Python 3.12.
 
 ## Phonon speech synthesis
 

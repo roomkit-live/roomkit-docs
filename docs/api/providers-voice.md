@@ -249,13 +249,13 @@ for delivery modes, opt-in and the inline WAV contract.
 
 ### Vui Nano TTS
 
-::: roomkit.voice.tts.VuiTTSProvider
+::: roomkit_providers.tts.vui.VuiTTSProvider
 
-::: roomkit.voice.tts.VuiTTSConfig
+::: roomkit_providers.tts.vui.VuiTTSConfig
 
-::: roomkit.voice.tts.VuiVoice
+::: roomkit_providers.tts.vui.VuiVoice
 
-Install with: `pip install roomkit[vui]` (Python 3.12, CUDA GPU).
+Install with: `pip install roomkit-providers[vui]` (Python 3.12, CUDA GPU).
 
 ### Fluxions TTS (Hosted Vui)
 
