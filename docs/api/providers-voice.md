@@ -290,11 +290,11 @@ Install with: `pip install roomkit[fish-audio]`.
 
 ### Pocket TTS
 
-::: roomkit.voice.tts.PocketTTSProvider
+::: roomkit_providers.tts.pocket.PocketTTSProvider
 
-::: roomkit.voice.tts.PocketTTSConfig
+::: roomkit_providers.tts.pocket.PocketTTSConfig
 
-Install with: `pip install roomkit[pocket-tts]` (CPU or CUDA GPU).
+See [Pocket TTS](../guides/pocket-tts.md) for the optional runtime and CPU exports.
 
 ### Phonon TTS
 
@@ -330,16 +330,16 @@ Install with: `pip install roomkit[mistral-voice]`
 
 ### Sherpa-ONNX TTS
 
-::: roomkit.voice.tts.SherpaOnnxTTSProvider
+::: roomkit_providers.tts.sherpa_onnx.SherpaOnnxTTSProvider
 
-::: roomkit.voice.tts.SherpaOnnxTTSConfig
+::: roomkit_providers.tts.sherpa_onnx.SherpaOnnxTTSConfig
 
 #### Usage
 
 Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
 
 ```python
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 tts = SherpaOnnxTTSProvider(
     SherpaOnnxTTSConfig.from_local_model("kokoro-int8-multi-lang-v1_0", voice="af_heart")

@@ -18,17 +18,24 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
-## Local synthesis with Mini, Qwen3 and Vui
+## Local speech synthesis
 
 Install the corresponding extra with `roomkit-providers>=0.13.0`. Import
 providers and settings directly. The old imports warn on use.
 
 | Previous import from `roomkit.voice.tts` | New import | Runtime extra |
 | --- | --- | --- |
+| `PocketTTSConfig`, `PocketTTSProvider` | `roomkit_providers.tts.pocket` | `pocket-tts` |
+| `SherpaOnnxTTSConfig`, `SherpaOnnxTTSProvider` | `roomkit_providers.tts.sherpa_onnx` | `sherpa-onnx` |
 | `NeuTTSConfig`, `NeuTTSProvider` | `roomkit_providers.tts.neutts` | `neutts` |
 | `Qwen3TTSConfig`, `Qwen3TTSProvider` | `roomkit_providers.tts.qwen3` | `qwen-tts` |
 | `Qwen3VoiceCloneConfig` | `VoiceCloneConfig` from `roomkit_providers.tts.qwen3` | `qwen-tts` |
 | `VuiTTSConfig`, `VuiTTSProvider`, `VuiVoice`, `VUI_TAGS` | `roomkit_providers.tts.vui` | `vui` |
+
+For [Pocket](pocket-tts.md) switch to a prepared Sherpa CPU export.
+Set `directory=` to the folder holding `pocket.json` and `voice=` to
+a name in its voice table. Remove `language`, `quantize`, `device` and
+`voices`. [Sherpa](sherpa-onnx.md) retains model paths and named speakers.
 
 [Prepare NeuTTS Mini](neutts.md) before replacing Nano or Air. Remove the
 old backbone, codec, device and pre-buffer settings. Use a local Mini

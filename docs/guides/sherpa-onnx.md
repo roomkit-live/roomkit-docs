@@ -119,7 +119,7 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
 )
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 # STT + TTS on GPU, VAD + denoiser on CPU (recommended)
 denoiser = SherpaOnnxDenoiserProvider(
@@ -501,7 +501,7 @@ Sherpa 1.13.8. Sherpa 2 removed the built-in eSpeak frontend. For a voice
 alongside native STT, see [the Phonon setup](migrating-providers.md#local-speech-output-with-sherpa-stt).
 
 ```python
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 tts = SherpaOnnxTTSProvider(
     SherpaOnnxTTSConfig(

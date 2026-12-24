@@ -1337,7 +1337,7 @@ Sherpa 2 can synthesize English locally with the Kokoro lexicon. For older Piper
 Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
 
 ```python
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 tts = SherpaOnnxTTSProvider(
     SherpaOnnxTTSConfig.from_local_model("kokoro-int8-multi-lang-v1_0", voice="af_heart")
@@ -1769,25 +1769,17 @@ tts = NeuTTSProvider(NeuTTSConfig(library=library, language="fr"))
 
 ---
 
-## Pocket TTS (Local/CPU or GPU, Multilingual)
+## Pocket TTS (local CPU)
 
-Kyutai and Gradium's 100M-parameter model: 24 kHz streaming in 80 ms chunks,
-faster than real time on two CPU cores, English, French, German, Portuguese,
-Italian, Spanish and Dutch (pocket-tts 3.3+), voice cloning from a clip.
-Install with `pip install roomkit[pocket-tts]`.
+Install `roomkit-providers[pocket-tts]>=0.13.0` and prepare a
+[Pocket export](pocket-tts.md) for 24 kHz speech.
 
 ```python
-from roomkit.voice.tts import PocketTTSConfig, PocketTTSProvider
+import os
+from roomkit_providers.tts.pocket import PocketTTSConfig, PocketTTSProvider
 
-tts = PocketTTSProvider(PocketTTSConfig(
-    language="french",               # one language per loaded model
-    voices={"estelle": "estelle"},   # pre-made name, clip, hf:// or .safetensors
-    device="cpu",                    # or "cuda"
-))
+tts = PocketTTSProvider(PocketTTSConfig.from_directory(os.environ["POCKET_MODEL_DIR"], "estelle"))
 ```
-
-See the [Pocket TTS guide](pocket-tts.md) for voices, CPU/GPU numbers and the
-local French assistant example.
 
 ---
 
@@ -2436,7 +2428,7 @@ four, and what the room keeps of it.
 | **Fluxions** | Cloud TTS | Yes | Low | Per-character | Vui without a GPU, English |
 | **Azure Speech** | Cloud TTS | Yes | Medium (MAI Flash ~0.65 s to first audio) | Per-character | MAI-Voice and Azure's neural voices, preview |
 | **Fish Audio** | Cloud TTS | Yes + input | Low (Drama 3 ~0.23 s to first audio) | Per-byte | Directed speech (Drama 3), dialogue, preview |
-| **Pocket TTS** | Local TTS | Yes | Low (CPU or GPU) | Free | Seven languages incl. French, no GPU needed |
+| **Pocket TTS** | Local TTS | Yes | CPU | Free | Prepared voices in a Sherpa export |
 | **Phonon** | Local TTS | Yes | CPU | See model terms | Local checkpoints, cached catalog voices and Studio files |
 | **Voxtral Speech** | Cloud TTS | Yes | Medium (~0.45 s to first audio) | Per-character | 36 presets in 21 languages incl. French, emotion tags, preview |
 
