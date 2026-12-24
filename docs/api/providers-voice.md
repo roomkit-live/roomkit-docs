@@ -142,27 +142,32 @@ for the mode choice and limits.
 
 ### Microsoft MAI-Transcribe STT (streaming)
 
-::: roomkit.voice.stt.AzureMAISTTProvider
+::: roomkit_providers.stt.azure_mai.AzureMAISTTProvider
 
-::: roomkit.voice.stt.AzureMAISTTConfig
+::: roomkit_providers.stt.azure_mai.AzureMAISTTConfig
 
-::: roomkit.voice.stt.AzureMAISTTError
+Catch `roomkit_providers.stt.STTError` for service failures.
 
 #### Usage
 
 ```python
-from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
+import os
+
+from roomkit_providers.stt.azure_mai import AzureMAISTTConfig, AzureMAISTTProvider
 
 # Behind a pipeline VAD: one final per utterance
 stt = AzureMAISTTProvider(
-    AzureMAISTTConfig(endpoint="https://<resource>.services.ai.azure.com", api_key="...")
+    AzureMAISTTConfig(
+        endpoint=os.environ["AZURE_MAI_ENDPOINT"],
+        api_key=os.environ["AZURE_SPEECH_KEY"],
+    )
 )
 ```
 
 See the [STT & TTS Providers guide](../guides/stt-tts-providers.md#microsoft-mai-transcribe-cloud-api-streaming)
 for why it needs a pipeline VAD and the limits.
 
-Install with: `pip install roomkit[azure-speech]`
+Install with `pip install "roomkit-providers>=0.12.0"`.
 
 ### Mistral Voxtral STT (streaming + batch)
 

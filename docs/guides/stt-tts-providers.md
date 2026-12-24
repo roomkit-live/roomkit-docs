@@ -972,11 +972,10 @@ machine with no audio device.
 
 ## Microsoft MAI-Transcribe (Cloud API, streaming)
 
-`MAI-Transcribe-2-Streaming` is Microsoft's realtime recogniser, served by a
-Microsoft Foundry resource over a WebSocket modelled on the OpenAI Realtime
-transcription protocol. It returns a transcript that firms up while the
-speaker talks, in 57 languages including French, and detects the language by
-itself unless told one.
+The native provider streams decoded PCM to a Microsoft Foundry resource
+running [MAI-Transcribe-2-Streaming](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe-2-streaming-realtime).
+Use each new partial to replace the previous text. Save the transcript
+when `is_final` is true.
 
 ```python
 from __future__ import annotations
@@ -984,13 +983,13 @@ from __future__ import annotations
 import os
 
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
-from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
+from roomkit_providers.stt.azure_mai import AzureMAISTTConfig, AzureMAISTTProvider
 
 stt = AzureMAISTTProvider(
     AzureMAISTTConfig(
-        endpoint="https://<resource>.services.ai.azure.com",
+        endpoint=os.environ["AZURE_MAI_ENDPOINT"],
         api_key=os.environ["AZURE_SPEECH_KEY"],
-        language="fr-CA",  # sent as "fr"; None detects
+        language="fr-CA",  # Sent as "fr". Omit for detection.
     )
 )
 pipeline = AudioPipelineConfig(vad=EnergyVADProvider())  # required, see below
@@ -1005,50 +1004,34 @@ pipeline = AudioPipelineConfig(vad=EnergyVADProvider())  # required, see below
 | `handshake_timeout_s` | `10.0` | How long a stream waits for the session to open and accept its settings |
 | `final_timeout_s` | `10.0` | How long a stream waits for the final once its audio is committed |
 
-Install with `pip install roomkit[azure-speech]` (`websockets`, no Azure SDK).
+Install with `pip install roomkit "roomkit-providers>=0.12.0"`. The two
+examples also use `roomkit[azure-speech]` for synthesis.
 
-### A pipeline VAD is required
+### Turn boundaries and errors
 
-The service detects no turns: it finalises the audio it has received when the
-client commits it. Behind a pipeline VAD, a `VoiceChannel` opens one stream
-per utterance and the provider commits when the utterance ends, so the final
-follows the end of speech. Without a VAD the channel runs continuous STT, the
-stream never ends, and no final comes. This also keeps silence off the wire:
-the service bills per hour of audio sent.
+With a pipeline VAD, `VoiceChannel` opens one stream per utterance.
+The first nonempty audio block opens the WebSocket. The provider commits
+the audio when input ends. A continuous microphone stream without turn
+boundaries can leave the client waiting for a final result.
 
-### Limits worth knowing
+- **Audio**. Stream mono or stereo PCM16. The recognizer sends mono at
+  16 or 24 kHz in blocks of at most 100 ms. It resamples other rates to
+  16 kHz. For a complete clip, pass an `AudioChunk` or `AudioFrame` to
+  `transcribe()`. Decode encoded files before calling the provider.
+- **Language**. Omit the hint to request detection. A per-call hint
+  overrides the configuration. `AzureMAISTTConfig.supported_languages()`
+  lists the 57 accepted codes. Regional tags such as `fr-CA` select `fr`.
+- **Capture failures**. Keep iterating after a final result. If the microphone
+  fails, the recognizer commits audio already received, yields any final
+  transcript, then raises the original capture exception.
+- **Service failures**. Catch `roomkit_providers.stt.STTError`. Inspect
+  `code`, `error_type`, `status_code` and `retryable`. Treat a partial
+  result as provisional if the server never completes the transcript.
 
-- **Preview**: the model is in public preview (October 2026), without an SLA.
-- **Measured** (2026-10-08, from Québec to Sweden Central): an English and a
-  French sentence, rendered by MAI-Voice and played back in real time, came
-  back word for word, the French one with its language detected; the final
-  arrived 125 to 146 ms after the end of speech, and partials every 250 ms or
-  so while it spoke. The service writes numbers as figures ("quatorze heures
-  trente" comes back as "14h30"). French accuracy on real speech is not
-  measured yet.
-- **Regions**: Microsoft serves the model from Sweden Central, Central US,
-  East US 2 and Southeast Asia, and routes requests to them; there is no
-  Canadian region.
-- **Audio**: mono 16-bit PCM at 16 or 24 kHz goes through as it is; any other
-  rate is resampled to 16 kHz by the provider. Audio leaves in appends of at
-  most 100 ms.
-- **Language**: the service takes language codes, not regions, so `fr-CA` is
-  sent as `fr`; the provider reports `supports_language_override = True`. The
-  provider takes the 57 codes in `SUPPORTED_LANGUAGES`: Microsoft lists 60,
-  and the endpoint refuses three of them (`as`, `or`, `pa`). A code outside
-  the list is refused at construction or before the stream opens, because the
-  endpoint takes some the model does not know (`no`, `tl`, `cy`) and the model
-  then detects instead. Detection is asked by leaving the language out: the
-  endpoint refuses an explicit `null`. The service reports no detected
-  language, no confidence and no speaker.
-- **Sessions**: one stream is one session, and the service caps a session at
-  one hour; a stream per utterance never comes near it. Every failure raises
-  `AzureMAISTTError`, with the service's `code` and `error_type` and
-  `retryable`: true for a server error, a rate limit, a 5xx or a 429 at the
-  upgrade, a timeout and a dropped connection.
-- **Batch** (`transcribe()`): there is no batch endpoint for this model, so a
-  clip goes through one session, committed once. It takes an `AudioChunk` or
-  an `AudioFrame`; an `AudioContent` is refused.
+The previous Python client received final transcripts 125 to 146 ms after
+speech ended in an English and French playback test from Québec to Sweden
+Central on 2026-10-08. That measurement predates the native client. Use
+the playback example to measure your deployment.
 
 Two examples. `roomkit-examples/python/voice/assistants/voice_azure_mai_agent.py` is the one to run first: a
 voice agent through your microphone, MAI-Transcribe hearing you behind a VAD,
@@ -2457,7 +2440,7 @@ four, and what the room keeps of it.
 | **Gradium** | Cloud STT | Yes | Low | Per-minute | Real-time with server-side VAD |
 | **SherpaOnnx** | Local STT | Transducer only | Medium | Free | Privacy, offline, edge |
 | **Qwen3 ASR** | Local STT | No | Medium | Free | Multilingual batch recognition on CPU or CUDA |
-| **MAI-Transcribe** | Cloud STT | Yes (behind a VAD) | Low (final ~0.13 s after speech) | Per-hour | 57 languages, preview |
+| **MAI-Transcribe** | Cloud STT | Yes (behind a VAD) | Depends on turn boundary and network | Per-hour | 57 language hints, preview |
 | **Voxtral** | Cloud STT | Yes, model turn detection | Configurable | Per-minute | File and live diarization |
 | **ElevenLabs** | Cloud TTS | Yes + input | Low | Per-character | Highest voice quality |
 | **Grok** | Cloud TTS | Yes + input | Low | Per-character | Expressive tags, 20 languages |

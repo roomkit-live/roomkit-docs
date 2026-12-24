@@ -18,6 +18,38 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+## Microsoft Azure MAI STT
+
+Install `roomkit-providers>=0.12.0`. The legacy imports through
+`roomkit.voice.stt`, `roomkit.voice.stt.azure_mai` and
+`roomkit.voice.stt.azure_mai_protocol` emit a `FutureWarning` and will
+be removed in a future release. Azure Speech synthesis stays in the SDK.
+
+**Before**
+
+```python
+from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider, AzureMAISTTError
+
+stt = AzureMAISTTProvider(AzureMAISTTConfig(endpoint, key, language="fr"))
+```
+
+**Now**
+
+```python
+from roomkit_providers.stt import STTError
+from roomkit_providers.stt.azure_mai import AzureMAISTTConfig, AzureMAISTTProvider
+
+stt = AzureMAISTTProvider(
+    AzureMAISTTConfig(endpoint=endpoint, api_key=key, language="fr")
+)
+```
+
+Pass options by name and catch `STTError` for service failures.
+Use `AzureMAISTTConfig.supported_languages()` for language hints.
+Keep your local VAD. If the microphone fails after sending audio, the
+stream can yield a final transcript before raising the original input
+exception. Store each final as it arrives and let the iterator finish.
+
 ## Rime STT
 
 Install `roomkit-providers>=0.12.0`. Both `roomkit.voice.stt` and
