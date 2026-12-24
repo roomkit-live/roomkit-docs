@@ -18,6 +18,47 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+## Gemini speech recognition
+
+Install `roomkit-providers>=0.12.0`. The old STT imports now issue a
+`FutureWarning`. The native clients do not require `google-genai`.
+Keep the SDK's Gemini extra if your application also uses Gemini synthesis.
+
+Before the migration, both clients came from the SDK.
+
+```python
+from roomkit.voice.stt import GeminiSTTConfig, GeminiSTTProvider
+from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
+```
+
+After upgrading, pass the key and all settings by name.
+
+```python
+import os
+from roomkit_providers.stt import STTError
+from roomkit_providers.stt.gemini import (
+    GeminiSTTConfig, GeminiSTTProvider,
+    GeminiTranscribeConfig, GeminiTranscribeProvider,
+)
+
+key = os.environ["GEMINI_API_KEY"]
+live = GeminiTranscribeProvider(GeminiTranscribeConfig(api_key=key))
+batch = GeminiSTTProvider(GeminiSTTConfig(api_key=key))
+```
+
+- For captions, stream mono PCM16 to `live.transcribe_stream(chunks)`.
+  The default is `gemini-3.5-transcribe-live`. To try the newer model set
+  `model="gemini-transcribe-live-1"`.
+- For files, call `await batch.transcribe_recording(path)`. Local paths
+  must come from the application. `AudioContent.url` accepts inline data or
+  an existing Gemini Files URI. Above the 15 MiB inline limit the client
+  streams a temporary upload and requests deletion after the call.
+- The recording default is `gemini-3.8-flash`. Set `model="gemini-transcribe-1"`
+  for word timing. Import `GeminiTranscript`, `GeminiTranscriptSegment` and
+  `GeminiTranscriptWord` from the same provider module.
+- Catch `STTError` for service failures. Inspect `status_code` and `retryable`.
+  Close both clients with `await client.close()` when finished.
+
 ## Microsoft Azure MAI STT
 
 Install `roomkit-providers>=0.12.0`. The legacy imports through

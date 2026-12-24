@@ -75,20 +75,16 @@ For CPU recognition, install `python -m pip install "roomkit-providers[sherpa-on
 
 ### Gemini STT (Google, batch)
 
-::: roomkit.voice.stt.GeminiSTTProvider
-
-::: roomkit.voice.stt.GeminiSTTConfig
-
-::: roomkit.voice.stt.GeminiTranscript
-
-::: roomkit.voice.stt.GeminiTranscriptSegment
-
-::: roomkit.voice.stt.GeminiTranscriptWord
+Install `roomkit-providers>=0.12.0`. The module
+`roomkit_providers.stt.gemini` exports `GeminiSTTConfig`, `GeminiSTTProvider`,
+`GeminiTranscript`, `GeminiTranscriptSegment` and `GeminiTranscriptWord`.
+For live captions use `GeminiTranscribeConfig` and `GeminiTranscribeProvider`
+from that module. See the [migration guide](../guides/migrating-providers.md#gemini-speech-recognition).
 
 #### Usage
 
 ```python
-from roomkit.voice.stt import GeminiSTTConfig, GeminiSTTProvider
+from roomkit_providers.stt.gemini import GeminiSTTConfig, GeminiSTTProvider
 
 stt = GeminiSTTProvider(GeminiSTTConfig(api_key="your-gemini-api-key"))
 

@@ -169,26 +169,20 @@ HTTP client.
 Outside `roomkit.providers`, the same pair sits on `GrokTTSConfig`,
 `OpenAIVisionConfig`, `GeminiVisionConfig`, `GeminiTTSConfig` and
 `GeminiSTTConfig`, and is a keyword on `WebSocketAvatarProvider` and
-`SSESource`. Two of them read differently:
+`SSESource`. The following clients have specific timeout behavior.
 
 - `SSESource.timeout` bounds write and pool only. Its read side is left
   unbounded on purpose, so the stream survives idle periods between events;
   `connect_timeout` is what gives up on a dead host.
-- The Gemini providers (chat, Vertex, image, TTS, STT, vision) hand the SDK
-  their own httpx2 client (through `HttpOptions.httpx_async_client`) rather
-  than a per-request timeout: google-genai flattens a per-request
-  `Timeout` to its largest value, which would hand the read budget
-  back to the connect. That client also keeps every SDK call on httpx2 when
-  aiohttp is installed, and carries a request hook: the SDK's classic
-  request path (streamed generation, model listing, the Files API) builds
-  its request with `timeout=None`, which httpx2 would read as no timeout at
-  all, so the hook puts the client's budget back on a request that names
-  none; only the Interactions API path leaves the client default in place.
-  `GeminiConfig.timeout` (60 s) is therefore the budget between chunks of a
-  streamed answer, not for the whole of it. The STT provider's Files API
-  calls set a per-call `timeout`, one value in milliseconds the SDK spreads
-  over the connect too; the hook caps that connect at `connect_timeout`, so
-  they carry the flat read budget and the client's connect.
+- Gemini speech synthesis passes its httpx2 client to google-genai.
+  The client preserves separate connect and read timeouts. Its request
+  hook restores the default budget when the SDK sets `timeout=None`.
+- Native Gemini recording recognition uses `connect_timeout` (5 seconds)
+  for connections and `timeout` (600 seconds) for each HTTP request,
+  including uploads. Temporary file cleanup has a 10-second budget.
+  The Live recognizer uses separate timeouts for establishing the socket
+  and exchanging messages. After the input ends it waits up to two
+  seconds of silence for late words.
 
 !!! tip
     With a `RetryPolicy` of four attempts, a provider whose host is down now

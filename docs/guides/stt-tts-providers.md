@@ -643,6 +643,12 @@ to the constructor and the example.
 
 ## Gemini (Cloud API, batch only)
 
+Install `roomkit-providers>=0.12.0` and use the native recording client.
+Pass a trusted local path directly to `transcribe_recording`. An
+`AudioContent` URL cannot open local files. The default model remains
+`gemini-3.8-flash`. For timed words, select `gemini-transcribe-1`
+or `gemini-3.5-transcribe`.
+
 The API takes a complete recording and answers in one pass, in seconds, so
 this provider is batch by construction. For live turn-taking use
 [Gemini Transcribe](#gemini-transcribe-cloud-api-streaming) below, which drives
@@ -657,7 +663,7 @@ imported audio files.
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import GeminiSTTConfig, GeminiSTTProvider
+from roomkit_providers.stt.gemini import GeminiSTTConfig, GeminiSTTProvider
 
 stt = GeminiSTTProvider(
     config=GeminiSTTConfig(
@@ -811,7 +817,7 @@ wants for live turn-taking, and the opposite of the batch provider above.
 ```python
 from __future__ import annotations
 
-from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
+from roomkit_providers.stt.gemini import GeminiTranscribeConfig, GeminiTranscribeProvider
 
 stt = GeminiTranscribeProvider(
     GeminiTranscribeConfig(
@@ -835,15 +841,15 @@ stt = GeminiTranscribeProvider(
 | `timeout` | `60.0` | Read budget in seconds |
 | `connect_timeout` | `5.0` | TCP connect timeout in seconds |
 
-Install with `pip install roomkit[realtime-gemini]` — the Live API extra, the
-same one Gemini Live uses.
+Install `roomkit-providers>=0.12.0`. The default model remains
+`gemini-3.5-transcribe-live`. Set `model="gemini-transcribe-live-1"` to
+use the newer Live recognizer.
 
 ### Limits worth knowing
 
-Audio must be raw 16-bit PCM, 16 kHz, mono, little-endian. Another rate is sent
-as it is, with its true rate in the MIME type and one warning: guessing a
-resample inside the provider would hide a pipeline that is misconfigured
-upstream. Resample before you get here — `roomkit-examples/python/voice/stt/stt_gemini_transcribe_live.py`
+Use little-endian mono PCM16 at 16 kHz. The native client sends the input
+sample rate in the MIME type and does not resample.
+Resample before you get here — `roomkit-examples/python/voice/stt/stt_gemini_transcribe_live.py`
 shows it with RoomKit's own resampler.
 
 Speaker diarization and word-level timestamps are **not** available over the
