@@ -189,6 +189,25 @@ Cohere Transcribe 2, a `DuplexCppEngine`, Phonon and a VAD into
 replaced. Use `TranscriptCursor` for a model that only accepts appended
 text. A second recognizer supplies word times on the synthesized audio.
 
+For buffered audio, pass the same transport to `DuplexProvider` and
+`RealtimeVoiceChannel`. The transport reports the bytes played per block
+through `on_audio_played`, including `played_bytes` for silence. The provider
+keeps the response available for interruption after sending its last block.
+If playback ends early, only the confirmed prefix stays in the dialogue.
+Omit `transport` only for a synchronous output sink.
+
+```python
+provider = DuplexProvider(engine, stt, tts, vad, aligner=aligner, transport=transport)
+channel = RealtimeVoiceChannel(
+    "voice", provider=provider, transport=transport,
+    input_sample_rate=16000, output_sample_rate=24000,
+)
+```
+
+The local MLX recognizer accepts up to 30 seconds per passage. The example
+provider rejects longer turns with a duration error. A new speech start
+cancels an unfinished turn if the detector discarded a short noise burst.
+
 ### Speaker labels from the STT
 
 A recogniser that diarizes itself reports `supports_diarization = True` and
