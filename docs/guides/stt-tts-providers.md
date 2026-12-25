@@ -98,6 +98,117 @@ asked to detect — never an echo of the language it was configured with. A
 Deepgram stream pinned to `fr-CA` reports nothing; one opened in `multi`
 reports the language most words carried.
 
+### Confirmed text for a duplex model
+
+A recognizer may revise the same sentence several times. A model that only
+accepts appended text would hear every revision. When writing a provider,
+keep one `TranscriptCursor` per session, speaker and recognition segment.
+Give it the entire current hypothesis. Send each nonempty return value once.
+
+```python
+from roomkit.voice import TranscriptCursor
+
+cursor = TranscriptCursor()
+assert cursor.advance("Fly to Rome") == ""
+assert cursor.advance("Fly to Rome", stable_prefix="Fly to ") == "Fly to "
+assert cursor.advance("Fly to Milan", is_final=True) == "Milan"
+```
+
+```rust
+use roomkit::voice::TranscriptCursor;
+
+let mut cursor = TranscriptCursor::new();
+assert_eq!(cursor.advance("Fly to Rome", None, false)?, "");
+assert_eq!(cursor.advance("Fly to Rome", Some("Fly to "), false)?, "Fly to ");
+assert_eq!(cursor.advance("Fly to Milan", None, true)?, "Milan");
+```
+
+Pass `stable_prefix` only when the recognizer explicitly guarantees that
+prefix. If it offers only previews and finals, wait for the final. Keep
+whitespace and spelling intact. The cursor inserts no separator between
+segments. A final seals one segment, even when the speaker continues.
+Start a new cursor for the next segment. For a stream that already delivers
+committed deltas, forward them directly.
+
+An inconsistent prefix, a revision of confirmed text or a late update to
+a sealed segment raises `ValueError` in Python or returns `Err` in Rust.
+The cursor is unchanged. Discard the rejected update and handle the conflict
+before sending more text (RFC §12.4.1).
+
+### Interruption and playback in a duplex cascade
+
+Keep the microphone open during playback. For a cascade that asks RoomKit
+to stop queued audio and report the played duration, use an interruptible
+`RealtimeVoiceChannel` with `full_duplex=False`. A voice activity detector
+only announces sound. Let the provider decide whether to signal
+`speech_start`. With `full_duplex=True` the provider owns interruption
+and playback accounting itself.
+
+Create a `DuplexTurn` per overlapping utterance. Pass a normalized opening
+to `observe` with each provisional decision. Two successive yields with
+the same nonempty opening interrupt once. A final yield or an explicit
+stop interrupts immediately. A keep or wait clears a provisional yield.
+
+```python
+from roomkit.voice import DuplexPlayback, DuplexTurn
+
+turn = DuplexTurn()
+assert not turn.observe("keep", "", False)  # "oui, oui"
+assert not turn.observe("yield", "change de", False)
+assert turn.observe("yield", "change de", False)
+assert not turn.observe("stop", "", True)  # already interrupted
+
+playback = DuplexPlayback("10, 11, 12.")
+assert playback.mark("10", 4480)
+assert playback.mark("10, 11", 4960)
+assert playback.heard(4959) == "10"
+assert playback.heard(4960) == "10, 11"
+```
+
+```rust
+use roomkit::voice::{DuplexPlayback, DuplexTurn};
+
+let mut turn = DuplexTurn::new();
+assert!(turn.observe("stop", "", false));
+let mut playback = DuplexPlayback::new("10, 11, 12.");
+assert!(playback.mark("10", 4480));
+assert!(playback.mark("10, 11", 4960));
+assert_eq!(playback.heard(4959), "10");
+assert_eq!(playback.heard(4960), "10, 11");
+```
+
+Use one playback tracker per answer. Feed exact source prefixes and their
+end times. On interruption, apply the duration returned via
+`truncate_audio`. Without a position or a matching mark, retain an empty
+prefix. Audio in the output queue might never reach the listener. A
+word timestamp is an estimate, especially at a syllable boundary.
+
+The experimental `DuplexProvider` is opt-in. Existing voice channels keep their
+configured providers. The local French example in `roomkit-providers/poc/duplex-kv` injects
+Cohere Transcribe 2, a `DuplexCppEngine`, Phonon and a VAD into
+`DuplexProvider`. Its model accepts cumulative previews that can be
+replaced. Use `TranscriptCursor` for a model that only accepts appended
+text. A second recognizer supplies word times on the synthesized audio.
+
+For buffered audio, pass the same transport to `DuplexProvider` and
+`RealtimeVoiceChannel`. The transport reports the bytes played per block
+through `on_audio_played`, including `played_bytes` for silence. The provider
+keeps the response available for interruption after sending its last block.
+If playback ends early, only the confirmed prefix stays in the dialogue.
+Omit `transport` only for a synchronous output sink.
+
+```python
+provider = DuplexProvider(engine, stt, tts, vad, aligner=aligner, transport=transport)
+channel = RealtimeVoiceChannel(
+    "voice", provider=provider, transport=transport,
+    input_sample_rate=16000, output_sample_rate=24000,
+)
+```
+
+The local MLX recognizer accepts up to 30 seconds per passage. The example
+provider rejects longer turns with a duration error. A new speech start
+cancels an unfinished turn if the detector discarded a short noise burst.
+
 ### Speaker labels from the STT
 
 A recogniser that diarizes itself reports `supports_diarization = True` and

@@ -44,6 +44,12 @@ for the default selection rules and when to override them.
 
 ::: roomkit.voice.stt.STTProvider
 
+::: roomkit.voice.stt.TranscriptCursor
+
+::: roomkit.voice.DuplexTurn
+
+::: roomkit.voice.DuplexPlayback
+
 ::: roomkit.voice.stt.DiarizationSession
 
 ::: roomkit.voice.stt.MockSTTProvider
