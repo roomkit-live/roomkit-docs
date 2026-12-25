@@ -1664,7 +1664,7 @@ Use system mic/speakers for testing:
 ```python
 from __future__ import annotations
 
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 transport = LocalAudioBackend(
     input_sample_rate=24000,   # match the provider output rate for AEC

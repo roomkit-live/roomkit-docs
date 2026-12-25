@@ -22,6 +22,15 @@
 
 ::: roomkit.voice.SpeakerSegment
 
+## Local audio devices
+
+Install `roomkit-providers[local-audio]>=0.16.0` on the device host.
+See [shared microphone capture](capture.md) for a source that keeps listening
+between sessions and [the migration guide](../guides/migrating-providers.md#local-microphone-and-speakers)
+for the old import paths.
+
+::: roomkit_providers.local_audio.LocalAudioBackend
+
 ## STT (Speech-to-Text)
 
 See [recognition modes and live previews](../guides/stt-tts-providers.md#live-previews-with-a-batch-stt-provider)

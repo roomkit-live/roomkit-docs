@@ -16,10 +16,19 @@ lets the session replay what was said before it existed.
 
 Normative reference: RFC Section 12.12.
 
+## Install the microphone driver
+
+```bash
+python -m pip install "roomkit-providers[local-audio]>=0.16.0"
+```
+
+Linux hosts also need the PortAudio runtime. To migrate an existing app,
+see [the import changes](migrating-providers.md#local-microphone-and-speakers).
+
 ## The shape
 
 ```python
-from roomkit.voice.capture import LocalMicSource
+from roomkit_providers.local_audio import LocalMicSource
 
 mic = LocalMicSource(sample_rate=24000, backlog_seconds=10)
 mic.start()                                    # the device opens once
@@ -48,7 +57,7 @@ and flushing in order once the provider handshake completes. There is no new
 control point on the inbound path and no direct call into the provider.
 
 ```python
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 transport = LocalAudioBackend(source=mic, output_sample_rate=24000)
 ```
@@ -141,7 +150,8 @@ source, runs a detector on a thread of its own, works out the mark from the
 moment the phrase began, and detaches before the call.
 
 ```python
-from roomkit.voice import LocalMicSource, WakeWordListener
+from roomkit.voice import WakeWordListener
+from roomkit_providers.local_audio import LocalMicSource
 from roomkit_providers.pipeline.wake import SherpaOnnxWakeWordDetector
 
 mic = LocalMicSource(sample_rate=24000)
@@ -168,7 +178,7 @@ failed. `pre_roll_ms` (500 by default) is the audio kept before the phrase.
 train and no voice to record:
 
 ```bash
-pip install "roomkit-providers[sherpa-pipeline]>=0.15.0"
+pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
 python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
 ```
 

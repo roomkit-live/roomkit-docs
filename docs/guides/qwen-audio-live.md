@@ -24,7 +24,7 @@ Ask Qwen to count slowly, then interrupt with another question. Ask “How many 
 import os
 
 from roomkit import RealtimeVoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit.voice.realtime import QwenLiveConfig, QwenLiveProvider
 
 provider = QwenLiveProvider(QwenLiveConfig(

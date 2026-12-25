@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.15.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.16.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,41 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Local microphone and speakers
+
+Install the optional driver on the device host. Linux also needs the system
+PortAudio runtime.
+
+```bash
+python -m pip install --upgrade "roomkit-providers[local-audio]>=0.16.0"
+```
+
+### Before
+
+```python
+from roomkit.voice.backends import LocalAudioBackend
+from roomkit.voice.capture import LocalMicSource
+```
+
+### Now
+
+```python
+from roomkit_providers.local_audio import LocalAudioBackend, LocalMicSource
+
+mic = LocalMicSource(sample_rate=16000, backlog_seconds=10)
+backend = LocalAudioBackend(source=mic, output_sample_rate=24000)
+```
+
+Only the imports and installation change. Keep `aec=`, device selection,
+latency and mute settings. If the application owns a [shared microphone](shared-mic-capture.md),
+call `mic.start()` once and `mic.stop()` after the last session. Pass a
+capture mark in `metadata={"capture_since": mark}` to replay speech captured
+while the wake listener decided to open a session.
+
+`roomkit.voice.LocalMicSource` also moves to the new package. The SDK still
+exports the capture and backend interfaces, mocks and wake listener.
+The old device imports emit a `FutureWarning` before removal.
 
 ## Audio pipeline
 

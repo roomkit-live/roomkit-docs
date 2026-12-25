@@ -17,7 +17,7 @@ from roomkit import RoomKit, TextContent, HookTrigger
 from roomkit.channels import SMSChannel, VoiceChannel
 from roomkit.voice import AudioPipelineConfig
 from roomkit.voice.stt import STTProvider, MockSTTProvider
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit.voice.backends import MockVoiceBackend
 ```
 
 For chat, messaging, Meta STT, Deepgram STT, Gradium STT and Sherpa-ONNX STT, use [direct provider imports](guides/migrating-providers.md).

@@ -611,10 +611,16 @@ The `model_type="nemo_transducer"` tells sherpa-onnx how to handle the NeMo mode
 
 ### Full pipeline example
 
+For microphone input, install the device driver alongside Sherpa.
+
+```bash
+python -m pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
+```
+
 ```python
 from roomkit import VoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 

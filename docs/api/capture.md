@@ -11,8 +11,7 @@ Normative reference: RFC Section 12.12. Narrative guide:
 ## Quick start
 
 ```python
-from roomkit.voice.capture import LocalMicSource
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend, LocalMicSource
 
 mic = LocalMicSource(sample_rate=24000, backlog_seconds=10)
 mic.start()
@@ -30,7 +29,7 @@ await channel.start_session(            # once the trigger matched
 )
 ```
 
-Install the device implementation with `pip install roomkit[local-audio]`.
+Install the device implementation with `pip install "roomkit-providers[local-audio]>=0.16.0"`.
 
 See the [full example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/voice/audio/shared_mic_capture.py)
 for a complete runnable script.
@@ -47,7 +46,7 @@ for a complete runnable script.
 
 ## Implementations
 
-::: roomkit.voice.capture.LocalMicSource
+::: roomkit_providers.local_audio.LocalMicSource
 
 ::: roomkit.voice.capture.MockCaptureSource
 

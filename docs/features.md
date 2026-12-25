@@ -4517,8 +4517,7 @@ device ownership out of the session, and a **mark** taken when speech began lets
 the session replay what was said before it existed:
 
 ```python
-from roomkit.voice.capture import LocalMicSource
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend, LocalMicSource
 
 mic = LocalMicSource(sample_rate=24000, backlog_seconds=10)
 mic.start()                                      # the device opens once
@@ -4565,7 +4564,7 @@ ends, the transient audio focus a phone gives a call:
 
 ```python
 from roomkit.voice import AudioFocus
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 focus = AudioFocus(MyDucking())                  # your platform's DuckingProvider
 transport = LocalAudioBackend(audio_focus=focus) # each session holds it

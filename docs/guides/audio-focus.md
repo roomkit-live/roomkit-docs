@@ -16,7 +16,7 @@ Normative reference: RFC Section 12.13.
 
 ```python
 from roomkit.voice import AudioFocus, AudioFocusConfig
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 focus = AudioFocus(MyDucking(), AudioFocusConfig(level_db=-15.0, fade_ms=300))
 transport = LocalAudioBackend(audio_focus=focus)

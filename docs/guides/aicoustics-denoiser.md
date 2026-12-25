@@ -86,14 +86,14 @@ For the microphone example, install the voice dependencies and set
 `DEEPGRAM_API_KEY` and `ELEVENLABS_API_KEY` in your environment.
 
 ```bash
-pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers[aicoustics,sherpa-pipeline]>=0.14.0"
+pip install "roomkit[elevenlabs]" "roomkit-providers[local-audio,aicoustics,sherpa-pipeline]>=0.16.0"
 ```
 
 ```python
 import os
 
 from roomkit import RoomKit, VoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit.voice.pipeline import AudioPipelineConfig

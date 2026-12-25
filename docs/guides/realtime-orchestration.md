@@ -99,7 +99,7 @@ Scope: Financial advisory services only
 from roomkit import Agent, RealtimeVoiceChannel, RoomKit
 from roomkit.orchestration import ConversationPipeline, PipelineStage
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 # 1. Define agents (no provider — config-only for speech-to-speech)
 triage = Agent(

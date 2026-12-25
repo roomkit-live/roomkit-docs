@@ -369,7 +369,7 @@ rnnoise = RNNoiseDenoiserProvider(sample_rate=24000)
 | Provider | Library | Notes |
 |----------|---------|-------|
 | `WebRTCNoiseSuppressorProvider` | aec-audio-processing (pip) | Continuous WebRTC NS; 10 ms internal frames |
-| `PlaybackDenoiserProvider` | NumPy (`roomkit[local-audio]`) | Time-paired stereo playback and mono capture at 16 kHz |
+| `PlaybackDenoiserProvider` | NumPy (`roomkit-providers[local-audio]>=0.16.0`) | Time-paired stereo playback and mono capture at 16 kHz |
 | `RNNoiseDenoiserProvider` | librnnoise (system, or `roomkit-providers[rnnoise]`) | Mono PCM16 at 16, 24, or 48 kHz |
 | `SherpaOnnxDenoiserProvider` | sherpa-onnx (pip) | ONNX models, configurable context and silence threshold |
 | `AICousticsDenoiserProvider` | aic-sdk (pip) | Quail neural enhancement, Voice Focus, ~2 ms/frame |
