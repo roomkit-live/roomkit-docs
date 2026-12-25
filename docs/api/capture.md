@@ -61,9 +61,9 @@ for a complete runnable script.
 
 ::: roomkit.voice.wake.WakeWordDetection
 
-::: roomkit.voice.wake.SherpaOnnxWakeWordDetector
+::: roomkit_providers.pipeline.wake.SherpaOnnxWakeWordDetector
 
-::: roomkit.voice.wake.SherpaOnnxWakeWordConfig
+::: roomkit_providers.pipeline.wake.SherpaOnnxWakeWordConfig
 
 ## The subscriber contract
 

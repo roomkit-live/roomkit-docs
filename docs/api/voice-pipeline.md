@@ -76,6 +76,10 @@ Audio processing pipeline for voice channels. See the [Audio Pipeline Stages gui
 
 ::: roomkit.voice.pipeline.diarization.MockDiarizationProvider
 
+::: roomkit_providers.pipeline.diarization.SherpaOnnxDiarizationConfig
+
+::: roomkit_providers.pipeline.diarization.SherpaOnnxDiarizationProvider
+
 ## TTS Stream Filters
 
 ::: roomkit.voice.tts.TTSStreamFilter

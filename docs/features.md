@@ -4546,7 +4546,8 @@ Key properties:
 - **Frames are pre-AEC.** Echo cancellation is per-session and applied
   downstream, so a detector should detach for the duration of a call.
 
-`WakeWordListener` waits for a phrase on such a source, and
+`WakeWordListener` waits for a phrase on such a source.
+Import the detector from `roomkit_providers.pipeline.wake`.
 `SherpaOnnxWakeWordDetector.kroko_fr(["salut marcel"])` recognizes French
 phrases chosen at run time, locally and with no training
 (`roomkit-examples/python/voice/audio/wake_word.py`).

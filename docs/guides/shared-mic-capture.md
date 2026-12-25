@@ -141,7 +141,8 @@ source, runs a detector on a thread of its own, works out the mark from the
 moment the phrase began, and detaches before the call.
 
 ```python
-from roomkit.voice import LocalMicSource, SherpaOnnxWakeWordDetector, WakeWordListener
+from roomkit.voice import LocalMicSource, WakeWordListener
+from roomkit_providers.pipeline.wake import SherpaOnnxWakeWordDetector
 
 mic = LocalMicSource(sample_rate=24000)
 mic.start()
@@ -167,7 +168,7 @@ failed. `pre_roll_ms` (500 by default) is the audio kept before the phrase.
 train and no voice to record:
 
 ```bash
-pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
+pip install "roomkit-providers[sherpa-pipeline]>=0.15.0"
 python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
 ```
 

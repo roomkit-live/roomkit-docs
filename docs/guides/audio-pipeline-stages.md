@@ -502,10 +502,13 @@ Hooks: `ON_SPEECH_START`, `ON_SPEECH_END`, `ON_VAD_SILENCE`, `ON_VAD_AUDIO_LEVEL
 
 ## Stage: Speaker Diarization
 
-Identifies **who** is speaking. Only processes frames during active speech (requires VAD).
+Identifies **who** is speaking during active speech. Configure a VAD and
+install `roomkit-providers[sherpa-pipeline]>=0.15.0`. Give each room its
+own provider so that its enrolled speakers stay in that room. In this
+example, `pcm` holds a single speaker's 16 kHz mono PCM16 audio.
 
 ```python
-from roomkit.voice.pipeline.diarization import (
+from roomkit_providers.pipeline.diarization import (
     SherpaOnnxDiarizationConfig,
     SherpaOnnxDiarizationProvider,
 )
@@ -516,7 +519,7 @@ diarization = SherpaOnnxDiarizationProvider(
 diarization.enroll_speaker("Sylvain", diarization.extract_embedding(pcm, 16000))
 ```
 
-Returns `DiarizationResult(speaker_id, confidence, is_new_speaker)` and fires `ON_SPEAKER_CHANGE` when the speaker changes. A stage reports a voice it attributes to nobody with `speaker_id=None`, which is no speaker — it fires no change and does not reset the last one (the result stays on the frame); any non-empty string is a speaker, so a stage of your own turns its own spelling of nobody into `None`. The sherpa-onnx provider matches against enrolled voices and returns `None` below `search_threshold`.
+Returns `DiarizationResult(speaker_id, confidence, is_new_speaker)` and fires `ON_SPEAKER_CHANGE` when the speaker changes. A stage reports a voice it attributes to nobody with `speaker_id=None`, which is no speaker — it fires no change and does not reset the last one (the result stays on the frame); any non-empty string is a speaker, so a stage of your own turns its own spelling of nobody into `None`. The sherpa-onnx provider matches against enrolled voices and returns a result with `speaker_id=None` below `search_threshold`.
 
 !!! tip
     To put the stage's speaker on each transcript — one room message with `sender_name` — pass `pipeline_speakers=True` to the `VoiceChannel`. See [Speakers from the pipeline stage](stt-tts-providers.md#speakers-from-the-pipeline-stage).

@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.14.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.15.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -36,7 +36,7 @@ This example also enables the optional native gain controller. Omit
 `agc=` to keep the previous input level.
 
 ```bash
-python -m pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
+python -m pip install "roomkit-providers[sherpa-pipeline]>=0.15.0"
 python -m roomkit.local_models download ten-vad
 ```
 
@@ -61,11 +61,28 @@ pipeline = AudioPipelineConfig(
 | `AICousticsDenoiserProvider` | `roomkit_providers.pipeline.denoiser` | `aicoustics` |
 | `SherpaOnnxDenoiserProvider` | `roomkit_providers.pipeline.denoiser` | `sherpa-pipeline` |
 | `SherpaOnnxVADProvider` | `roomkit_providers.pipeline.vad` | `sherpa-pipeline` |
+| `SherpaOnnxDiarizationProvider` | `roomkit_providers.pipeline.diarization` | `sherpa-pipeline` |
+| `SherpaOnnxWakeWordDetector` | `roomkit_providers.pipeline.wake` | `sherpa-pipeline` |
 | `SmartTurnDetector` | `roomkit_providers.pipeline.turn` | `smart-turn` |
 
 The `sherpa-onnx` extra for STT and TTS installs the native runtime alone.
-The `sherpa-pipeline` extra includes the Python API the VAD and denoiser
-need. For details, see [Audio pipeline stages](audio-pipeline-stages.md).
+The `sherpa-pipeline` extra also includes the Python API for VAD, denoising,
+speaker identification and wake phrases.
+
+### Speaker identification and wake phrases
+
+With providers 0.15.0, change the imports for both the configuration and
+the implementation. Keep the existing model files and enrollment calls.
+
+| Previous import from | New import from | Names |
+| --- | --- | --- |
+| `roomkit.voice.pipeline.diarization` | `roomkit_providers.pipeline.diarization` | `SherpaOnnxDiarizationConfig`, `SherpaOnnxDiarizationProvider` |
+| `roomkit.voice` or `roomkit.voice.wake` | `roomkit_providers.pipeline.wake` | `SherpaOnnxWakeWordConfig`, `SherpaOnnxWakeWordDetector` |
+
+Keep importing `WakeWordListener` and `LocalMicSource` from `roomkit.voice`.
+The SDK still manages microphone capture and replay. See the
+[wake phrase example](shared-mic-capture.md#waiting-for-a-wake-phrase)
+and [speaker enrollment](audio-pipeline-stages.md#stage-speaker-diarization).
 
 ## Local speech synthesis
 

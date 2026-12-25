@@ -221,7 +221,8 @@ voice = VoiceChannel(
 - Refused without a diarization stage, and in batch mode, where one flush may
   hold several voices.
 
-`SherpaOnnxDiarizationProvider` identifies **enrolled** voices, and only
+Import `SherpaOnnxDiarizationProvider` from `roomkit_providers.pipeline.diarization`.
+It identifies **enrolled** voices, and only
 behind a VAD: it extracts an embedding when an utterance ends (and every 2 s
 of speech), so it names nobody in continuous mode. Its label is the enrolled
 name: enroll `"Sylvain"` and the message reads `"Speaker Sylvain"` until a
