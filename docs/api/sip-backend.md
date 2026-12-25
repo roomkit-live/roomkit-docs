@@ -2,12 +2,12 @@
 
 The SIP backend handles the full SIP call lifecycle: incoming INVITE → SDP negotiation → RTP media → BYE teardown. For PBX and SIP trunk integration.
 
-Install with: `pip install roomkit[sip]`
+Install with: `pip install roomkit-providers[sip]`
 
 ## Quick start
 
 ```python
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 
 backend = SIPVoiceBackend(
     local_sip_addr=("0.0.0.0", 5060),
@@ -22,7 +22,7 @@ See the [full SIP example](https://github.com/roomkit-live/roomkit-examples/blob
 
 ## API Reference
 
-::: roomkit.voice.backends.SIPVoiceBackend
+::: roomkit_providers.voice.SIPVoiceBackend
 
 ## Codecs
 
@@ -37,7 +37,7 @@ The SIP backend negotiates codecs via SDP. Supported codecs:
 By default, the backend accepts all three codecs with G.722 preferred. You can restrict codecs via `supported_codecs`:
 
 ```python
-from roomkit.voice.backends import PT_G722, PT_PCMA, PT_PCMU, SIPVoiceBackend
+from roomkit_providers.voice import PT_G722, PT_PCMA, PT_PCMU, SIPVoiceBackend
 
 # G.722 only (wideband)
 backend = SIPVoiceBackend(

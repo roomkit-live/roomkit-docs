@@ -33,7 +33,7 @@ Direct RTP video transport with pre-configured endpoints. No SIP signaling â€” y
 ### Quick start
 
 ```python
-from roomkit.video.backends import RTPVideoBackend
+from roomkit_providers.voice import RTPVideoBackend
 from roomkit import VoiceChannel
 from roomkit.voice.pipeline import AudioPipelineConfig
 
@@ -56,7 +56,7 @@ video_session = backend.video.get_session(session.id)
 Install with:
 
 ```
-pip install roomkit[rtp]
+pip install roomkit-providers[rtp]
 ```
 
 ### Constructor parameters
@@ -97,7 +97,7 @@ SIP-based video transport with full call signaling. Extends `SIPVoiceBackend` â€
 ### Quick start
 
 ```python
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 from roomkit import VoiceChannel
 from roomkit.voice import VoiceSession
 
@@ -126,7 +126,7 @@ await backend.start()
 Install with:
 
 ```
-pip install roomkit[sip]
+pip install roomkit-providers[sip]
 ```
 
 ### Constructor parameters

@@ -23,7 +23,7 @@ WebTransport is a compelling alternative when:
 ## Installation
 
 ```bash
-pip install 'roomkit[webtransport]'
+pip install 'roomkit-providers[webtransport]'
 ```
 
 This installs `aioquic` for QUIC/HTTP3 support.
@@ -44,7 +44,7 @@ For production, use a proper certificate from a CA (Let's Encrypt, etc.).
 
 ```python
 from roomkit import RoomKit, VoiceChannel
-from roomkit.voice.backends import WebTransportBackend
+from roomkit_providers.voice import WebTransportBackend
 
 backend = WebTransportBackend(
     host="0.0.0.0",
@@ -161,7 +161,7 @@ async function receiveAudio() {
 Combine WebTransport with other backends for cross-transport bridging:
 
 ```python
-from roomkit.voice.backends import SIPVoiceBackend, WebTransportBackend
+from roomkit_providers.voice import SIPVoiceBackend, WebTransportBackend
 
 wt_backend = WebTransportBackend(port=4433, certificate="cert.pem", private_key="key.pem")
 sip_backend = SIPVoiceBackend(local_sip_addr=("0.0.0.0", 5060))
@@ -194,7 +194,7 @@ See [Several Transports in One Room](audio-bridge.md#several-transports-in-one-r
 used, and `aioquic` is required when the backend starts:
 
 ```python
-from roomkit.voice.backends import WebTransportBackend
+from roomkit_providers.voice import WebTransportBackend
 
 backend = WebTransportBackend(port=4433, certificate="cert.pem", private_key="key.pem")
 ```

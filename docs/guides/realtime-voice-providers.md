@@ -1648,7 +1648,7 @@ Bridge SIP calls to realtime AI:
 ```python
 from __future__ import annotations
 
-from roomkit.voice.realtime import SIPRealtimeTransport
+from roomkit_providers.voice import SIPRealtimeTransport
 
 transport = SIPRealtimeTransport(backend=sip_backend)
 ```

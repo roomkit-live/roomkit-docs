@@ -5,7 +5,7 @@ A voice backend that handles the full SIP call lifecycle: listening for incoming
 ## Quick start
 
 ```python
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 from roomkit.voice import VoiceSession
 
 backend = SIPVoiceBackend(
@@ -28,7 +28,7 @@ await backend.start()
 Install with:
 
 ```
-pip install roomkit[sip]
+pip install roomkit-providers[sip]
 ```
 
 This pulls in both `aiosipua` and `aiortp` transitively.

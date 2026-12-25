@@ -15,7 +15,7 @@ the conversation to a room.
 pip install roomkit "roomkit-providers>=0.6.0"
 ```
 
-For a new key that still needs an invite, install `roomkit[buzz]` for the
+For a new key that still needs an invite, install `roomkit-providers[buzz]` for the
 [`buzzkit` client](https://pypi.org/project/buzzkit/). Voice huddles also use
 that extra. On the RoomKit development branch, the SDK imports
 `BuzzRelaySource` and `BuzzProvider` resolve to the native `BuzzRelay`
@@ -143,7 +143,7 @@ reaction result's `provider_message_id`.
 
 ## Voice: huddles
 
-Use the SDK configuration below with `roomkit[buzz]` for huddle audio.
+Use the provider configuration below with `roomkit-providers[buzz]` for huddle audio.
 
 Buzz **huddles** are live voice calls: when someone starts one in a channel,
 the relay creates an **ephemeral channel** and announces it on the parent
@@ -154,10 +154,10 @@ member of the parent channel is admitted to its huddles automatically.
 
 Two pieces bridge huddles to RoomKit's realtime voice stack:
 
-- [`BuzzHuddleBackend`][roomkit.voice.backends.buzz_huddle.BuzzHuddleBackend]
+- [`BuzzHuddleBackend`][roomkit_providers.voice.BuzzHuddleBackend]
   — the `VoiceBackend` that carries huddle audio for a
   `RealtimeVoiceChannel`.
-- [`BuzzHuddleWatcher`][roomkit.voice.backends.buzz_huddle.BuzzHuddleWatcher]
+- [`BuzzHuddleWatcher`][roomkit_providers.voice.BuzzHuddleWatcher]
   — the announcement→call lifecycle: watches the parent channel for
   kind-48100 events (through a `BuzzRelaySource` with `auto_restart`, so
   relay reconnection is handled), dials each huddle, bridges it, and rejoins
@@ -167,7 +167,7 @@ Two pieces bridge huddles to RoomKit's realtime voice stack:
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit_providers.buzz.relay import BuzzConfig
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice.backends import BuzzHuddleBackend, BuzzHuddleWatcher
+from roomkit_providers.voice import BuzzHuddleBackend, BuzzHuddleWatcher
 
 kit = RoomKit()
 voice = RealtimeVoiceChannel(
@@ -218,7 +218,7 @@ await watcher.start()          # or: await watcher.bridge("<huddle-uuid>")
 
 For custom announcement handling (e.g. filtering which huddles to join),
 subscribe your own source with `kinds=[KIND_HUDDLE_STARTED]` and
-[`huddle_announcement_parser`][roomkit.sources.buzz.huddle_announcement_parser],
+[`huddle_announcement_parser`][roomkit_providers.voice.huddle_announcement_parser],
 and call `watcher.bridge(huddle_id)` from your own hook.
 
 ## Run it as a first-class agent

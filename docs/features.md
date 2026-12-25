@@ -3992,7 +3992,7 @@ graceful exit path (`kit.close()`) for every stop cause.
 `BUZZ_RELAY_URL` / `BUZZ_AUTH_TAG` triplet, so the same script deploys under
 any launcher.
 
-For messaging, install `roomkit-providers>=0.6.0`. Invite helpers and voice huddles use `roomkit[buzz]`. See the
+For messaging, install `roomkit-providers>=0.6.0`. Invite helpers and voice huddles use `roomkit-providers[buzz]`. See the
 [Buzz (Nostr) guide](guides/buzz.md).
 
 ### WhatsApp Channel
@@ -4139,7 +4139,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | Backend | Transport | VAD | Dependency |
 |---------|-----------|-----|------------|
 | `FastRTCVoiceBackend` | WebSocket | ReplyOnPause (built-in) | `roomkit[fastrtc]` |
-| `WebTransportBackend` | QUIC datagrams (HTTP/3) | External (pipeline) | `roomkit[webtransport]` |
+| `WebTransportBackend` | QUIC datagrams (HTTP/3) | External (pipeline) | `roomkit-providers[webtransport]` |
 | `MockVoiceBackend` | In-memory | Simulated | None |
 
 **STT providers:**
@@ -4460,7 +4460,7 @@ Lazy-loaded via `roomkit.voice.get_fastrtc_realtime_transport()` and `roomkit.vo
 The `WebTransportBackend` uses [WebTransport](https://www.w3.org/TR/webtransport/) (HTTP/3 over QUIC) for low-latency audio transport via **unreliable datagrams** — no head-of-line blocking, no ICE/STUN/TURN negotiation:
 
 ```python
-from roomkit.voice.backends import WebTransportBackend
+from roomkit_providers.voice import WebTransportBackend
 
 backend = WebTransportBackend(
     host="0.0.0.0",
@@ -4481,7 +4481,7 @@ The backend:
 
 Wire protocol: `[2 bytes sample_rate/100 LE] [PCM-16 LE audio data]`
 
-Lazy-loaded via `roomkit.voice.get_webtransport_backend()`. Install with `pip install 'roomkit[webtransport]'`.
+Lazy-loaded via `roomkit.voice.get_webtransport_backend()`. Install with `pip install 'roomkit-providers[webtransport]'`.
 
 #### Packet Loss Concealment (SIP/RTP)
 
@@ -4760,7 +4760,7 @@ See the [Video & Vision guide](guides/video-vision.md) for full documentation.
 Real-time video transport over RTP, extending the voice backends with parallel video sessions. A single backend handles both audio and video for a call.
 
 ```python
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 
 # SIP backend with audio + video
 backend = SIPVideoBackend(
@@ -4787,8 +4787,8 @@ await backend.start()
 
 | Backend | Signaling | Dependencies | Use Case |
 |---------|-----------|-------------|----------|
-| `RTPVideoBackend` | None (direct RTP) | `roomkit[rtp]` | Pre-configured RTP endpoints |
-| `SIPVideoBackend` | Full SIP (INVITE/BYE/SDP) | `roomkit[sip]` | PBX/trunk integration |
+| `RTPVideoBackend` | None (direct RTP) | `roomkit-providers[rtp]` | Pre-configured RTP endpoints |
+| `SIPVideoBackend` | Full SIP (INVITE/BYE/SDP) | `roomkit-providers[sip]` | PBX/trunk integration |
 
 Both backends extend their voice counterparts (`RTPVoiceBackend`, `SIPVoiceBackend`) — audio-only calls work without changes. Video is added when the remote party offers it.
 
@@ -4803,7 +4803,7 @@ Use `RealtimeAVBridge` to wire any voice/video backend (SIP, RTP, local mic) to 
 ```python
 from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.video.pipeline.filter import WatermarkFilter
 from roomkit.voice.realtime import RealtimeAVBridge

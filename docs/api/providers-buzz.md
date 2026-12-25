@@ -29,7 +29,7 @@ await kit.attach_source("buzz", source)
 
 ::: roomkit.providers.buzz.MockBuzzProvider
 
-::: roomkit.sources.huddle_announcement_parser
+::: roomkit_providers.voice.huddle_announcement_parser
 
 ## Agent lifecycle
 
@@ -39,6 +39,6 @@ await kit.attach_source("buzz", source)
 
 ## Voice (huddles)
 
-::: roomkit.voice.backends.BuzzHuddleBackend
+::: roomkit_providers.voice.BuzzHuddleBackend
 
-::: roomkit.voice.backends.BuzzHuddleWatcher
+::: roomkit_providers.voice.BuzzHuddleWatcher

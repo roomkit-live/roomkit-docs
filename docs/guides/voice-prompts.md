@@ -184,7 +184,7 @@ await backend.send_audio(session, pcm_bytes_at_codec_rate)
 
 ```bash
 uv run --locked --extra sip python -m telephony.voice_sip_play_prompt               # mock transport, no infrastructure
-SIP_MODE=1 uv run --locked --extra sip python -m telephony.voice_sip_play_prompt    # real SIP trunk, needs roomkit[sip]
+SIP_MODE=1 uv run --locked --extra sip python -m telephony.voice_sip_play_prompt    # real SIP trunk, needs roomkit-providers[sip]
 ```
 
 The mock run walks through four states and prints what reached each stage: the welcome prompt (with the resampled byte count), a caller talking over a deafened prompt (nothing transcribed), a turn with only the AI muted (transcribed and stored, no speech), and a normal turn (the AI answers).

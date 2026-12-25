@@ -2,12 +2,12 @@
 
 The RTP backend sends and receives voice audio over RTP for integration with PBX/SIP gateways or any system that speaks RTP.
 
-Install with: `pip install roomkit[rtp]`
+Install with: `pip install roomkit-providers[rtp]`
 
 ## Quick start
 
 ```python
-from roomkit.voice.backends import RTPVoiceBackend
+from roomkit_providers.voice import RTPVoiceBackend
 
 backend = RTPVoiceBackend(
     local_addr=("0.0.0.0", 10000),
@@ -19,7 +19,7 @@ See the [full RTP example](https://github.com/roomkit-live/roomkit-examples/blob
 
 ## API Reference
 
-::: roomkit.voice.backends.RTPVoiceBackend
+::: roomkit_providers.voice.RTPVoiceBackend
 
 ## Capabilities
 

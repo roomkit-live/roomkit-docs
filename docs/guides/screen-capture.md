@@ -229,8 +229,8 @@ if VideoCapability.SCREEN_SHARE in backend.capabilities:
 |---------|--------|---------|-------------|-----------|
 | `ScreenCaptureBackend` | Screen / monitor / region | `roomkit[screen-capture]` | 1–10 | Inbound only |
 | `LocalVideoBackend` | Webcam (OpenCV) | `roomkit[local-video]` | 15–30 | Inbound only |
-| `RTPVideoBackend` | RTP network stream | `roomkit[rtp]` | 30 | Bidirectional |
-| `SIPVideoBackend` | SIP A/V call | `roomkit[sip]` | 30 | Bidirectional |
+| `RTPVideoBackend` | RTP network stream | `roomkit-providers[rtp]` | 30 | Bidirectional |
+| `SIPVideoBackend` | SIP A/V call | `roomkit-providers[sip]` | 30 | Bidirectional |
 | `MockVideoBackend` | Simulated frames | Built-in | N/A | Testing |
 
 ## Example

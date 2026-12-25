@@ -39,8 +39,8 @@ Backends are pure transports — they capture or receive frames and deliver them
 |---------|--------|---------|-------|
 | `LocalVideoBackend` | Webcam (OpenCV) | `roomkit[local-video]` | [Video & Vision](video-vision.md) |
 | `ScreenCaptureBackend` | Screen / monitor / region | `roomkit[screen-capture]` | [Screen Capture](screen-capture.md) |
-| `RTPVideoBackend` | Direct RTP endpoints | `roomkit[rtp]` | [Video Backends](video-backends.md) |
-| `SIPVideoBackend` | Full SIP signaling (INVITE/BYE/SDP) | `roomkit[sip]` | [Video Backends](video-backends.md) |
+| `RTPVideoBackend` | Direct RTP endpoints | `roomkit-providers[rtp]` | [Video Backends](video-backends.md) |
+| `SIPVideoBackend` | Full SIP signaling (INVITE/BYE/SDP) | `roomkit-providers[sip]` | [Video Backends](video-backends.md) |
 | `FastRTCVideoBackend` | WebRTC via FastRTC | `roomkit[fastrtc]` | — |
 | `WebSocketVideoBackend` | Browser WebSocket | — | — |
 | `MockVideoBackend` | Simulated frames | Built-in | — |

@@ -5,7 +5,7 @@ A voice backend that sends and receives audio over RTP, for integration with PBX
 ## Quick start
 
 ```python
-from roomkit.voice.backends import RTPVoiceBackend
+from roomkit_providers.voice import RTPVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, MockVADProvider
 from roomkit import VoiceChannel
 
@@ -26,7 +26,7 @@ await kit.leave(session)
 Install with:
 
 ```
-pip install roomkit[rtp]
+pip install roomkit-providers[rtp]
 ```
 
 ## Constructor parameters

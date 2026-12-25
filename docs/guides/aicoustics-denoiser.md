@@ -12,7 +12,7 @@ Key characteristics:
 ## Installation
 
 ```bash
-pip install "roomkit-providers[aicoustics]>=0.14.0"
+pip install "roomkit-providers[aicoustics]>=0.17.0"
 ```
 
 Set your license key as an environment variable:
@@ -34,26 +34,22 @@ from roomkit_providers.pipeline.denoiser import AICousticsDenoiserConfig, AICous
 from roomkit.voice.pipeline import AudioPipelineConfig
 
 denoiser = AICousticsDenoiserProvider(
-    AICousticsDenoiserConfig(model="quail-vf-2.0-l-16khz")
+    AICousticsDenoiserConfig(model="quail-vf-2.3-l-16khz")
 )
 pipeline = AudioPipelineConfig(denoiser=denoiser)
 ```
 
-## Model Comparison
+## Choosing a model
 
-| Model | Size | Sample Rate | Features | Use Case |
-|-------|------|-------------|----------|----------|
-| `quail-vf-2.0-l-16khz` | Large | 16 kHz | Denoise + dereverb + Voice Focus | Best quality for voice AI / STT |
-| `quail-2.0-l-16khz` | Large | 16 kHz | Denoise + dereverb | General enhancement without speaker isolation |
-| `quail-2.0-s-16khz` | Small | 16 kHz | Denoise + dereverb | Lower latency, smaller footprint |
-
-The **VF (Voice Focus)** models include speaker isolation — they suppress competing speakers and keep only the primary talker. This is especially useful for multi-party environments.
+Version 0.17.0 uses `aic-sdk` 4 and defaults to `quail-vf-2.3-l-16khz`.
+If you pinned a model, check that it is available with SDK 4 before
+upgrading. Omit `model` to follow the provider default.
 
 ## Configuration Reference
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `model` | `str` | `"quail-vf-2.0-l-16khz"` | Model identifier for download |
+| `model` | `str` | `"quail-vf-2.3-l-16khz"` | Model identifier for download |
 | `model_dir` | `str` | `"./models"` | Local cache directory for downloaded models |
 | `license_key` | `str` | `""` | SDK license key (falls back to `AIC_SDK_LICENSE` env var) |
 | `enhancement_level` | `float` | `0.8` | Enhancement strength from 0.0 to 1.0 |
@@ -86,7 +82,7 @@ For the microphone example, install the voice dependencies and set
 `DEEPGRAM_API_KEY` and `ELEVENLABS_API_KEY` in your environment.
 
 ```bash
-pip install "roomkit[elevenlabs]" "roomkit-providers[local-audio,aicoustics,sherpa-pipeline]>=0.16.0"
+pip install "roomkit[elevenlabs]" "roomkit-providers[local-audio,aicoustics,sherpa-pipeline]>=0.17.0"
 ```
 
 ```python
@@ -104,7 +100,7 @@ kit = RoomKit()
 
 denoiser = AICousticsDenoiserProvider(
     AICousticsDenoiserConfig(
-        model="quail-vf-2.0-l-16khz",
+        model="quail-vf-2.3-l-16khz",
         enhancement_level=0.8,
     )
 )

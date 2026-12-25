@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.16.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.17.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,43 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Voice transports and video calls
+
+Install the extras you use. For example, a SIP phone with a video track needs
+`python -m pip install --upgrade "roomkit-providers[sip]>=0.17.0"`.
+The Python transport adapters keep their constructors and callback signatures.
+The older imports emit `FutureWarning` on the development branch.
+
+### Before
+
+```python
+from roomkit.video.backends import SIPVideoBackend
+from roomkit.voice.backends import PT_PCMU, SIPVoiceBackend
+from roomkit.voice.realtime import SIPRealtimeTransport
+```
+
+### After
+
+```python
+from roomkit_providers.voice import PT_PCMU, SIPRealtimeTransport, SIPVideoBackend, SIPVoiceBackend
+```
+
+| Previously imported from | Names now in `roomkit_providers.voice` | Extra |
+| --- | --- | --- |
+| `roomkit.voice.backends` | `SIPVoiceBackend`, `PT_PCMU`, `PT_PCMA`, `PT_G722` | `sip` |
+| `roomkit.voice.backends` | `RTPVoiceBackend` | `rtp` |
+| `roomkit.video.backends` | `SIPVideoBackend`, `RTPVideoBackend` | `sip` or `rtp` |
+| `roomkit.voice.realtime` | `SIPRealtimeTransport` | `sip` |
+| `roomkit.voice.backends` | `WebTransportBackend` | `webtransport` |
+| `roomkit.voice.backends.webtransport` | `WebTransportConnectRequest` | `webtransport` |
+| `roomkit.voice.backends` | `TwilioWebSocketBackend` | None |
+| `roomkit.voice.backends` | `BuzzHuddleBackend`, `BuzzHuddleWatcher` | `buzz` |
+| `roomkit.sources` | `KIND_HUDDLE_STARTED`, `huddle_announcement_parser` | None |
+
+Keep `VoiceBackend`, `VoiceSession`, channels and mocks in RoomKit. For a
+combined call, create one video backend. It handles the audio on the same
+connection. See [SIP](sip-backend.md) and [RTP](rtp-backend.md).
 
 ## Local microphone and speakers
 
@@ -54,6 +91,10 @@ exports the capture and backend interfaces, mocks and wake listener.
 The old device imports emit a `FutureWarning` before removal.
 
 ## Audio pipeline
+
+For ai|coustics, install `roomkit-providers[aicoustics]>=0.17.0`. The
+provider now uses SDK 4. Remove an older model pin to use the default
+`quail-vf-2.3-l-16khz` or choose a compatible SDK 4 model.
 
 The SDK keeps `AudioPipelineConfig`, the stage interfaces, energy VAD,
 simple gain control and the mocks. Move each external stage and its
@@ -114,7 +155,7 @@ the implementation. Keep the existing model files and enrollment calls.
 | `roomkit.voice.pipeline.diarization` | `roomkit_providers.pipeline.diarization` | `SherpaOnnxDiarizationConfig`, `SherpaOnnxDiarizationProvider` |
 | `roomkit.voice` or `roomkit.voice.wake` | `roomkit_providers.pipeline.wake` | `SherpaOnnxWakeWordConfig`, `SherpaOnnxWakeWordDetector` |
 
-Keep importing `WakeWordListener` and `LocalMicSource` from `roomkit.voice`.
+Keep importing `WakeWordListener` from `roomkit.voice` and use `LocalMicSource` from `roomkit_providers.local_audio`.
 The SDK still manages microphone capture and replay. See the
 [wake phrase example](shared-mic-capture.md#waiting-for-a-wake-phrase)
 and [speaker enrollment](audio-pipeline-stages.md#stage-speaker-diarization).

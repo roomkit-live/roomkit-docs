@@ -18,7 +18,7 @@ Enable bridging by passing `bridge=True` to `VoiceChannel`:
 
 ```python
 from roomkit import RoomKit, VoiceChannel
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 
 backend = SIPVoiceBackend(
     local_sip_addr=("0.0.0.0", 5060),
@@ -163,7 +163,8 @@ participants on WebRTC. One `VoiceChannel` serves them all. Build it on one
 backend and add the others with `add_backend()`:
 
 ```python
-from roomkit.voice.backends import FastRTCVoiceBackend, SIPVoiceBackend
+from roomkit.voice.backends import FastRTCVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 
 fastrtc_backend = FastRTCVoiceBackend()
 sip_backend = SIPVoiceBackend(local_sip_addr=("0.0.0.0", 5060))

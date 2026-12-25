@@ -23,7 +23,7 @@ The avatar runs as an **outbound audio tap** on `AudioVideoChannel` — it obser
 
 ```bash
 # Core (always needed)
-pip install roomkit[sip,video]
+pip install roomkit[video] roomkit-providers[sip]
 
 # For MuseTalk (real lip-sync, requires NVIDIA GPU):
 git clone https://github.com/TMElyralab/MuseTalk.git
@@ -38,7 +38,7 @@ from __future__ import annotations
 import asyncio
 from roomkit import AIChannel, AudioVideoChannel, ChannelCategory, RoomKit
 from roomkit.video.avatar import MockAvatarProvider
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 
 async def main():

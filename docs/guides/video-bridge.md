@@ -15,7 +15,7 @@ Enable video bridging by passing `bridge=True` to `VideoChannel` or
 ```python
 from roomkit import RoomKit, AudioVideoChannel
 from roomkit.video import VideoBridgeConfig
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 
 backend = SIPVideoBackend(

@@ -46,7 +46,7 @@ The bridge handles audio resampling (48kHz → SIP codec rate), video encoding (
 ```bash
 pip install roomkit[anam]
 # With SIP transport + video encoding:
-pip install roomkit[anam,sip,video]
+pip install roomkit[anam,video] roomkit-providers[sip]
 ```
 
 ---
@@ -56,7 +56,7 @@ pip install roomkit[anam,sip,video]
 ```python
 from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.voice.realtime import RealtimeAVBridge
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 
 sip = SIPVideoBackend(
@@ -298,7 +298,7 @@ Bridge SIP phone calls to Anam — the caller talks to a photorealistic AI avata
 ```python
 from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.backends import SIPVideoBackend
+from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.video.pipeline.filter import WatermarkFilter
 from roomkit.video import make_text_frame

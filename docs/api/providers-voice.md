@@ -423,9 +423,9 @@ Install with: `pip install roomkit[gemini]`
 
 ## RTP Backend
 
-::: roomkit.voice.backends.RTPVoiceBackend
+::: roomkit_providers.voice.RTPVoiceBackend
 
-Install with: `pip install roomkit[rtp]`
+Install with: `pip install roomkit-providers[rtp]`
 
 ## Mock Voice Backend
 
