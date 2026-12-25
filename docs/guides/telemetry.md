@@ -303,7 +303,7 @@ profiler = PyroscopeProfiler(
 | `DELIVERY` | `transport.py` | Transport channel delivery |
 | `VOICE_SESSION` | `voice.py` | Voice session lifecycle (start → end) |
 | `STORE_QUERY` | `postgres.py` | Database operation (create, get, append) |
-| `BACKEND_CONNECT` | `fastrtc.py`, `sip.py`, `rtp.py` | Voice backend connection |
+| `BACKEND_CONNECT` | `roomkit_providers.voice` (FastRTC, SIP, RTP) | Voice backend connection |
 | `REALTIME_SESSION` | `realtime_voice.py` | Realtime voice session lifetime |
 | `REALTIME_TURN` | `realtime_voice.py` | Single AI response turn |
 | `REALTIME_TOOL_CALL` | `realtime_voice.py` | Realtime tool execution |

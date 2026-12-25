@@ -1621,7 +1621,7 @@ Browser-based WebRTC with low latency:
 ```python
 from __future__ import annotations
 
-from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 transport = FastRTCRealtimeTransport(
     input_sample_rate=16000,
@@ -2061,7 +2061,7 @@ from fastapi import FastAPI
 
 from roomkit import RealtimeVoiceChannel, RoomKit, Tool
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 app = FastAPI()
 kit = RoomKit()

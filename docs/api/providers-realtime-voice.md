@@ -228,7 +228,7 @@ Install with: `pip install roomkit[websocket]`
 ### FastRTC Transport (WebRTC)
 
 ```python
-from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 transport = FastRTCRealtimeTransport(
     input_sample_rate=16000,   # Mic input sample rate
@@ -241,9 +241,9 @@ mount_fastrtc_realtime(app, transport, path="/rtc-realtime")
 
 WebRTC-based transport using [FastRTC](https://github.com/gradio-app/fastrtc) in **passthrough mode** (no VAD). Audio flows bidirectionally between the browser and the speech-to-speech AI provider, which handles its own server-side VAD.
 
-Unlike the `FastRTCVoiceBackend` (which uses `ReplyOnPause` for VAD in the traditional `VoiceChannel` pipeline), this transport simply passes audio through — ideal for speech-to-speech providers like OpenAI Realtime or Gemini Live.
+With `FastRTCVoiceBackend`, the RoomKit audio pipeline handles speech detection. With `FastRTCRealtimeTransport`, the speech-to-speech provider detects turns.
 
-Install with: `pip install roomkit[fastrtc]`
+Install with: `pip install "roomkit-providers[fastrtc]>=0.19.0"`
 
 **Connection flow:**
 
@@ -269,9 +269,9 @@ JSON messages (transcriptions, speaking indicators) are sent via the WebRTC Data
 | Transport | Protocol | VAD | Dependency |
 |-----------|----------|-----|------------|
 | `WebSocketRealtimeTransport` | WebSocket | Provider-side | `roomkit[websocket]` |
-| `FastRTCRealtimeTransport` | WebRTC | Provider-side | `roomkit[fastrtc]` |
+| `FastRTCRealtimeTransport` | WebRTC | Provider-side | `roomkit-providers[fastrtc]` |
 
-Lazy-loaded via `roomkit.voice.get_fastrtc_realtime_transport()` and `roomkit.voice.get_mount_fastrtc_realtime()` to avoid requiring `fastrtc`/`numpy` at import time.
+Import both names from `roomkit_providers.voice`.
 
 ## Mock Classes
 
@@ -409,7 +409,7 @@ See [`setup_realtime_vision()`](../guides/video-vision.md#realtime-voice-integra
 from fastapi import FastAPI
 from roomkit import RoomKit, RealtimeVoiceChannel
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 app = FastAPI()
 

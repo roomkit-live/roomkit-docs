@@ -4098,7 +4098,7 @@ Real-time voice communication with STT, TTS, and VAD integration:
 from roomkit import VoiceChannel
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
-from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
+from roomkit_providers.voice import FastRTCVoiceBackend, mount_fastrtc_voice
 
 # Create providers
 stt = DeepgramSTTProvider(DeepgramSTTConfig(api_key="..."))
@@ -4117,7 +4117,7 @@ voice = VoiceChannel(
 kit.register_channel(voice)
 
 # Mount FastRTC WebSocket endpoint on FastAPI app
-mount_fastrtc_voice(app, backend, path="/fastrtc")
+mount_fastrtc_voice(app, backend, path="/fastrtc", auth=authenticate)
 ```
 
 The `VoiceChannel` orchestrates the full real-time pipeline:
@@ -4138,7 +4138,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 
 | Backend | Transport | VAD | Dependency |
 |---------|-----------|-----|------------|
-| `FastRTCVoiceBackend` | WebSocket | ReplyOnPause (built-in) | `roomkit[fastrtc]` |
+| `FastRTCVoiceBackend` | WebSocket | RoomKit audio pipeline | `roomkit-providers[fastrtc]` |
 | `WebTransportBackend` | QUIC datagrams (HTTP/3) | External (pipeline) | `roomkit-providers[webtransport]` |
 | `MockVoiceBackend` | In-memory | Simulated | None |
 
@@ -4396,10 +4396,10 @@ See the [Video Bridging guide](guides/video-bridge.md) for configuration, frame 
 
 #### FastRTC Backend
 
-The `FastRTCVoiceBackend` uses [FastRTC](https://github.com/gradio-app/fastrtc) for WebSocket audio transport with built-in VAD:
+The `FastRTCVoiceBackend` uses [FastRTC](https://github.com/gradio-app/fastrtc) for WebSocket audio transport with speech detection in the RoomKit audio pipeline.
 
 ```python
-from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
+from roomkit_providers.voice import FastRTCVoiceBackend, mount_fastrtc_voice
 
 backend = FastRTCVoiceBackend(
     input_sample_rate=48000,     # Browser default
@@ -4411,24 +4411,25 @@ mount_fastrtc_voice(
     app,
     backend,
     path="/fastrtc",
+    auth=authenticate,
     session_factory=create_session,  # Optional: auto-create sessions on connect
 )
 ```
 
 The backend:
 - Manages WebSocket connections and voice sessions
-- Uses FastRTC's `ReplyOnPause` for VAD (Voice Activity Detection)
+- Delivers audio to the VAD configured in the RoomKit pipeline
 - Converts outbound PCM audio to mu-law encoding (pure Python, no `audioop` dependency)
 - Sends audio and transcription updates to clients as JSON over WebSocket
 
-Lazy-loaded via `roomkit.voice.get_fastrtc_backend()` to avoid requiring `fastrtc`/`numpy` at import time.
+Install the optional transport with `pip install "roomkit-providers[fastrtc]>=0.19.0"`.
 
 #### FastRTC Realtime Transport (WebRTC)
 
 For speech-to-speech AI (`RealtimeVoiceChannel`), the `FastRTCRealtimeTransport` provides WebRTC-based audio transport in **passthrough mode** -- no VAD, no intermediate STT/TTS. Audio flows bidirectionally between the browser and the AI provider, which handles its own server-side VAD.
 
 ```python
-from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 transport = FastRTCRealtimeTransport(
     input_sample_rate=16000,
@@ -4450,10 +4451,10 @@ The transport:
 | Transport | Use Case | Protocol | VAD | Dependency |
 |-----------|----------|----------|-----|------------|
 | `WebSocketRealtimeTransport` | Speech-to-speech over WebSocket | WebSocket | Provider-side | `roomkit[websocket]` |
-| `FastRTCRealtimeTransport` | Speech-to-speech over WebRTC | WebRTC | Provider-side | `roomkit[fastrtc]` |
-| `FastRTCVoiceBackend` | Traditional voice (STT/TTS pipeline) | WebSocket | `ReplyOnPause` | `roomkit[fastrtc]` |
+| `FastRTCRealtimeTransport` | Speech-to-speech over WebRTC | WebRTC | Provider-side | `roomkit-providers[fastrtc]` |
+| `FastRTCVoiceBackend` | Traditional voice (STT/TTS pipeline) | WebSocket | RoomKit audio pipeline | `roomkit-providers[fastrtc]` |
 
-Lazy-loaded via `roomkit.voice.get_fastrtc_realtime_transport()` and `roomkit.voice.get_mount_fastrtc_realtime()`.
+Import both names from `roomkit_providers.voice`.
 
 #### WebTransport Backend (QUIC Datagrams)
 

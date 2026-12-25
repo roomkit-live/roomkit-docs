@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.17.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.19.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,36 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Browser calls
+
+Install `python -m pip install --upgrade "roomkit-providers[fastrtc]>=0.19.0"`.
+RoomKit's existing imports emit `FutureWarning` and will be removed in a
+future release. Keep your channel, session factory, authentication callback
+and ICE configuration. The transport runs in Python without Gradio.
+
+### Before
+
+```python
+from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
+from roomkit.video.backends import FastRTCVideoBackend, mount_fastrtc_av
+from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit.webrtc import AsyncStreamHandler, Stream, current_context
+```
+
+### After
+
+```python
+from roomkit_providers.voice import (
+    FastRTCVoiceBackend, mount_fastrtc_voice,
+    FastRTCVideoBackend, mount_fastrtc_av,
+    FastRTCRealtimeTransport, mount_fastrtc_realtime,
+)
+from roomkit_providers.webrtc import AsyncStreamHandler, Stream, current_context
+```
+
+Continue to import `auth_context` from `roomkit.voice`. The
+[FastRTC guide](fastrtc-backend.md) shows how to mount the routes.
 
 ## Voice transports and video calls
 

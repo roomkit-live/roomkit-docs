@@ -12,7 +12,7 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 | **HTTP Client** | httpx2 | >= 2.17, < 3 |
 | **Chat, classifiers, images, remote vision and messaging** | roomkit-providers | >= 0.6.0 (optional) |
 | **Phone Validation** | phonenumbers | >= 8.13 (optional) |
-| **Voice - FastRTC** | fastrtc + numpy | latest (optional) |
+| **Voice - FastRTC** | `roomkit-providers[fastrtc]` | >=0.19.0 (optional) |
 | **Voice - STT** | Sherpa-ONNX STT (roomkit-providers) | >= 0.11.0 with sherpa-onnx-core 2.0.4 (optional) |
 | **Voice - STT** | Gradium STT (roomkit-providers) | >= 0.10.0 (optional) |
 | **Voice - STT** | Deepgram STT (roomkit-providers) | >= 0.9.0 (optional) |
@@ -58,7 +58,7 @@ roomkit/
 │   ├── providers/                 # Messaging and AI providers: ABCs (ai/, sms/, email/, rcs/,
 │   │                              # whatsapp/, http/) and one directory per vendor
 │   ├── voice/                     # Voice subsystem
-│   │   ├── backends/              # Audio transports (FastRTC, RTP, SIP, local, mock, …)
+│   │   ├── backends/              # Transport contracts, mocks and compatibility imports
 │   │   ├── stt/                   # Speech-to-text providers
 │   │   ├── tts/                   # Text-to-speech providers
 │   │   ├── pipeline/              # Audio stages: resampler, AEC, AGC, denoiser, VAD, turn,

@@ -1,16 +1,20 @@
 # FastRTC Voice Backend
 
-RoomKit provides two FastRTC-based voice backends for browser-to-server real-time audio. Both use RoomKit’s vendored headless FastRTC transport; Gradio is not required.
+The `roomkit_providers.voice` package connects a browser to a voice, audio/video or
+speech-to-speech channel. The three adapters use the same headless FastRTC
+transport without Gradio. See the [migration guide](migrating-providers.md#browser-calls)
+for the old and new imports.
 
 | Backend | Transport | Use case | VAD |
 |---------|-----------|----------|-----|
-| `FastRTCVoiceBackend` | WebSocket | Traditional STT/TTS pipeline | Client-side (pipeline) |
+| `FastRTCVoiceBackend` | WebSocket or WebRTC | STT/TTS pipeline | RoomKit audio pipeline |
+| `FastRTCVideoBackend` | WebRTC | Camera and microphone in one call | RoomKit audio pipeline |
 | `FastRTCRealtimeTransport` | WebRTC | Speech-to-speech AI (Gemini Live, OpenAI Realtime) | Server-side (provider) |
 
 ## Installation
 
 ```bash
-pip install "roomkit[fastrtc,elevenlabs]" "roomkit-providers>=0.9.0"
+pip install "roomkit-providers[fastrtc]>=0.19.0"
 ```
 
 This installs the WebRTC and audio dependencies, including aiortc and numpy,
@@ -39,7 +43,7 @@ from contextlib import asynccontextmanager
 
 from roomkit import RoomKit, VoiceChannel, AIChannel, ChannelCategory
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
-from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
+from roomkit_providers.voice import FastRTCVoiceBackend, mount_fastrtc_voice
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
@@ -83,7 +87,8 @@ async def session_factory(websocket_id: str):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    mount_fastrtc_voice(app, backend, path="/voice", session_factory=session_factory)
+    # Supply your application callback as shown in Authentication.
+    mount_fastrtc_voice(app, backend, path="/voice", session_factory=session_factory, auth=authenticate)
     yield
     await kit.close()
 
@@ -107,7 +112,8 @@ app = FastAPI(lifespan=lifespan)
 | `backend` | `FastRTCVoiceBackend` | required | The backend instance. |
 | `path` | `str` | `"/fastrtc"` | Base path for the FastRTC endpoints. |
 | `session_factory` | `async (str) → VoiceSession` | `None` | Called with `websocket_id` when a client connects. If not provided, sessions must be created manually before clients connect. |
-| `auth` | `async (WebSocket) → dict \| None` | `None` | Authentication callback. Return a metadata dict to accept, `None` to reject. |
+| `auth` | async callback | `None` | Check the WebSocket or HTTP offer request. Return metadata to accept or `None` to reject. |
+| `allow_anonymous` | `bool` | `False` | For a trusted local demo only. Voice and video mounts require an auth callback unless this is set to `True`. |
 
 ### Endpoints created
 
@@ -125,6 +131,19 @@ When mounted at `/voice`, FastRTC creates:
 4. Backend registers WebSocket → fires on_session_ready callbacks
 5. Audio frames flow: browser → backend → pipeline → STT → AI → TTS → browser
 6. Browser disconnects → session cleanup
+```
+
+## FastRTCVideoBackend (WebRTC)
+
+Pass the same backend to `AudioVideoChannel` and to the route that accepts
+browser offers. The audio and camera track share the connection. Use your
+own session factory and authentication callback.
+
+```python
+from roomkit_providers.voice import FastRTCVideoBackend, mount_fastrtc_av
+
+backend = FastRTCVideoBackend()
+mount_fastrtc_av(app, backend, path="/av", session_factory=session_factory, auth=authenticate)
 ```
 
 ## FastRTCRealtimeTransport (WebRTC)
@@ -162,7 +181,7 @@ from contextlib import asynccontextmanager
 
 from roomkit import RoomKit, RealtimeVoiceChannel
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 kit = RoomKit()
 
@@ -507,7 +526,8 @@ The pipeline processes inbound audio in this order:
 
 ## API Reference
 
-- ::: roomkit.voice.backends.fastrtc.FastRTCVoiceBackend
-- ::: roomkit.voice.realtime.fastrtc_transport.FastRTCRealtimeTransport
+- ::: roomkit_providers.voice.FastRTCVoiceBackend
+- ::: roomkit_providers.voice.FastRTCVideoBackend
+- ::: roomkit_providers.voice.FastRTCRealtimeTransport
 
 See [Voice Channel API](../api/providers-voice.md) and [Realtime Voice API](../api/providers-realtime-voice.md) for channel-level documentation.

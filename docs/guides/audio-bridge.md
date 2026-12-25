@@ -163,7 +163,7 @@ participants on WebRTC. One `VoiceChannel` serves them all. Build it on one
 backend and add the others with `add_backend()`:
 
 ```python
-from roomkit.voice.backends import FastRTCVoiceBackend
+from roomkit_providers.voice import FastRTCVoiceBackend
 from roomkit_providers.voice import SIPVoiceBackend
 
 fastrtc_backend = FastRTCVoiceBackend()
