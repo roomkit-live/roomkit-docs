@@ -1614,7 +1614,7 @@ tts = GeminiTTSProvider(
 
 Install with `pip install "roomkit-providers>=0.13.0"`. The native speech
 client and voice library call the Developer API directly. For a Gemini
-Live session, install `roomkit[realtime-gemini]` separately.
+Live session, use [the native realtime client](migrating-providers.md#realtime-speech) in `roomkit-providers>=0.20.0`.
 
 ### Latency: not a conversational TTS
 

@@ -448,13 +448,13 @@ a sub-second agent with native turn-taking instead, one realtime provider
 
 ```python
 from roomkit import ConferenceRealtimeConfig
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 conference = ConferenceChannel(
     "conf",
     backend=backend,
     realtime=ConferenceRealtimeConfig(
-        provider=GeminiLiveProvider(api_key=...),
+        provider=GeminiLiveProvider(GeminiLiveConfig(api_key=..., model="gemini-3.8-live")),
         system_prompt="You are the meeting's voice assistant.",
     ),
     stt=stt,  # optional, and recommended: see attribution below

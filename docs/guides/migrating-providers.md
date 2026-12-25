@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.19.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.20.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,55 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Realtime speech
+
+Install `roomkit-providers>=0.20.0` and pass a configuration object to
+the native speech client. Keep `RealtimeVoiceChannel`, room hooks and
+tool handlers in RoomKit. Keep the transport separate from the model
+so you can use the same client with a browser, a microphone or a phone.
+
+### Before
+
+```python
+from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit.providers.openai import HostedReasoning, OpenAILiveProvider, OpenAIRealtimeProvider
+
+gemini = GeminiLiveProvider(api_key=google_key)
+realtime = OpenAIRealtimeProvider(api_key=openai_key)
+live = OpenAILiveProvider(api_key=openai_key, delegation=HostedReasoning(model=backend))
+```
+
+### After
+
+```python
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
+from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
+from roomkit_providers.realtime.openai_live import HostedReasoning, OpenAILiveConfig, OpenAILiveProvider
+
+gemini = GeminiLiveProvider(GeminiLiveConfig(api_key=google_key, model="gemini-3.8-live"))
+realtime = OpenAIRealtimeProvider(OpenAIRealtimeConfig(api_key=openai_key))
+live = OpenAILiveProvider(
+    OpenAILiveConfig(api_key=openai_key, delegation=HostedReasoning(model=backend))
+)
+```
+
+- **Gemini Live** defaults to `gemini-live-1` in the provider package. Set
+  the model explicitly to retain the SDK's `gemini-3.8-live` behavior.
+  Use server VAD and 24 kHz output. The [FastRTC example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_voice_fastrtc.py)
+  sends 16 kHz microphone audio.
+- **OpenAI Realtime** takes 24 kHz PCM16 or 8 kHz G.711. Configure the
+  channel's input and output rates accordingly. Pass `codec` in session
+  metadata under `provider_config` to choose `pcma` instead of `pcmu`.
+- **GPT-Live** defaults to application delegation. Import
+  `IntegratorReasoning` and `LiveDelegationPolicy` from
+  `roomkit_providers.realtime.openai_live`. Direct WebRTC requires
+  RoomKit 0.126.0 or newer and an authorized `WebRTCOffer`.
+
+The old public imports warn and still select the Python clients for
+compatibility. If you need Gemini with client-side VAD or the Google SDK's
+configuration objects, keep the old extra and import until those features
+are available. Do not mix a legacy delegation object with a native client.
 
 ## Browser calls
 

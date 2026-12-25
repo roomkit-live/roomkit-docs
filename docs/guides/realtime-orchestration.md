@@ -98,7 +98,7 @@ Scope: Financial advisory services only
 ```python
 from roomkit import Agent, RealtimeVoiceChannel, RoomKit
 from roomkit.orchestration import ConversationPipeline, PipelineStage
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.local_audio import LocalAudioBackend
 
 # 1. Define agents (no provider — config-only for speech-to-speech)
@@ -129,7 +129,7 @@ pipeline = ConversationPipeline(
 # 3. Create RealtimeVoiceChannel with Gemini Live provider
 kit = RoomKit()
 
-provider = GeminiLiveProvider(api_key="...")
+provider = GeminiLiveProvider(GeminiLiveConfig(api_key="...", model="gemini-3.8-live"))
 transport = LocalAudioBackend(
     input_sample_rate=24000,
     output_sample_rate=24000,

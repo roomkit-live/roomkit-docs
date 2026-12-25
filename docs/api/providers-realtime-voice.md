@@ -60,26 +60,34 @@ See [`VoiceSession`](providers-voice.md#roomkit.voice.VoiceSession) and [`VoiceS
 ### Gemini Live
 
 ```python
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 provider = GeminiLiveProvider(
-    api_key="...",
-    model="gemini-3.8-live",
+    GeminiLiveConfig(
+        api_key="...",
+        model="gemini-3.8-live",
+    )
 )
 ```
 
-Install with: `pip install roomkit[realtime-gemini]`
+Install with `python -m pip install "roomkit-providers>=0.20.0"`.
 
-Supports `provider_config` metadata keys: `language`, `top_p`, `top_k`, `max_output_tokens`, `seed`, `enable_affective_dialog`, `thinking_budget`, `proactive_audio`, `start_of_speech_sensitivity`, `end_of_speech_sensitivity`, `silence_duration_ms`, `prefix_padding_ms`, `no_interruption`.
+Use server VAD, a positive input rate and 24 kHz output. The native
+client accepts `thinking_level`, `start_of_speech_sensitivity`,
+`end_of_speech_sensitivity`, `silence_duration_ms` and `prefix_padding_ms`.
+See [realtime speech migration](../guides/migrating-providers.md#realtime-speech)
+for settings that still need the legacy client.
 
 ### OpenAI Realtime
 
 ```python
-from roomkit.providers.openai import OpenAIRealtimeProvider
+from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 
 provider = OpenAIRealtimeProvider(
-    api_key="...",
-    model="gpt-realtime-2.1",
+    OpenAIRealtimeConfig(
+        api_key="...",
+        model="gpt-realtime-2.1",
+    )
 )
 ```
 
@@ -88,17 +96,19 @@ Supports `provider_config` metadata keys: `codec`, `stt_model`, `language`,
 `threshold`, `silence_duration_ms`, `prefix_padding_ms`, `idle_timeout_ms`,
 `interrupt_response`, `create_response`, `speed`, `reasoning_effort`.
 
-Install with: `pip install roomkit[realtime-openai]`
+Install with `python -m pip install "roomkit-providers>=0.20.0"`.
 
 ### OpenAI GPT-Live (full-duplex)
 
 ```python
-from roomkit.providers.openai import HostedReasoning, OpenAILiveProvider
+from roomkit_providers.realtime.openai_live import HostedReasoning, OpenAILiveConfig, OpenAILiveProvider
 
 provider = OpenAILiveProvider(
-    api_key="...",
-    model="gpt-live-1.2",  # defaults to gpt-live-1.1
-    delegation=HostedReasoning(model="gpt-5.6-terra", instructions="..."),
+    OpenAILiveConfig(
+        api_key="...",
+        model="gpt-live-1.2",  # defaults to gpt-live-1.1
+        delegation=HostedReasoning(model="gpt-5.6-terra", instructions="..."),
+    )
 )
 ```
 
@@ -114,7 +124,9 @@ channel runs no barge-in path; response and speech boundaries are synthesized
 from transcript deltas with `turn_gap_ms` of quiet. Session metadata accepts
 `codec`, `history` and `speech_eagerness` under `provider_config`. See the [guide](../guides/realtime-voice-providers.md#openai-gpt-live-full-duplex).
 
-Install with: `pip install roomkit[realtime-openai]`
+Install with `python -m pip install "roomkit-providers>=0.20.0"`.
+
+#### Legacy SDK references
 
 ::: roomkit.providers.openai.OpenAILiveProvider
 
@@ -283,11 +295,11 @@ Import both names from `roomkit_providers.voice`.
 
 ```python
 from roomkit import RoomKit, RealtimeVoiceChannel
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit.voice.realtime import WebSocketRealtimeTransport
 
 # Configure provider and transport
-provider = GeminiLiveProvider(api_key="...")
+provider = GeminiLiveProvider(GeminiLiveConfig(api_key="...", model="gemini-3.8-live"))
 transport = WebSocketRealtimeTransport()
 
 # Create and register the channel
@@ -408,12 +420,12 @@ See [`setup_realtime_vision()`](../guides/video-vision.md#realtime-voice-integra
 ```python
 from fastapi import FastAPI
 from roomkit import RoomKit, RealtimeVoiceChannel
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 app = FastAPI()
 
-provider = GeminiLiveProvider(api_key="...")
+provider = GeminiLiveProvider(GeminiLiveConfig(api_key="...", model="gemini-3.8-live"))
 transport = FastRTCRealtimeTransport(
     input_sample_rate=16000,
     output_sample_rate=24000,

@@ -180,14 +180,16 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
 from roomkit import RoomKit, RealtimeVoiceChannel
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 kit = RoomKit()
 
 provider = GeminiLiveProvider(
-    api_key="...",
-    model="gemini-3.8-live",
+    GeminiLiveConfig(
+        api_key="...",
+        model="gemini-3.8-live",
+    )
 )
 
 transport = FastRTCRealtimeTransport(

@@ -166,13 +166,13 @@ Two pieces bridge huddles to RoomKit's realtime voice stack:
 ```python
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit_providers.buzz.relay import BuzzConfig
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import BuzzHuddleBackend, BuzzHuddleWatcher
 
 kit = RoomKit()
 voice = RealtimeVoiceChannel(
     "buzz-voice",
-    provider=GeminiLiveProvider(api_key="..."),
+    provider=GeminiLiveProvider(GeminiLiveConfig(api_key="...", model="gemini-3.8-live")),
     transport=BuzzHuddleBackend(),
 )
 kit.register_channel(voice)

@@ -54,7 +54,7 @@ tool calls are configured separately.
 ```python
 from roomkit import AIProviderReasoningBackend, RealtimeVoiceChannel
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
-from roomkit.providers.openai import IntegratorReasoning, OpenAILiveProvider
+from roomkit_providers.realtime.openai_live import IntegratorReasoning, OpenAILiveConfig, OpenAILiveProvider
 
 backend = AIProviderReasoningBackend(
     Anthropic(AnthropicConfig(api_key="sk-ant-...", model="claude-sonnet-5")),
@@ -65,7 +65,7 @@ backend = AIProviderReasoningBackend(
 
 channel = RealtimeVoiceChannel(
     "voice",
-    provider=OpenAILiveProvider(api_key="sk-...", delegation=IntegratorReasoning()),
+    provider=OpenAILiveProvider(OpenAILiveConfig(api_key="sk-...", delegation=IntegratorReasoning())),
     transport=transport,
     system_prompt=FRONTEND_INSTRUCTIONS,
     tools=[check_flight_status, find_alternative_flights, rebook_flight],

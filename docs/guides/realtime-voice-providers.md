@@ -22,15 +22,21 @@ For Qwen's duplex audio, frontend functions and hosted reasoning, see the [Qwen 
 
 ## Quick Start
 
+Install `python -m pip install "roomkit-providers>=0.20.0"` for the native
+Gemini Live, OpenAI Realtime and GPT-Live clients. See the
+[migration guide](migrating-providers.md#realtime-speech) for older imports.
+
 ```python
 from __future__ import annotations
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.voice.backends import MockVoiceBackend
-from roomkit.providers.openai import OpenAIRealtimeProvider
+from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 
 provider = OpenAIRealtimeProvider(
-    api_key="sk-...",
+    OpenAIRealtimeConfig(
+        api_key="sk-...",
+    )
 )  # model defaults to gpt-realtime-2.1
 
 transport = MockVoiceBackend()
@@ -41,7 +47,7 @@ channel = RealtimeVoiceChannel(
     transport=transport,
     system_prompt="You are a helpful voice assistant.",
     voice="alloy",
-    input_sample_rate=16000,
+    input_sample_rate=24000,
     output_sample_rate=24000,
     emit_transcription_events=True,
 )
@@ -485,12 +491,14 @@ WebSocket-based speech-to-speech with server-side VAD.
 ```python
 from __future__ import annotations
 
-from roomkit.providers.openai import OpenAIRealtimeProvider
+from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 
 provider = OpenAIRealtimeProvider(
-    api_key="sk-...",
-    model="gpt-realtime-2.1",              # default; -2.1-mini is cheaper
-    base_url=None,                         # Custom endpoint (optional)
+    OpenAIRealtimeConfig(
+        api_key="sk-...",
+        model="gpt-realtime-2.1",              # default; -2.1-mini is cheaper
+        base_url=None,                         # Custom endpoint (optional)
+    )
 )
 ```
 
@@ -505,7 +513,7 @@ provider_config = {
 
 Omit the key and the field never reaches the session, which is what
 non-reasoning models need. `reasoning_effort` and `image_detail` are validated
-against their allowed values, so a typo raises `ValueError` at connect or
+against their allowed values, so a typo fails at connect or
 `reconfigure()` time instead of travelling to the API verbatim.
 
 ### Images
@@ -680,21 +688,23 @@ use to a backend model while the conversation continues (RFC §12.4.1).
 ```python
 from __future__ import annotations
 
-from roomkit.providers.openai import HostedReasoning, OpenAILiveProvider
+from roomkit_providers.realtime.openai_live import HostedReasoning, OpenAILiveConfig, OpenAILiveProvider
 
 provider = OpenAILiveProvider(
-    api_key="sk-...",
-    model="gpt-live-1.2",                  # defaults to gpt-live-1.1
-    delegation=HostedReasoning(            # OpenAI runs the backend model
-        model="gpt-5.6-terra",
-        instructions="You are the backend of a voice assistant. ...",
-        reasoning_effort="low",
-    ),
-    turn_gap_ms=800,                       # quiet that closes a synthesized turn
+    OpenAILiveConfig(
+        api_key="sk-...",
+        model="gpt-live-1.2",                  # defaults to gpt-live-1.1
+        delegation=HostedReasoning(            # OpenAI runs the backend model
+            model="gpt-5.6-terra",
+            instructions="You are the backend of a voice assistant. ...",
+            reasoning_effort="low",
+        ),
+        turn_gap_ms=800,                       # quiet that closes a synthesized turn
+    )
 )
 ```
 
-Install with `pip install roomkit[realtime-openai]` (the `websockets` extra).
+Install with `python -m pip install "roomkit-providers>=0.20.0"`.
 
 ### What changes on a full-duplex session
 
@@ -762,20 +772,23 @@ prompt, in both delegation modes:
 ```python
 from __future__ import annotations
 
-from roomkit.providers.openai import (
+from roomkit_providers.realtime.openai_live import (
+    OpenAILiveConfig,
     HostedReasoning,
     LiveDelegationPolicy,
     OpenAILiveProvider,
 )
 
 provider = OpenAILiveProvider(
-    api_key="sk-...",
-    delegation=HostedReasoning(model="gpt-5.6-terra"),
-    delegation_policy=LiveDelegationPolicy(
-        delegate_when=["The user asks about an order, even to check a detail."],
-        do_not_delegate_when=["The user asks for our opening hours: 9 to 5."],
-        guidance="Say one short sentence while the work runs.",
-    ),
+    OpenAILiveConfig(
+        api_key="sk-...",
+        delegation=HostedReasoning(model="gpt-5.6-terra"),
+        delegation_policy=LiveDelegationPolicy(
+            delegate_when=["The user asks about an order, even to check a detail."],
+            do_not_delegate_when=["The user asks for our opening hours: 9 to 5."],
+            guidance="Say one short sentence while the work runs.",
+        ),
+    )
 )
 ```
 
@@ -788,7 +801,7 @@ provider = OpenAILiveProvider(
 
 With no argument, the policy lists the session's tools, each with the first
 sentence of its description. When `reconfigure()` changes the prompt or the
-tools, the new section is appended. `LiveDelegationPolicy().render(tools)`
+tools, the new section is appended. The legacy SDK helper `LiveDelegationPolicy().render(tools)`
 returns the text, to read or log it.
 
 Prefer `backend_tools` to the list as soon as a session has more than a few
@@ -911,15 +924,17 @@ Persistent streaming connection with session resumption and advanced features.
 ```python
 from __future__ import annotations
 
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 provider = GeminiLiveProvider(
-    api_key="your-gemini-key",
-    model="gemini-3.8-live",
+    GeminiLiveConfig(
+        api_key="your-gemini-key",
+        model="gemini-3.8-live",
+    )
 )
 ```
 
-`gemini-3.8-live` is the default. `gemini-3.8-live-extended-thinking` is the
+The native client defaults to `gemini-live-1`. This example keeps the previous SDK default explicit. `gemini-3.8-live-extended-thinking` is the
 same model with configurable reasoning; both replaced
 `gemini-3.1-flash-live-preview`, which stays in the catalog flagged deprecated
 so an existing deployment keeps resolving.
@@ -942,6 +957,10 @@ the field and the model, never forwarded — a refused setup takes the whole
 session down, and an inherited config is not a reason to lose the session.
 
 ### Advanced Configuration
+
+The Google SDK settings below describe the legacy client. The native client
+uses server VAD. See the [native Gemini options](../api/providers-realtime-voice.md#gemini-live)
+before migrating.
 
 Gemini supports several unique features via `provider_config` (the voice itself
 stays a channel parameter — `voice="Aoede"`):
@@ -2060,15 +2079,17 @@ import json
 from fastapi import FastAPI
 
 from roomkit import RealtimeVoiceChannel, RoomKit, Tool
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 app = FastAPI()
 kit = RoomKit()
 
 provider = GeminiLiveProvider(
-    api_key="your-gemini-key",
-    model="gemini-3.8-live",
+    GeminiLiveConfig(
+        api_key="your-gemini-key",
+        model="gemini-3.8-live",
+    )
 )
 
 transport = FastRTCRealtimeTransport(
