@@ -161,8 +161,10 @@ Available voices: eve, ara, rex, sal, leo.
 
 ### Deepgram Voice Agent
 
+Install `roomkit-providers>=0.22.0`.
+
 ```python
-from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
+from roomkit_providers.realtime.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
 
 provider = DeepgramAgentProvider(
     DeepgramAgentConfig(
@@ -178,11 +180,30 @@ Install with: `pip install roomkit[realtime-deepgram]`
 
 Supports `provider_config` metadata keys: `listen_model`, `listen_version`, `listen_language`, `keyterms`, `smart_format`, `think_provider`, `think_model`, `think_endpoint`, `context_length`, `speak_model`, `speak_language`, `greeting`, `tags`, `input_encoding`, `output_encoding`, `output_container`, `output_bitrate`, `settings`.
 
-Turn detection is always Deepgram's (`server_vad=False` is ignored with a warning), transcriptions are final-only, and `reconfigure()` patches the live session through `UpdateThink` / `UpdateSpeak` instead of reconnecting. See the [Realtime Voice Providers guide](../guides/realtime-voice-providers.md#deepgram-voice-agent).
+Deepgram detects turns. The client returns final user transcripts, assistant fragments and a final assistant transcript. Use `reconfigure()` to patch the live session through `UpdateThink` or `UpdateSpeak`. See the [Realtime Voice Providers guide](../guides/realtime-voice-providers.md#deepgram-voice-agent).
 
-::: roomkit.providers.deepgram.DeepgramAgentProvider
+::: roomkit_providers.realtime.deepgram.DeepgramAgentProvider
 
-::: roomkit.providers.deepgram.DeepgramAgentConfig
+::: roomkit_providers.realtime.deepgram.DeepgramAgentConfig
+
+### ElevenLabs Agents
+
+Install `roomkit-providers>=0.22.0`. Use mono PCM16 with
+`input_sample_rate=16000` and `output_sample_rate=16000` on the channel.
+See the [configuration guide](../guides/realtime-voice-providers.md#elevenlabs-conversational-ai)
+for signed connections, client tools and response boundaries.
+
+```python
+from roomkit_providers.realtime.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
+
+provider = ElevenLabsRealtimeProvider(
+    ElevenLabsRealtimeConfig(api_key=api_key, agent_id=agent_id)
+)
+```
+
+::: roomkit_providers.realtime.elevenlabs.ElevenLabsRealtimeProvider
+
+::: roomkit_providers.realtime.elevenlabs.ElevenLabsRealtimeConfig
 
 ### Qwen Audio Live
 

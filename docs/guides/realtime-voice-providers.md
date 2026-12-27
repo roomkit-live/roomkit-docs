@@ -1221,12 +1221,16 @@ PersonaPlex's voice is narrowband, nearly all its energy below 3.4 kHz: a proper
 
 ## ElevenLabs Conversational AI
 
-Server-orchestrated speech-to-speech using ElevenLabs agents. STT, LLM, TTS, VAD, and turn-taking are all handled server-side — the provider sends and receives audio, and bridges the agent's client tool calls into RoomKit's tool path. A call keeps the service's id: the SDK folds it into the call's parameters, where a parameter the model writes under `tool_call_id` would replace it, so the provider keeps the model's parameters apart and the id stands; a `tool_call_id` the model wrote reaches your handler as an argument, judged against the tool's schema as any.
+Install `roomkit-providers>=0.22.0`. The ElevenLabs agent handles speech
+recognition, language generation, synthesis and turn detection. RoomKit
+receives audio, transcripts and tool calls over a native WebSocket.
+The service's call ID travels separately from the arguments, even when
+the model supplies an argument named `tool_call_id`.
 
 ```python
 from __future__ import annotations
 
-from roomkit.providers.elevenlabs import (
+from roomkit_providers.realtime.elevenlabs import (
     ElevenLabsRealtimeConfig,
     ElevenLabsRealtimeProvider,
 )
@@ -1244,9 +1248,9 @@ ElevenLabs agents are pre-configured on the [ElevenLabs dashboard](https://eleve
 
 ### Audio Format
 
-The ElevenLabs SDK reads and writes 16 kHz mono 16-bit PCM, and neither side of
-that is negotiable. The provider therefore rejects a channel configured for
-anything else at `connect()` time rather than accepting a clock it cannot honour:
+ElevenLabs Agents requires mono PCM16 at 16 kHz for both input and output.
+The provider checks the channel rates and the audio formats returned by
+the agent during setup.
 
 ```python
 channel = RealtimeVoiceChannel(
@@ -1254,16 +1258,15 @@ channel = RealtimeVoiceChannel(
     provider=provider,
     transport=transport,
     input_sample_rate=16000,      # required
-    output_sample_rate=16000,     # required — the 24000 default raises ValueError
+    output_sample_rate=16000,     # required — the channel defaults to 24000
 )
 ```
 
 A transport running at another rate is still fine: set `transport_sample_rate`
 and the channel resamples around the provider.
 
-`connect()` also waits until the SDK has installed its audio-input callback
-before reporting the session active, so speech arriving in the first moments of
-a call is buffered and delivered instead of dropped on the floor.
+`connect()` waits for the conversation metadata. Audio that arrives before
+the metadata is buffered and played in order when the session opens.
 
 ### Configuration Overrides
 
@@ -1321,7 +1324,7 @@ config = ElevenLabsRealtimeConfig(
 config = ElevenLabsRealtimeConfig(
     api_key="xi-...",
     agent_id="agent_abc123",
-    requires_auth=True,               # Fetches signed URL via SDK
+    requires_auth=True,               # Fetch a signed URL over HTTPS
 )
 ```
 
@@ -1341,7 +1344,7 @@ config = ElevenLabsRealtimeConfig(
 Tool calling takes a different route than on OpenAI or Gemini, and it takes **both** halves to work:
 
 1. The agent declares the tool as a **client tool** (ElevenLabs dashboard, or the Agents API), with its name, description and JSON schema. This is what the LLM sees, and no schema ever travels over the WebSocket.
-2. The channel declares the same names in `tools`, so the provider registers a handler for each one on the SDK's `ClientTools` registry.
+2. Declare matching names in the channel's `tools`. RoomKit validates each call before running its handler.
 
 The agent then invokes the tool, the provider dispatches through the standard `on_tool_call` callback, and the value your `tool_handler` returns is sent back as the tool result — hooks, gates and result truncation all apply exactly as on the other providers.
 
@@ -1403,12 +1406,14 @@ LANGUAGE=fr                     # Language code
 
 ## Deepgram Voice Agent
 
+Install `roomkit-providers>=0.22.0`.
+
 Deepgram assembles an agent from three stages you choose independently — `listen` (Nova/Flux transcription), `think` (the LLM) and `speak` (an Aura voice, or another vendor's — see [Non-Deepgram voices](#non-deepgram-voices-elevenlabs-cartesia)) — instead of one end-to-end model. That is the reason to reach for it: you can put a self-hosted LLM behind a hosted STT/TTS pair, or an ElevenLabs voice behind Deepgram's turn-taking, without touching the rest.
 
 ```python
 from __future__ import annotations
 
-from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
+from roomkit_providers.realtime.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
 
 config = DeepgramAgentConfig(
     api_key="...",
@@ -1486,7 +1491,7 @@ provider_config = {
 !!! warning "BYO-key vendors need an endpoint"
     ElevenLabs runs on your own key: `speak_endpoint` carries the vendor URL (the ElevenLabs voice id rides **in the URL**, not the provider dict) plus your API key in its headers. Deepgram-managed vendors — Cartesia above — need no endpoint. Check [Deepgram's TTS provider docs](https://developers.deepgram.com/docs/voice-agent-tts-models) for each vendor's exact shape; RoomKit passes both dicts through verbatim.
 
-`speak_provider` takes precedence over `voice` and `speak_model`, which name Aura voices: a `voice` argument passed while another vendor holds the stage is ignored with a warning, since that vendor's voice belongs in its own fields.
+`speak_provider` takes precedence over `voice` and `speak_model`, which name Aura voices: a `voice` argument passed while another vendor holds the stage is ignored, since that vendor's voice belongs in its own fields.
 
 ### Telephony
 
@@ -1543,8 +1548,8 @@ Deepgram also has no "user stopped speaking" event: the user's `ConversationText
 
 ### Known Limitations
 
-- **Turn detection is always Deepgram's.** `server_vad=False` is not supported; the provider logs a warning and ignores it.
-- **Transcriptions are final-only.** `ConversationText` carries no interim results.
+- **Turn detection is always Deepgram's.** The service ignores `server_vad=False`.
+- **Caller transcripts are final.** For the assistant, RoomKit delivers text fragments and a consolidated transcript when speech ends or the caller interrupts.
 - **Sessions are capped at two hours.** A `MAXIMUM_SESSION_LENGTH_APPROACHING` warning arrives at 1 h 55 and a terminal error at 2 h, both surfaced through `on_error`.
 - **Silent injection rewrites the prompt.** Deepgram has no message that adds to the conversation without a reply, so `inject_text(..., silent=True)` appends the text to the system prompt via `UpdatePrompt` — additive, and only a `role="system"` text joins the instructions: any other intent is content, appended in a `<context>` block of its own so it never reads as more of them. `UpdatePrompt` never starts a turn, so a non-silent `role="system"` instruction travels as `InjectUserMessage`, which the agent acts on at once; a standing instruction ("speak more slowly from now on") is `role="system", silent=True`. `role="assistant"` is `InjectAgentMessage`: the agent says the line verbatim.
 - **Managed-LLM prompts are capped at 25,000 characters.** Past the cap Deepgram truncates the prompt and keeps the session alive (a non-fatal `PROMPT_TOO_LONG` warning). RoomKit warns client-side before sending — at connect, on `reconfigure()`, and as silent injections grow the prompt — governed by `max_prompt_chars`. Bring-your-own `think_endpoint` sessions have no cap and are never warned.

@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.21.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.22.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -20,7 +20,7 @@ credentials or endpoints. Offline SDK catalogs remain available without the whee
 
 ## Realtime speech
 
-Install `roomkit-providers>=0.21.0` and pass a configuration object to
+Install `roomkit-providers>=0.22.0` and pass a configuration object to
 the native speech client. Keep `RealtimeVoiceChannel`, room hooks and
 tool handlers in RoomKit. Keep the transport separate from the model
 so you can use the same client with a browser, a microphone or a phone.
@@ -86,6 +86,35 @@ Keep the corresponding SDK extra during migration if you rely on Google SDK
 configuration objects or on the original Python transports. Use the public
 modules above for new code. Keep delegation settings and providers from
 the same API together.
+
+### Hosted agents since 0.22
+
+Move both imports in the same change. The old paths emit `FutureWarning`
+and load the original clients. Keep `roomkit[realtime-deepgram]` or
+`roomkit[realtime-elevenlabs]` only while using those clients.
+
+| Previous module | Native module |
+| --- | --- |
+| `roomkit.providers.deepgram` | `roomkit_providers.realtime.deepgram` |
+| `roomkit.providers.elevenlabs` | `roomkit_providers.realtime.elevenlabs` |
+
+```python
+from roomkit_providers.realtime.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
+from roomkit_providers.realtime.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
+
+deepgram = DeepgramAgentProvider(DeepgramAgentConfig(api_key=deepgram_key))
+elevenlabs = ElevenLabsRealtimeProvider(
+    ElevenLabsRealtimeConfig(api_key=elevenlabs_key, agent_id=agent_id)
+)
+```
+
+Keep your channel, transport and tool handlers. Use a secure WebSocket
+endpoint for remote calls. Plain WebSocket is available on loopback for tests.
+Deepgram supports live changes to the prompt, tools and voice. ElevenLabs
+requires 16 kHz mono PCM16 in both directions. Set both channel rates and
+declare the same client tools on the agent. Select `requires_auth=True`
+to use a signed URL. Call `available_voices()` offline or await
+`list_voices()` to query the ElevenLabs account.
 
 ## Browser calls
 
@@ -688,7 +717,7 @@ language overrides and turn confirmation.
 Install `roomkit-providers>=0.9.0` for Nova and Flux. RoomKit's
 `deepgram` extra installs the native client on the development branch.
 The Rust client runs in the Python process and sends audio to Deepgram.
-The separate `realtime-deepgram` Voice Agent is unchanged.
+For speech-to-speech calls, see [hosted agents](#hosted-agents-since-022).
 
 ### Previous Deepgram imports
 

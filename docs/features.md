@@ -152,7 +152,8 @@ supports, mirroring the AI model catalog — so an integrator can list the `voic
 ids before configuring (RFC §12.2):
 
 ```python
-from roomkit.providers.openai import OpenAIRealtimeProvider
+from roomkit_providers.realtime.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
+from roomkit_providers.realtime.openai import OpenAIRealtimeProvider
 
 # Curated, offline catalog — a classmethod, so no API key, network, or SDK needed.
 for voice in OpenAIRealtimeProvider.available_voices():
