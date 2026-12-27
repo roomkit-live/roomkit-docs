@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.20.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.21.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -20,7 +20,7 @@ credentials or endpoints. Offline SDK catalogs remain available without the whee
 
 ## Realtime speech
 
-Install `roomkit-providers>=0.20.0` and pass a configuration object to
+Install `roomkit-providers>=0.21.0` and pass a configuration object to
 the native speech client. Keep `RealtimeVoiceChannel`, room hooks and
 tool handlers in RoomKit. Keep the transport separate from the model
 so you can use the same client with a browser, a microphone or a phone.
@@ -52,7 +52,7 @@ live = OpenAILiveProvider(
 
 - **Gemini Live** defaults to `gemini-live-1` in the provider package. Set
   the model explicitly to retain the SDK's `gemini-3.8-live` behavior.
-  Use server VAD and 24 kHz output. The [FastRTC example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_voice_fastrtc.py)
+  Use 24 kHz output. Standard Live supports local VAD with `server_vad=False`. Duplex requires server VAD. The [FastRTC example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_voice_fastrtc.py)
   sends 16 kHz microphone audio.
 - **OpenAI Realtime** takes 24 kHz PCM16 or 8 kHz G.711. Configure the
   channel's input and output rates accordingly. Pass `codec` in session
@@ -61,11 +61,31 @@ live = OpenAILiveProvider(
   `IntegratorReasoning` and `LiveDelegationPolicy` from
   `roomkit_providers.realtime.openai_live`. Direct WebRTC requires
   RoomKit 0.126.0 or newer and an authorized `WebRTCOffer`.
+- **Grok Realtime** keeps Eve as the default voice. Pass an
+  `XAIRealtimeConfig` instance to the provider. Repeated input snapshots
+  produce a single final transcript for each utterance.
+- **Qwen Audio Live** requires 16 kHz input, 24 kHz output and server VAD.
+  Pass `api_key=` by name. Enable `frontend_tools` only if the application
+  handles tool calls. Hosted reasoning stays on QwenCloud.
 
-The old public imports warn and still select the Python clients for
-compatibility. If you need Gemini with client-side VAD or the Google SDK's
-configuration objects, keep the old extra and import until those features
-are available. Do not mix a legacy delegation object with a native client.
+| Previous import | Direct import since 0.21 |
+| --- | --- |
+| `from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider` | `from roomkit_providers.realtime.xai import XAIRealtimeConfig, XAIRealtimeProvider` |
+| `from roomkit.voice.realtime import QwenLiveConfig, QwenLiveProvider` | `from roomkit_providers.realtime.qwen import QwenLiveConfig, QwenLiveProvider` |
+
+```python
+from roomkit_providers.realtime.xai import XAIRealtimeConfig, XAIRealtimeProvider
+from roomkit_providers.realtime.qwen import QwenLiveConfig, QwenLiveProvider
+
+grok = XAIRealtimeProvider(XAIRealtimeConfig(api_key=xai_key))
+qwen = QwenLiveProvider(QwenLiveConfig(api_key=qwen_key, frontend_tools=True))
+```
+
+The old imports warn and load compatibility clients from `roomkit-providers`.
+Keep the corresponding SDK extra during migration if you rely on Google SDK
+configuration objects or on the original Python transports. Use the public
+modules above for new code. Keep delegation settings and providers from
+the same API together.
 
 ## Browser calls
 

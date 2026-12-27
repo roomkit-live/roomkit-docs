@@ -4,12 +4,16 @@ Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit
 
 Use a `RealtimeVoiceChannel` to talk to Qwen while it is speaking, call a RoomKit tool from the voice model, or hand a question to a Qwen-hosted reasoning model. The WebSocket service is `qwen-audio-3.1-live`. RoomKit requests the `qwen-audio-4.0-realtime-preview` frontend with duplex turn detection.
 
+Install `roomkit-providers>=0.21.0` for the native client. Pass the key by name
+as `api_key=`. The service runs remotely. The client opens its WebSocket in
+the application process and requires no Python WebSocket driver.
+
 ## Try it with a microphone
 
 The example keeps the microphone open during playback and uses WebRTC echo cancellation with speakers. With headphones, set `AEC=0` to disable it. Set `DASHSCOPE_API_KEY` to a QwenCloud key for Singapore. For a Beijing key, also set `QWEN_REGION=cn-beijing`. Run the example with the local audio and WebRTC extras.
 
 ```bash
-uv run --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_qwen
+uv run --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_qwen
 ```
 
 If QwenCloud refuses to open a session, the example exits with status 1 and shows the error code and request ID when available. A GPU memory error during speech synthesis setup comes from QwenCloud. Include the request ID when reporting it.
@@ -25,7 +29,7 @@ import os
 
 from roomkit import RealtimeVoiceChannel
 from roomkit_providers.local_audio import LocalAudioBackend
-from roomkit.voice.realtime import QwenLiveConfig, QwenLiveProvider
+from roomkit_providers.realtime.qwen import QwenLiveConfig, QwenLiveProvider
 
 provider = QwenLiveProvider(QwenLiveConfig(
     api_key=os.environ["DASHSCOPE_API_KEY"],
@@ -58,9 +62,9 @@ Audio is mono PCM16 at 16 kHz on input and 24 kHz on output. The model handles o
 The probe streams synthetic participant audio at real-time pace and can save the audio returned to the participant. The speech cases require FFmpeg with its `flite` filter. The hosted calculation uses a typed question to avoid input transcription errors. The probe checks the answer in the output transcript and measures audio delivered to the participant. Play the captured WAV to verify the spoken words.
 
 ```bash
-uv run --extra websocket python -m realtime.realtime_qwen_live_probe duplex --wav qwen-duplex.wav
-uv run --extra websocket python -m realtime.realtime_qwen_live_probe frontend
-uv run --extra websocket python -m realtime.realtime_qwen_live_probe hosted
+uv run --extra providers python -m realtime.realtime_qwen_live_probe duplex --wav qwen-duplex.wav
+uv run --extra providers python -m realtime.realtime_qwen_live_probe frontend
+uv run --extra providers python -m realtime.realtime_qwen_live_probe hosted
 ```
 
 Qwen Live delegates reasoning to the Qwen-hosted model. Supplying a local `reasoning_backend` to the RoomKit channel triggers a configuration warning. The channel keeps no transcript for that backend. In experiments with a client-side reasoning backend, Qwen acknowledged the returned result but did not speak it. [Headless probe](https://github.com/roomkit-live/roomkit-examples/blob/main/python/realtime/realtime_qwen_live_probe.py) · [QwenCloud WebSocket protocol](https://docs.qwencloud.com/api-reference/qwen-audio-live/websocket-access)

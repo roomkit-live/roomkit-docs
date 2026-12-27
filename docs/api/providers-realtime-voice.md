@@ -70,9 +70,9 @@ provider = GeminiLiveProvider(
 )
 ```
 
-Install with `python -m pip install "roomkit-providers>=0.20.0"`.
+Install with `python -m pip install "roomkit-providers>=0.21.0"`.
 
-Use server VAD, a positive input rate and 24 kHz output. The native
+Use 24 kHz output. Standard Live supports local or server VAD. Duplex requires server VAD. The native
 client accepts `thinking_level`, `start_of_speech_sensitivity`,
 `end_of_speech_sensitivity`, `silence_duration_ms` and `prefix_padding_ms`.
 See [realtime speech migration](../guides/migrating-providers.md#realtime-speech)
@@ -96,7 +96,7 @@ Supports `provider_config` metadata keys: `codec`, `stt_model`, `language`,
 `threshold`, `silence_duration_ms`, `prefix_padding_ms`, `idle_timeout_ms`,
 `interrupt_response`, `create_response`, `speed`, `reasoning_effort`.
 
-Install with `python -m pip install "roomkit-providers>=0.20.0"`.
+Install with `python -m pip install "roomkit-providers>=0.21.0"`.
 
 ### OpenAI GPT-Live (full-duplex)
 
@@ -124,7 +124,7 @@ channel runs no barge-in path; response and speech boundaries are synthesized
 from transcript deltas with `turn_gap_ms` of quiet. Session metadata accepts
 `codec`, `history` and `speech_eagerness` under `provider_config`. See the [guide](../guides/realtime-voice-providers.md#openai-gpt-live-full-duplex).
 
-Install with `python -m pip install "roomkit-providers>=0.20.0"`.
+Install with `python -m pip install "roomkit-providers>=0.21.0"`.
 
 #### Legacy SDK references
 
@@ -139,7 +139,7 @@ Install with `python -m pip install "roomkit-providers>=0.20.0"`.
 ### xAI Grok Realtime
 
 ```python
-from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
+from roomkit_providers.realtime.xai import XAIRealtimeConfig, XAIRealtimeProvider
 
 provider = XAIRealtimeProvider(
     XAIRealtimeConfig(
@@ -151,7 +151,7 @@ provider = XAIRealtimeProvider(
 )
 ```
 
-Install with: `pip install websockets`
+Install `roomkit-providers>=0.21.0`.
 
 Supports `provider_config` metadata keys: `turn_detection_type`, `threshold`, `silence_duration_ms`, `prefix_padding_ms`, `transcription_model`, `input_audio_format`, `output_audio_format`, `modalities`.
 
@@ -186,11 +186,16 @@ Turn detection is always Deepgram's (`server_vad=False` is ignored with a warnin
 
 ### Qwen Audio Live
 
-Install `roomkit[websocket]`. See the [Qwen Audio Live guide](../guides/qwen-audio-live.md) for the microphone example, audio rates, frontend tools and hosted reasoning.
+Install `roomkit-providers>=0.21.0`. See the [Qwen Audio Live guide](../guides/qwen-audio-live.md) for the microphone example, audio rates, frontend tools and hosted reasoning.
 
-::: roomkit.voice.realtime.QwenLiveProvider
+```python
+from roomkit_providers.realtime.qwen import QwenLiveConfig, QwenLiveProvider
 
-::: roomkit.voice.realtime.QwenLiveConfig
+provider = QwenLiveProvider(QwenLiveConfig(api_key=key, frontend_tools=True))
+```
+
+Use 16 kHz mono PCM16 input, 24 kHz output and server VAD. Qwen handles
+hosted reasoning. Set `frontend_tools=True` to accept application tool calls.
 
 ### Rime Prism
 

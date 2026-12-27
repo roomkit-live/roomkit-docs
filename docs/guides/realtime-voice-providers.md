@@ -22,8 +22,8 @@ For Qwen's duplex audio, frontend functions and hosted reasoning, see the [Qwen 
 
 ## Quick Start
 
-Install `python -m pip install "roomkit-providers>=0.20.0"` for the native
-Gemini Live, OpenAI Realtime and GPT-Live clients. See the
+Install `python -m pip install "roomkit-providers>=0.21.0"` for the native
+Gemini Live, OpenAI Realtime, GPT-Live, Qwen Audio Live and xAI Grok clients. See the
 [migration guide](migrating-providers.md#realtime-speech) for older imports.
 
 ```python
@@ -704,7 +704,7 @@ provider = OpenAILiveProvider(
 )
 ```
 
-Install with `python -m pip install "roomkit-providers>=0.20.0"`.
+Install with `python -m pip install "roomkit-providers>=0.21.0"`.
 
 ### What changes on a full-duplex session
 
@@ -959,7 +959,7 @@ session down, and an inherited config is not a reason to lose the session.
 ### Advanced Configuration
 
 The Google SDK settings below describe the legacy client. The native client
-uses server VAD. See the [native Gemini options](../api/providers-realtime-voice.md#gemini-live)
+supports local VAD for standard Live. Duplex requires server VAD. See the [native Gemini options](../api/providers-realtime-voice.md#gemini-live)
 before migrating.
 
 Gemini supports several unique features via `provider_config` (the voice itself
@@ -1131,7 +1131,7 @@ WebSocket-based speech-to-speech using xAI's Grok models with server-side VAD, b
 ```python
 from __future__ import annotations
 
-from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
+from roomkit_providers.realtime.xai import XAIRealtimeConfig, XAIRealtimeProvider
 
 provider = XAIRealtimeProvider(
     XAIRealtimeConfig(
@@ -1140,12 +1140,6 @@ provider = XAIRealtimeProvider(
         voice="eve",                           # Default voice
         transcription_model="grok-2-audio",    # Input transcription model
     )
-)
-
-# Or with keyword arguments:
-provider = XAIRealtimeProvider(
-    api_key="xai-...",
-    model="grok-2-audio",
 )
 ```
 
@@ -1198,7 +1192,7 @@ provider_config = {
 ### Environment Variables (Example)
 
 ```bash
-XAI_API_KEY=xai-...  uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai
+XAI_API_KEY=xai-...  uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai
 XAI_MODEL=grok-2-audio  # Model override
 XAI_VOICE=ara           # Voice override
 ```
