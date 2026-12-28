@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.23.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.24.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,37 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Video codecs and recording
+
+Install `roomkit-providers[video]>=0.24.0` for PyAV and
+`roomkit-providers[local-video]>=0.24.0` for the OpenCV recorder.
+The SDK extras `roomkit-providers[video]>=0.24.0` and `roomkit[local-video]` also install
+the corresponding providers. Old class imports emit a `FutureWarning`
+and will be removed in a future release.
+
+| Former package | Current package | Classes |
+| --- | --- | --- |
+| `roomkit.video.pipeline.decoder` | `roomkit_providers.video` | `PyAVVideoDecoder` |
+| `roomkit.video.pipeline.encoder` | `roomkit_providers.video` | `PyAVVideoEncoder` |
+| `roomkit.video.pipeline.resizer` | `roomkit_providers.video` | `PyAVVideoResizer` |
+| `roomkit.video.recorder` | `roomkit_providers.video` | `PyAVVideoRecorder`, `OpenCVVideoRecorder` |
+| `roomkit.recorder` | `roomkit_providers.video` | `PyAVMediaRecorder` |
+
+The same replacements apply to imports ending in `.pyav` or `.opencv`.
+Keep the SDK's configuration, interfaces and mocks. For example, to
+[record a room](room-media-recorder.md) with synchronized audio and video:
+
+```python
+from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
+from roomkit_providers.video import PyAVMediaRecorder
+```
+
+For a [single camera](pyav-video-recorder.md), use the path returned
+by the recorder. OpenCV now includes a recording ID in each file name
+so two recordings started in the same second can coexist. PyAV rejects
+multi-file playlists. For room recordings, keep the encryption settings
+you already use.
 
 ## Prism, PersonaPlex and Anam
 

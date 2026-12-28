@@ -144,9 +144,9 @@ The room-level recorder muxes audio and video from multiple channels into a sing
 ```python
 from roomkit.recorder import (
     MediaRecordingConfig,
-    PyAVMediaRecorder,
     RoomRecorderBinding,
 )
+from roomkit_providers.video import PyAVMediaRecorder
 
 voice = VoiceChannel("voice", ...)
 video = VideoChannel("video", ...)

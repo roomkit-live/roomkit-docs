@@ -7,7 +7,7 @@ A production video recorder that writes H.264/H.265 compressed MP4 files using F
 ## Installation
 
 ```bash
-pip install roomkit[video]          # av + numpy
+pip install "roomkit-providers[video]>=0.24.0"          # av + numpy
 pip install roomkit[local-video]    # opencv for webcam capture
 ```
 
@@ -17,7 +17,8 @@ pip install roomkit[local-video]    # opencv for webcam capture
 from roomkit import VideoChannel
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.video.backends import LocalVideoBackend
-from roomkit.video.recorder import PyAVVideoRecorder, VideoRecordingConfig
+from roomkit.video.recorder import VideoRecordingConfig
+from roomkit_providers.video import PyAVVideoRecorder
 
 backend = LocalVideoBackend(device=0, fps=15)
 recorder = PyAVVideoRecorder()
@@ -60,9 +61,9 @@ When `codec="auto"`, the recorder probes for NVENC at startup. If an NVIDIA GPU 
 
 | Recorder | Codec | Compression | File size (10s @ 15fps) | Install |
 |----------|-------|-------------|-------------------------|---------|
-| `OpenCVVideoRecorder` | mp4v (MPEG-4 Part 2) | Low | ~5-10 MB | `roomkit[local-video]` |
-| `PyAVVideoRecorder` | H.264 (libx264) | High | ~100-500 KB | `roomkit[video]` |
-| `PyAVVideoRecorder` | H.265 (libx265) | Very high | ~50-300 KB | `roomkit[video]` |
+| `OpenCVVideoRecorder` | mp4v (MPEG-4 Part 2) | Low | ~5-10 MB | `roomkit-providers[local-video]>=0.24.0` |
+| `PyAVVideoRecorder` | H.264 (libx264) | High | ~100-500 KB | `roomkit-providers[video]>=0.24.0` |
+| `PyAVVideoRecorder` | H.265 (libx265) | Very high | ~50-300 KB | `roomkit-providers[video]>=0.24.0` |
 | `MockVideoRecorder` | None | N/A | In-memory | Built-in |
 
 ## Configuration

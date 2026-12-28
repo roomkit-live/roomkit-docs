@@ -7,7 +7,7 @@ Muxes audio and video from multiple channels in a room into a single MP4 file. U
 ## Installation
 
 ```bash
-pip install roomkit[video]          # av + numpy (PyAV muxer)
+pip install "roomkit-providers[video]>=0.24.0"          # av + numpy (PyAV muxer)
 pip install "roomkit-providers[local-audio]>=0.16.0"    # sounddevice (mic capture)
 pip install roomkit[local-video]    # opencv (webcam capture)
 ```
@@ -18,9 +18,9 @@ pip install roomkit[local-video]    # opencv (webcam capture)
 from roomkit import RoomKit, VideoChannel, VoiceChannel
 from roomkit.recorder import (
     MediaRecordingConfig,
-    PyAVMediaRecorder,
     RoomRecorderBinding,
 )
+from roomkit_providers.video import PyAVMediaRecorder
 
 # 1. Create recorder + config (encryption at rest is required, see below)
 recorder = PyAVMediaRecorder()
@@ -223,7 +223,7 @@ A conference records through the same `MediaRecorder` interface, but at a differ
 
 ```python
 from roomkit import ConferenceChannel, ConferenceRecordingConfig
-from roomkit.recorder import PyAVMediaRecorder
+from roomkit_providers.video import PyAVMediaRecorder
 
 channel = ConferenceChannel(
     "conf",

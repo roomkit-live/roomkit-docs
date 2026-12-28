@@ -46,7 +46,7 @@ The bridge handles audio resampling (48kHz → SIP codec rate), video encoding (
 ```bash
 pip install 'roomkit-providers[anam]>=0.23.0'
 # With SIP transport + video encoding:
-pip install 'roomkit[video]' 'roomkit-providers[anam,sip]>=0.23.0'
+pip install 'roomkit-providers[anam,sip,video]>=0.24.0'
 ```
 
 ---
@@ -57,7 +57,7 @@ pip install 'roomkit[video]' 'roomkit-providers[anam,sip]>=0.23.0'
 from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.voice.realtime import RealtimeAVBridge
 from roomkit_providers.voice import SIPVideoBackend
-from roomkit.video.pipeline.encoder import PyAVVideoEncoder
+from roomkit_providers.video import PyAVVideoEncoder
 
 sip = SIPVideoBackend(
     local_sip_addr=("0.0.0.0", 5060),
@@ -155,7 +155,7 @@ Generic bridge that wires any `VoiceBackend` to any `RealtimeAudioVideoProvider`
 
 ```python
 from roomkit.voice.realtime import RealtimeAVBridge
-from roomkit.video.pipeline.encoder import PyAVVideoEncoder
+from roomkit_providers.video import PyAVVideoEncoder
 from roomkit.video import make_text_frame
 
 bridge = RealtimeAVBridge(
@@ -253,7 +253,7 @@ A `RealtimeAudioVideoChannel` fires the `ON_VIDEO_DETECTION` hook for the same d
 The encoder converts raw RGB frames to H.264 for SIP/RTP:
 
 ```python
-from roomkit.video.pipeline.encoder import PyAVVideoEncoder
+from roomkit_providers.video import PyAVVideoEncoder
 
 # Default: 2.5 Mbps, veryfast preset
 encoder = PyAVVideoEncoder(fps=25)
@@ -312,7 +312,7 @@ Bridge SIP phone calls to Anam — the caller talks to a photorealistic AI avata
 from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit_providers.voice import SIPVideoBackend
-from roomkit.video.pipeline.encoder import PyAVVideoEncoder
+from roomkit_providers.video import PyAVVideoEncoder
 from roomkit.video.pipeline.filter import WatermarkFilter
 from roomkit.video import make_text_frame
 from roomkit.voice.realtime import RealtimeAVBridge

@@ -211,15 +211,16 @@ Two recorder implementations are available:
 
 | Recorder | Codec | Compression | Install |
 |----------|-------|-------------|---------|
-| `PyAVVideoRecorder` | H.264 / H.265 / NVENC | High (10-50x smaller) | `roomkit[video]` |
-| `OpenCVVideoRecorder` | mp4v (MPEG-4 Part 2) | Low | `roomkit[local-video]` |
+| `PyAVVideoRecorder` | H.264 / H.265 / NVENC | High (10-50x smaller) | `roomkit-providers[video]>=0.24.0` |
+| `OpenCVVideoRecorder` | mp4v (MPEG-4 Part 2) | Low | `roomkit-providers[local-video]>=0.24.0` |
 | `MockVideoRecorder` | None | In-memory | Built-in |
 
 **PyAV (recommended for production)** — compressed H.264 MP4 via FFmpeg:
 
 ```python
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.recorder import PyAVVideoRecorder, VideoRecordingConfig
+from roomkit.video.recorder import VideoRecordingConfig
+from roomkit_providers.video import PyAVVideoRecorder
 
 recorder = PyAVVideoRecorder()
 config = VideoRecordingConfig(storage="./recordings", codec="auto")
@@ -235,7 +236,8 @@ video = VideoChannel(
 
 ```python
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.recorder import OpenCVVideoRecorder, VideoRecordingConfig
+from roomkit.video.recorder import VideoRecordingConfig
+from roomkit_providers.video import OpenCVVideoRecorder
 
 recorder = OpenCVVideoRecorder()
 config = VideoRecordingConfig(storage="./recordings")

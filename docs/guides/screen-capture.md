@@ -185,7 +185,8 @@ Combine with a video recorder to save screen captures to MP4:
 
 ```python
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.recorder import PyAVVideoRecorder, VideoRecordingConfig
+from roomkit.video.recorder import VideoRecordingConfig
+from roomkit_providers.video import PyAVVideoRecorder
 
 recorder = PyAVVideoRecorder()
 config = VideoRecordingConfig(storage="./recordings", codec="auto")
