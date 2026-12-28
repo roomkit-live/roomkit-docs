@@ -24,7 +24,7 @@ Camera (VideoBackend)
 pip install roomkit[mediapipe]
 
 # For local webcam capture
-pip install roomkit[local-video,mediapipe]
+pip install "roomkit[mediapipe]" "roomkit-providers[local-video]>=0.25.0"
 ```
 
 ## Quick Start
@@ -41,7 +41,7 @@ from roomkit import (
     VideoChannel,
     VideoDetectionEvent,
 )
-from roomkit.video.backends import LocalVideoBackend
+from roomkit_providers.video import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
 
 async def main():

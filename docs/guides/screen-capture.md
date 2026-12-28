@@ -9,8 +9,8 @@ RoomKit's `ScreenCaptureBackend` captures frames from your screen (or a region o
 ```
 Screen (mss)
   → ScreenCaptureBackend (background thread, throttled FPS)
-    → optional diff-based frame skipping
     → optional downscaling
+    → optional diff-based frame skipping
   → VideoChannel (session lifecycle, hooks, throttled vision sampling)
   → VisionProvider (frame → JPEG → AI API → VisionResult with OCR)
   → the room's AIChannels: a <vision> block in each turn's notes
@@ -21,20 +21,22 @@ Screen (mss)
 
 ```bash
 # Screen capture (always needed)
-pip install roomkit[screen-capture]    # mss
-
-# Gemini, OpenAI and compatible vision endpoints
-pip install "roomkit-providers>=0.6.0"
+pip install "roomkit-providers[screen-capture]>=0.25.0"    # mss
 ```
 
 ## Quick Start
 
+Set `GEMINI_API_KEY` before running this example. Capture runs locally.
+The vision provider sends sampled images to Gemini. Choose a view that
+is safe to share.
+
 ```python
 import asyncio
+import os
 from roomkit import RoomKit, VideoChannel, AIChannel, ChannelCategory
 from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 from roomkit.providers.ai import MockAIProvider
-from roomkit.video.backends import ScreenCaptureBackend
+from roomkit_providers.video import ScreenCaptureBackend
 
 async def main():
     kit = RoomKit()
@@ -43,7 +45,7 @@ async def main():
     backend = ScreenCaptureBackend(monitor=1, fps=2, scale=0.5)
 
     # Vision AI
-    vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
+    vision = GeminiVision(GeminiVisionConfig(api_key=os.environ["GEMINI_API_KEY"]))
 
     # Video channel with 5-second analysis interval
     video = VideoChannel("video", backend=backend, vision=vision, vision_interval_ms=5000)
@@ -88,7 +90,7 @@ ScreenCaptureBackend(
 | `region` | `tuple[int,int,int,int] \| None` | `None` | Crop region as `(left, top, width, height)` in pixels. Overrides `monitor`. |
 | `fps` | `int` | `5` | Capture frame rate. Lower than webcam — screens change less often. |
 | `scale` | `float` | `1.0` | Downscale factor in `(0.0, 1.0]`. `0.5` = half resolution. Saves bandwidth and vision API tokens. |
-| `diff_threshold` | `float` | `0.0` | Skip frames where pixel change is below this percentage (0.0–1.0). `0.0` = disabled, `0.02` = skip when <2% changed. |
+| `diff_threshold` | `float` | `0.0` | Skip a frame if its normalized mean color difference is below this value. Set to `0.0` to disable. |
 
 ## Features
 
@@ -120,7 +122,7 @@ When `region` is set, the `monitor` parameter is ignored.
 
 ### Downscaling
 
-Reduce frame resolution to save bandwidth and vision API tokens. Scaling uses numpy stride slicing (nearest-neighbor):
+Reduce frame resolution to save bandwidth and vision API tokens. The backend rounds each scaled dimension up to a whole pixel and uses nearest-neighbor sampling. A 640 × 480 frame at `scale=0.75` becomes 480 × 360.
 
 ```python
 # Half resolution — a 1920x1080 screen becomes 960x540
@@ -142,14 +144,26 @@ Screens are mostly static. Enable diff-based skipping to avoid sending identical
 backend = ScreenCaptureBackend(fps=5, diff_threshold=0.02)
 ```
 
-The diff check samples a sparse subset of pixels (every 300th byte) for O(1) comparison regardless of resolution. When the frame is too similar to the previous one, it's dropped before reaching the `on_video_received` callback.
+After scaling, the backend samples every hundredth pixel. It averages the
+absolute differences in red, green and blue from the last delivered sample
+and divides by 255. A threshold of `0.02` skips frames whose mean change
+is below 5.1 intensity levels. Small changes between sampled pixels can be missed.
 
 | `diff_threshold` | Behavior |
 |-------------------|----------|
 | `0.0` (default) | All frames delivered |
-| `0.01` | Skip if <1% changed (very sensitive) |
-| `0.02` | Skip if <2% changed (recommended) |
-| `0.05` | Skip if <5% changed (only major changes) |
+| `0.01` | Skip if mean difference is below 1% of the full range (very sensitive) |
+| `0.02` | Skip if mean difference is below 2% of the full range (recommended) |
+| `0.05` | Skip if mean difference is below 5% of the full range (only major changes) |
+
+## Pause, resume and disconnect
+
+Use `await backend.stop_capture(session)` to pause and
+`await backend.start_capture(session)` to resume. Timestamps include the pause
+and frame numbering continues. A failed monitor read ends the session and
+calls disconnect listeners once. Reconnect after the display is available.
+For a single screenshot requested by an agent, use the `screen_capture`
+tool in `roomkit-tools`.
 
 ## Vision Integration
 
@@ -228,8 +242,8 @@ if VideoCapability.SCREEN_SHARE in backend.capabilities:
 
 | Backend | Source | Install | Typical FPS | Direction |
 |---------|--------|---------|-------------|-----------|
-| `ScreenCaptureBackend` | Screen / monitor / region | `roomkit[screen-capture]` | 1–10 | Inbound only |
-| `LocalVideoBackend` | Webcam (OpenCV) | `roomkit[local-video]` | 15–30 | Inbound only |
+| `ScreenCaptureBackend` | Screen / monitor / region | `roomkit-providers[screen-capture]>=0.25.0` | 1–10 | Inbound only |
+| `LocalVideoBackend` | Webcam (OpenCV) | `roomkit-providers[local-video]>=0.25.0` | 15–30 | Inbound only |
 | `RTPVideoBackend` | RTP network stream | `roomkit-providers[rtp]` | 30 | Bidirectional |
 | `SIPVideoBackend` | SIP A/V call | `roomkit-providers[sip]` | 30 | Bidirectional |
 | `MockVideoBackend` | Simulated frames | Built-in | N/A | Testing |

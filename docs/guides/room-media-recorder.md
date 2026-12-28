@@ -9,7 +9,7 @@ Muxes audio and video from multiple channels in a room into a single MP4 file. U
 ```bash
 pip install "roomkit-providers[video]>=0.24.0"          # av + numpy (PyAV muxer)
 pip install "roomkit-providers[local-audio]>=0.16.0"    # sounddevice (mic capture)
-pip install roomkit[local-video]    # opencv (webcam capture)
+pip install "roomkit-providers[local-video]>=0.25.0"    # opencv (webcam capture)
 ```
 
 ## Quick start

@@ -8,7 +8,7 @@ A production video recorder that writes H.264/H.265 compressed MP4 files using F
 
 ```bash
 pip install "roomkit-providers[video]>=0.24.0"          # av + numpy
-pip install roomkit[local-video]    # opencv for webcam capture
+pip install "roomkit-providers[local-video]>=0.25.0"    # opencv for webcam capture
 ```
 
 ## Quick start
@@ -16,7 +16,7 @@ pip install roomkit[local-video]    # opencv for webcam capture
 ```python
 from roomkit import VideoChannel
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.backends import LocalVideoBackend
+from roomkit_providers.video import LocalVideoBackend
 from roomkit.video.recorder import VideoRecordingConfig
 from roomkit_providers.video import PyAVVideoRecorder
 

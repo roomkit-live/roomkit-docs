@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.24.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.25.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -18,11 +18,40 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+## Continuous video capture
+
+Move the class imports to `roomkit_providers.video`. The constructors and
+the calls to `start_capture(session)` and `stop_capture(session)` stay the same.
+
+| Former import from `roomkit.video.backends` | Installation |
+| --- | --- |
+| `LocalVideoBackend` (also from `.local`) | `roomkit-providers[local-video]>=0.25.0` |
+| `ScreenCaptureBackend` (also from `.screen`) | `roomkit-providers[screen-capture]>=0.25.0` |
+
+```python
+from roomkit_providers.video import LocalVideoBackend, ScreenCaptureBackend
+
+camera = LocalVideoBackend(device=0, fps=15)
+screen = ScreenCaptureBackend(monitor=1, fps=2, scale=0.5)
+```
+
+The old class imports emit a `FutureWarning`. SDK extras `roomkit[local-video]`
+and `roomkit[screen-capture]` install the corresponding package extras.
+Pause and resume keep frame numbers and timestamps on the session timeline.
+A read failure ends the session and notifies disconnect listeners once.
+On SDKs with `roomkit.video.VideoCallbackTasks`, shutdown waits for pending
+notifications unless they depend on shutdown itself. On earlier SDKs a
+callback may finish after the backend closes.
+
+Use the [screen capture backend](screen-capture.md) for a stream.
+For a single screenshot or webcam image requested by an agent, use
+`screen_capture` or `camera_capture` from `roomkit-tools`.
+
 ## Video codecs and recording
 
 Install `roomkit-providers[video]>=0.24.0` for PyAV and
 `roomkit-providers[local-video]>=0.24.0` for the OpenCV recorder.
-The SDK extras `roomkit-providers[video]>=0.24.0` and `roomkit[local-video]` also install
+The SDK extras `roomkit[video]` and `roomkit[local-video]` also install
 the corresponding providers. Old class imports emit a `FutureWarning`
 and will be removed in a future release.
 

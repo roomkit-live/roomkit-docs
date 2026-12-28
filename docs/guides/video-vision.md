@@ -21,27 +21,29 @@ Camera (LocalVideoBackend)
 pip install roomkit
 
 # Local webcam capture
-pip install roomkit[local-video]    # opencv-python-headless
-
-# Gemini, OpenAI and compatible vision endpoints
-pip install "roomkit-providers>=0.6.0"
+pip install "roomkit-providers[local-video]>=0.25.0"    # opencv-python-headless
 ```
 
 ## Quick Start
 
+Set `GEMINI_API_KEY` before running this example. Capture runs locally.
+The vision provider sends sampled images to Gemini. Choose a view that
+is safe to share.
+
 ```python
 import asyncio
+import os
 from roomkit import RoomKit, VideoChannel, AIChannel, ChannelCategory
 from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
 from roomkit.providers.ai import MockAIProvider
-from roomkit.video.backends import LocalVideoBackend
+from roomkit_providers.video import LocalVideoBackend
 
 async def main():
     kit = RoomKit()
 
     # Video: webcam + Gemini vision
     backend = LocalVideoBackend(device=0, fps=15)
-    vision = GeminiVision(GeminiVisionConfig(api_key="AIza..."))
+    vision = GeminiVision(GeminiVisionConfig(api_key=os.environ["GEMINI_API_KEY"]))
     video = VideoChannel("video", backend=backend, vision=vision)
     kit.register_channel(video)
 
@@ -74,12 +76,12 @@ Transport abstraction for video sources. Two implementations:
 
 | Backend | Use case | Install |
 |---------|----------|---------|
-| `LocalVideoBackend` | Webcam capture for dev/testing | `roomkit[local-video]` |
-| `ScreenCaptureBackend` | Screen/monitor capture | `roomkit[screen-capture]` |
+| `LocalVideoBackend` | Webcam capture for dev/testing | `roomkit-providers[local-video]>=0.25.0` |
+| `ScreenCaptureBackend` | Screen/monitor capture | `roomkit-providers[screen-capture]>=0.25.0` |
 | `MockVideoBackend` | Unit tests | Built-in |
 
 ```python
-from roomkit.video.backends import LocalVideoBackend
+from roomkit_providers.video import LocalVideoBackend
 
 backend = LocalVideoBackend(
     device=0,       # Camera index

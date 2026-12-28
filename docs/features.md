@@ -4632,7 +4632,7 @@ Real-time video capture and AI-powered frame analysis:
 ```python
 from roomkit import VideoChannel
 from roomkit_providers.vision.gemini import GeminiVisionConfig, GeminiVision
-from roomkit.video.backends import LocalVideoBackend
+from roomkit_providers.video import LocalVideoBackend
 
 # Webcam backend
 backend = LocalVideoBackend(device=0, fps=15)
@@ -4706,7 +4706,7 @@ Capture your screen (or a region of it) for AI-powered analysis and recording:
 
 ```python
 from roomkit import VideoChannel
-from roomkit.video.backends import ScreenCaptureBackend
+from roomkit_providers.video import ScreenCaptureBackend
 
 # Capture primary monitor at 2 FPS, half resolution, skip static frames
 backend = ScreenCaptureBackend(monitor=1, fps=2, scale=0.5, diff_threshold=0.02)
@@ -4721,8 +4721,8 @@ await backend.start_capture(session)
 
 | Backend | Source | Install |
 |---------|--------|---------|
-| `LocalVideoBackend` | Webcam (OpenCV) | `roomkit[local-video]` |
-| `ScreenCaptureBackend` | Screen / monitor / region | `roomkit[screen-capture]` |
+| `LocalVideoBackend` | Webcam (OpenCV) | `roomkit-providers[local-video]>=0.25.0` |
+| `ScreenCaptureBackend` | Screen / monitor / region | `roomkit-providers[screen-capture]>=0.25.0` |
 | `MockVideoBackend` | Simulated frames | Built-in |
 
 Key features: multi-monitor selection, region cropping, downscaling (saves vision API tokens), and diff-based frame skipping for static screens. Declares `VideoCapability.SCREEN_SHARE`.
@@ -4736,7 +4736,7 @@ Record webcam frames to compressed MP4 files. Two recorders available:
 | Recorder | Codec | Compression | Install |
 |----------|-------|-------------|---------|
 | `PyAVVideoRecorder` | H.264 / H.265 / NVENC | 10-50x (production) | `roomkit[video]` |
-| `OpenCVVideoRecorder` | mp4v | Raw (quick dev) | `roomkit[local-video]` |
+| `OpenCVVideoRecorder` | mp4v | Raw (quick dev) | `roomkit-providers[local-video]>=0.25.0` |
 | `MockVideoRecorder` | None | In-memory (testing) | Built-in |
 
 ```python
