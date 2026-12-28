@@ -46,7 +46,7 @@ The bridge handles audio resampling (48kHz → SIP codec rate), video encoding (
 ```bash
 pip install 'roomkit-providers[anam]>=0.23.0'
 # With SIP transport + video encoding:
-pip install 'roomkit-providers[anam,sip,video]>=0.24.0'
+pip install 'roomkit-providers[anam,sip,video,local-video]>=0.26.0'
 ```
 
 ---
@@ -208,7 +208,7 @@ Insert processing stages between provider frames and the encoder:
 
 ```python
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.pipeline.filter import WatermarkFilter
+from roomkit_providers.video import WatermarkFilter
 
 bridge = RealtimeAVBridge(
     provider, sip,
@@ -234,7 +234,7 @@ A filter that inspects frames (face touch, an object in view) emits detections. 
 
 ```python
 from roomkit.video import VideoDetectionEvent
-from roomkit.video.pipeline.filter import FaceTouchFilter
+from roomkit_providers.video import FaceTouchFilter
 
 async def on_detection(event: VideoDetectionEvent) -> None:
     print(f"{event.kind} {event.labels} on call {event.session.id}")
@@ -313,7 +313,7 @@ from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit_providers.voice import SIPVideoBackend
 from roomkit_providers.video import PyAVVideoEncoder
-from roomkit.video.pipeline.filter import WatermarkFilter
+from roomkit_providers.video import WatermarkFilter
 from roomkit.video import make_text_frame
 from roomkit.voice.realtime import RealtimeAVBridge
 

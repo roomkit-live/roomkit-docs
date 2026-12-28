@@ -4667,10 +4667,8 @@ await backend.start_capture(session)
 Pipeline filters can emit detection events via `ON_VIDEO_DETECTION` — a generic hook trigger for all filter-originated detections (face touch, object detection, etc.):
 
 ```python
+from roomkit_providers.video import FaceTouchConfig, FaceTouchFilter, FaceTouchSensitivity
 from roomkit import (
-    FaceTouchConfig,
-    FaceTouchFilter,
-    FaceTouchSensitivity,
     HookExecution,
     HookTrigger,
     RoomKit,
@@ -4694,8 +4692,8 @@ async def on_detection(event: VideoDetectionEvent, ctx):
 
 | Filter | Detection | Install |
 |--------|-----------|---------|
-| `FaceTouchFilter` | Hand-to-face contact (MediaPipe) | `roomkit[mediapipe]` |
-| `YOLODetectorFilter` | Object detection (YOLO) | `roomkit[yolo]` |
+| `FaceTouchFilter` | Hand-to-face contact (MediaPipe) | `roomkit-providers[mediapipe]>=0.26.0` |
+| `YOLODetectorFilter` | Object detection (YOLO) | `roomkit-providers[yolo]>=0.26.0` |
 | `MockFaceTouchFilter` | Testing | Built-in |
 
 See the [Face Touch Guard guide](guides/face-touch-guard.md) for configuration, sensitivity presets, and zone setup.
@@ -4809,7 +4807,7 @@ from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
-from roomkit.video.pipeline.filter import WatermarkFilter
+from roomkit_providers.video import WatermarkFilter
 from roomkit.voice.realtime import RealtimeAVBridge
 
 sip = SIPVideoBackend(local_sip_addr=("0.0.0.0", 5060), ...)

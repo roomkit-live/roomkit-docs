@@ -4,8 +4,14 @@ Render dynamic content — text, images, tables — onto live video frames. The 
 
 ## Quick start
 
+Install the OpenCV renderers with
+`python -m pip install "roomkit-providers[local-video]>=0.26.0"`.
+The SDK manages overlay state and the provider draws the pixels.
+
 ```python
-from roomkit.video.pipeline.overlay import OverlayFilter, Overlay, TextOverlayRenderer
+from roomkit.video.pipeline import VideoPipelineConfig
+from roomkit.video.pipeline.overlay import OverlayFilter, Overlay
+from roomkit_providers.video import TextOverlayRenderer
 
 overlay = OverlayFilter(renderers=[TextOverlayRenderer()])
 overlay.add_overlay(Overlay(id="title", content="Live Meeting"))
@@ -16,13 +22,15 @@ config = VideoPipelineConfig(filters=[overlay])
 
 ## Live subtitles
 
-The killer use case: user speaks French → STT transcribes → AI translates → English subtitles on video.
+Use a separate filter for each room. Pass its ID to limit transcripts to
+that room. Without `room_id`, the hook receives every room's transcripts.
+Set `max_lines=1` to replace the previous subtitle on each update.
 
 ```python
-from roomkit.video.pipeline.overlay import subtitle_overlay
+from roomkit_providers.video import subtitle_overlay
 
 # One-liner: creates overlay + wires ON_TRANSCRIPTION hook
-overlay = subtitle_overlay(kit, font_scale=0.8, color=(255, 255, 0))
+overlay = subtitle_overlay(kit, room_id="demo", max_lines=1, font_scale=0.8, color=(255, 255, 0))
 config = VideoPipelineConfig(filters=[overlay])
 ```
 
@@ -33,7 +41,7 @@ async def translate(text: str) -> str:
     response = await ai.generate(f"Translate to English: {text}")
     return response.text
 
-overlay = subtitle_overlay(kit, translate_fn=translate, max_lines=3)
+overlay = subtitle_overlay(kit, room_id="demo", translate_fn=translate, max_lines=3)
 ```
 
 ### SubtitleManager (full control)
@@ -43,6 +51,7 @@ from roomkit.video.pipeline.overlay import SubtitleManager, OverlayPosition
 
 mgr = SubtitleManager(
     kit,
+    room_id="demo",
     translate_fn=translate,
     position=OverlayPosition.BOTTOM_CENTER,
     max_lines=2,
@@ -86,7 +95,7 @@ overlay.remove_overlay("subtitle")
 ## Image overlays
 
 ```python
-from roomkit.video.pipeline.overlay import ImageOverlayRenderer
+from roomkit_providers.video import ImageOverlayRenderer
 
 overlay = OverlayFilter(renderers=[
     TextOverlayRenderer(),
@@ -108,11 +117,11 @@ overlay.add_overlay(Overlay(
 
 ## Rich overlays (tables, styled text)
 
-Requires `pip install roomkit[video-overlay]` (Pillow).
+Requires `pip install "roomkit-providers[video-overlay]>=0.26.0"` (Pillow).
 
 ```python
 import json
-from roomkit.video.pipeline.overlay import RichOverlayRenderer
+from roomkit_providers.video import RichOverlayRenderer
 
 overlay = OverlayFilter(renderers=[
     TextOverlayRenderer(),
@@ -158,9 +167,9 @@ overlay.add_overlay(Overlay(
 
 | Renderer | Content type | Dependencies |
 |----------|-------------|-------------|
-| `TextOverlayRenderer` | Text strings | `opencv`, `numpy` (via `roomkit[local-video]`) |
+| `TextOverlayRenderer` | Text strings | `opencv`, `numpy` (via `roomkit-providers[local-video]>=0.26.0`) |
 | `ImageOverlayRenderer` | PNG/JPEG bytes | `opencv`, `numpy` |
-| `RichOverlayRenderer` | Styled text, JSON tables | `Pillow` (via `roomkit[video-overlay]`) |
+| `RichOverlayRenderer` | Styled text, JSON tables | `Pillow` (via `roomkit-providers[video-overlay]>=0.26.0`) |
 | `MockOverlayRenderer` | Any (pass-through) | None |
 
 Custom renderers: implement `OverlayRenderer` ABC with `overlay_type`, `render()`, `invalidate_cache()`, and `clear_cache()`.

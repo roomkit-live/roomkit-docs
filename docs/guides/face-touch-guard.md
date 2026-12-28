@@ -21,20 +21,18 @@ Camera (VideoBackend)
 ## Installation
 
 ```bash
-pip install roomkit[mediapipe]
+pip install "roomkit-providers[mediapipe]>=0.26.0"
 
 # For local webcam capture
-pip install "roomkit[mediapipe]" "roomkit-providers[local-video]>=0.25.0"
+pip install "roomkit-providers[local-video,mediapipe]>=0.26.0"
 ```
 
 ## Quick Start
 
 ```python
 import asyncio
+from roomkit_providers.video import FaceTouchConfig, FaceTouchFilter, FaceTouchSensitivity
 from roomkit import (
-    FaceTouchConfig,
-    FaceTouchFilter,
-    FaceTouchSensitivity,
     HookExecution,
     HookTrigger,
     RoomKit,
@@ -83,7 +81,7 @@ The filter monitors five face zones defined by MediaPipe's 478-landmark face mes
 Select zones via the `zones` parameter:
 
 ```python
-from roomkit.video.pipeline.filter import FaceZone
+from roomkit_providers.video import FaceZone
 
 config = FaceTouchConfig(
     zones=frozenset({FaceZone.LEFT_CHEEK, FaceZone.RIGHT_CHEEK, FaceZone.FOREHEAD}),
@@ -206,10 +204,10 @@ pipeline = VideoPipelineConfig(filters=[mock])
 
 | Class | Module | Description |
 |-------|--------|-------------|
-| `FaceTouchFilter` | `roomkit.video.pipeline.filter.mediapipe_face_touch` | MediaPipe-based detection filter |
-| `FaceTouchConfig` | `roomkit.video.pipeline.filter.mediapipe_face_touch` | Configuration with sensitivity presets |
-| `FaceTouchSensitivity` | `roomkit.video.pipeline.filter.mediapipe_face_touch` | `LOW`, `MEDIUM`, `HIGH` presets |
-| `FaceZone` | `roomkit.video.pipeline.filter.mediapipe_face_touch` | Face zone enum |
+| `FaceTouchFilter` | `roomkit_providers.video` | MediaPipe-based detection filter |
+| `FaceTouchConfig` | `roomkit_providers.video` | Configuration with sensitivity presets |
+| `FaceTouchSensitivity` | `roomkit_providers.video` | `LOW`, `MEDIUM`, `HIGH` presets |
+| `FaceZone` | `roomkit_providers.video` | Face zone enum |
 | `MockFaceTouchFilter` | `roomkit.video.pipeline.filter.mock_face_touch` | Mock for testing |
 | `VideoDetectionEvent` | `roomkit.video.events` | Detection event payload |
 | `FilterEvent` | `roomkit.video.pipeline.filter.base` | Generic filter event wrapper |

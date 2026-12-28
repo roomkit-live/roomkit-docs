@@ -112,12 +112,12 @@ Optional processing chain applied to inbound frames:
 | **Decoder** | Compressed → raw frames | `PyAVVideoDecoder` |
 | **Resizer** | Resolution scaling | `PyAVVideoResizer` |
 | **Transform** | Visual effects | Grayscale, blur, and more |
-| **Filter** | Annotation / detection | `WatermarkFilter`, `YOLOFilter`, `CensorFilter` |
+| **Filter** | Annotation / detection | `WatermarkFilter`, `YOLODetectorFilter`, `CensorVideoFilter` |
 | **Encoder** | Raw → compressed (outbound) | `PyAVVideoEncoder` (H.264) |
 
 ```python
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.pipeline.filter import WatermarkFilter
+from roomkit_providers.video import WatermarkFilter
 
 video = VideoChannel(
     "video", backend=backend,

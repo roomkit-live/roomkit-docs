@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.25.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.26.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,52 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Video filters, overlays and subtitles
+
+The filters and rendering engines moved to `roomkit_providers.video` in
+0.26.0. The development SDK keeps the old class and function imports with
+a `FutureWarning` until their removal. Update the imports together with
+the optional extras.
+
+| Former import | Names now in `roomkit_providers.video` | Extra |
+| --- | --- | --- |
+| `roomkit` or `roomkit.video.pipeline.filter` | `FaceTouchFilter`, `FaceTouchConfig`, `FaceTouchSensitivity`, `FaceZone` | `mediapipe` |
+| `roomkit.video.pipeline.filter` | `YOLODetectorFilter` | `yolo` |
+| `roomkit.video.pipeline` | `CensorVideoFilter` | Base package |
+| `roomkit.video.pipeline.filter` | `WatermarkFilter` | `local-video` |
+| `roomkit.video.pipeline.transform` | `VideoEffectTransform` | `local-video` |
+| `roomkit.video.pipeline.overlay` | `ImageOverlayRenderer`, `TextOverlayRenderer`, `subtitle_overlay` | `local-video` for OpenCV |
+| `roomkit.video.pipeline.overlay` | `RichOverlayRenderer` | `video-overlay` for Pillow |
+
+The same replacements apply to provider imports from
+`roomkit.video.pipeline` and the corresponding implementation modules.
+Keep the pipeline configuration, filter context, events, abstract types and
+mocks in RoomKit. For example, change the old import
+`from roomkit.video.pipeline import VideoPipelineConfig, WatermarkFilter`
+to the following two imports.
+
+```python
+from roomkit.video.pipeline import VideoPipelineConfig
+from roomkit_providers.video import WatermarkFilter
+
+pipeline = VideoPipelineConfig(filters=[WatermarkFilter(text="Demo")])
+```
+
+Install `roomkit-providers[local-video]>=0.26.0` for this pipeline.
+[Subtitle management](video-overlays.md) stays in the SDK. Supply a
+custom `OverlayFilter` to `SubtitleManager` to use your own renderer.
+The default text renderer comes from the provider package. Set the
+`room_id` option on an SDK that supports it to limit which room supplies
+transcripts. Use one filter per room.
+
+The Python YOLO adapter expects Ultralytics weights or a compatible
+export. The ONNX file used in the Rust object detection example returns
+`pred_boxes` and `logits` separately and requires a different decoder.
+
+YOLO keeps frame metadata when drawing boxes. MediaPipe samples each
+camera independently. Text style colors are RGB. Remove any workaround
+that reversed the red and blue channels for text.
 
 ## Continuous video capture
 
