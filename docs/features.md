@@ -4805,7 +4805,7 @@ Connect to [Anam AI](https://anam.ai) for photorealistic talking-head avatars. A
 Use `RealtimeAVBridge` to wire any voice/video backend (SIP, RTP, local mic) to the avatar, with optional video pipeline (filters, watermark, resize) and H.264 encoding:
 
 ```python
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder

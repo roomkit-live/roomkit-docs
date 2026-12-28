@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.22.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.23.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,34 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Prism, PersonaPlex and Anam
+
+Move both the configuration and the provider to the new import path.
+The previous SDK paths issue a `FutureWarning` and will be removed.
+
+| Previous import module | New import module | Classes |
+| --- | --- | --- |
+| `roomkit.voice.realtime` or `roomkit.voice.realtime.rime` | `roomkit_providers.realtime.rime` | `RimeRealtimeConfig`, `RimeRealtimeProvider` |
+| `roomkit.providers.personaplex` | `roomkit_providers.realtime.personaplex` | `PersonaPlexConfig`, `PersonaPlexRealtimeProvider` |
+| `roomkit.providers.anam` | `roomkit_providers.anam` | `AnamConfig`, `AnamRealtimeProvider`, `AnamAvatarProvider` |
+
+For [Prism](rime.md), pass `api_key=` by name and keep server turn detection enabled.
+Catch `roomkit.providers.ai.ProviderError` for rejected connection options,
+live changes and tool results. Closing during setup fails the pending connection.
+After disconnect, microphone writes on the old session are ignored, including
+when another session reuses its ID.
+
+For [PersonaPlex](realtime-voice-providers.md#personaplex), replace
+`PersonaPlexRealtimeProvider(server_url=url, seed=seed)` with
+`PersonaPlexRealtimeProvider(PersonaPlexConfig(server_url=url, seed=seed))`.
+The native connection verifies TLS. Replace `ssl_verify=False` with a trusted
+certificate or use `ws://` on loopback. Remove `sphn` once all calls use the new path.
+
+For [Anam](anam-avatar.md), install `roomkit-providers[anam]>=0.23.0`.
+Use `AnamRealtimeProvider` for a conversation or `AnamAvatarProvider` to feed
+external TTS audio. Both use the official Anam Python SDK. The adapter
+forwards speech and transcript callbacks, including full final messages.
 
 ## Realtime speech
 

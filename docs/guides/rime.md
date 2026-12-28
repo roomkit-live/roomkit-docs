@@ -2,7 +2,7 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-Run `python -m pip install 'roomkit[rime]' 'roomkit-providers>=0.13.0'` and supply `RIME_API_KEY` from the environment.
+Run `python -m pip install 'roomkit-providers>=0.23.0'` and supply `RIME_API_KEY` from the environment.
 The three providers implement RoomKit's existing voice contracts independently:
 
 | Provider | Use | Audio and language |
@@ -99,7 +99,7 @@ with the same Rime key, without a microphone or separate LLM.
 
 ```python
 from roomkit import RealtimeVoiceChannel
-from roomkit.voice.realtime import RimeRealtimeConfig, RimeRealtimeProvider
+from roomkit_providers.realtime.rime import RimeRealtimeConfig, RimeRealtimeProvider
 
 provider = RimeRealtimeProvider(RimeRealtimeConfig(
     api_key=os.environ["RIME_API_KEY"],

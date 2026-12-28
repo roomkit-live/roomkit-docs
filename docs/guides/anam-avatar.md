@@ -44,9 +44,9 @@ The bridge handles audio resampling (48kHz → SIP codec rate), video encoding (
 ## Installation
 
 ```bash
-pip install roomkit[anam]
+pip install 'roomkit-providers[anam]>=0.23.0'
 # With SIP transport + video encoding:
-pip install roomkit[anam,video] roomkit-providers[sip]
+pip install 'roomkit[video]' 'roomkit-providers[anam,sip]>=0.23.0'
 ```
 
 ---
@@ -54,7 +54,7 @@ pip install roomkit[anam,video] roomkit-providers[sip]
 ## Quick Start
 
 ```python
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.voice.realtime import RealtimeAVBridge
 from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
@@ -85,7 +85,20 @@ await sip.start()
 
 ## AnamConfig
 
-Two persona modes are supported:
+[Anam will retire Cara 3 on 10 February 2027](https://anam.ai/changelog/cara-3-retirement).
+For a saved persona, choose a compatible avatar in Anam Lab, set the model
+to `cara-4.1-express`, publish the persona and test a call. Upgrading the
+Python package alone leaves saved personas unchanged.
+
+For an inline configuration, pass `avatar_model="cara-4.1-express"`.
+The local and SIP demos read `ANAM_AVATAR_MODEL` for this case. If omitted,
+Anam chooses the model. Check that the avatar supports the selected model.
+
+The adapter has been tested offline with the [Anam SDK](https://pypi.org/project/anam/)
+versions 0.12.0 and 0.17.0. It uses WebRTC. Daily and WHIP egress are separate
+Anam features outside the RoomKit adapter.
+
+Two persona modes are supported.
 
 ### Pre-defined Persona (from Anam Lab)
 
@@ -106,12 +119,12 @@ and `llm_id`: Anam refuses an avatar-only configuration there.
 config = AnamConfig(
     api_key="your-api-key",
     avatar_id="30fa96d0-...",         # from lab.anam.ai/avatars
-    avatar_model="cara-3",            # optional model variant
+    avatar_model="cara-4.1-express",  # use a compatible avatar
     voice_id="6bfbe25a-...",          # from lab.anam.ai/voices
     llm_id="0934d97d-...",            # from lab.anam.ai/llms
     system_prompt="You are a concise assistant.",
     language_code="fr",               # BCP-47 language code
-    enable_audio_passthrough=False,    # False = Anam manages TTS context
+    enable_audio_passthrough=False,    # Use Anam for the full conversation
     timeout=30.0,
 )
 ```
@@ -121,12 +134,12 @@ config = AnamConfig(
 | `api_key` | Anam API key (required) |
 | `persona_id` | Pre-defined persona from Anam Lab |
 | `avatar_id` | Avatar face model ID |
-| `avatar_model` | Video frame model (e.g. `"cara-3"`) |
+| `avatar_model` | Video frame model (e.g. `"cara-4.1-express"`) |
 | `voice_id` | TTS voice ID |
 | `llm_id` | LLM model ID |
 | `system_prompt` | System instructions for the LLM |
 | `language_code` | BCP-47 language code (default: `"en"`) |
-| `enable_audio_passthrough` | Bypass Anam's TTS context tracking |
+| `enable_audio_passthrough` | Send external speech to animate the avatar with `AnamAvatarProvider` |
 | `timeout` | Connection timeout in seconds (default: `30.0`) |
 
 ---
@@ -296,7 +309,7 @@ bridge connects no call: `connect()` raises `RuntimeError` after
 Bridge SIP phone calls to Anam — the caller talks to a photorealistic AI avatar:
 
 ```python
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit_providers.voice import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
@@ -348,7 +361,7 @@ For applications that need RoomKit's room model:
 
 ```python
 from roomkit import RealtimeAudioVideoChannel, RoomKit
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.voice.realtime import MockRealtimeTransport
 
 provider = AnamRealtimeProvider(AnamConfig(
@@ -395,7 +408,8 @@ async def on_video_ended(event, ctx):
 | `interrupt(session)` | Cancel current avatar response |
 | `on_audio(callback)` | Register audio output callback |
 | `on_video(callback)` | Register video frame callback |
-| `on_transcription(callback)` | Register transcription callback |
+| `on_transcription(callback)` | Receive partial text and complete messages for the user and assistant |
+| `on_speech_start(callback)` / `on_speech_end(callback)` | Receive the user's speech boundaries |
 
 ### Frame Format
 

@@ -1591,6 +1591,24 @@ arrives in network bursts.
 
 `DeepgramAgentProvider.available_voices()` returns the full Aura-2 catalog — English, Spanish, Dutch, French, German, Italian and Japanese — plus the twelve Aura-1 voices flagged `deprecated=True`. There is no live voices endpoint, so `list_voices()` returns the same curated list.
 
+## PersonaPlex
+
+Install `roomkit-providers>=0.23.0`. Run a PersonaPlex server separately.
+
+```python
+import os
+from roomkit_providers.realtime.personaplex import PersonaPlexConfig, PersonaPlexRealtimeProvider
+
+provider = PersonaPlexRealtimeProvider(PersonaPlexConfig(server_url=os.environ["PERSONAPLEX_URL"]))
+```
+
+Choose a server voice such as `NATF2.pt` and the system prompt before connecting.
+The native client uses Ogg Opus internally. Send 16 or 24 kHz mono PCM16 and
+play 24 kHz PCM16. Silence closes the current caption after one second by
+default. The server accepts microphone audio and controls. Text injection,
+tool calls and live reconfiguration are unavailable. Mask query strings in
+server logs because the URL carries the prompt.
+
 ## Audio Transports
 
 Realtime channels need a transport to carry audio between the client and server.

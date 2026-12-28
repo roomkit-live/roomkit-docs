@@ -220,13 +220,32 @@ hosted reasoning. Set `frontend_tools=True` to accept application tool calls.
 
 ### Rime Prism
 
-Install with: `pip install 'roomkit[rime]'`. English speech-to-speech with
+Install `roomkit-providers>=0.23.0`. English speech-to-speech with
 16 kHz input, 24 kHz output, native turn detection and function tools.
 See the [Rime guide](../guides/rime.md) for configuration and supported capabilities.
 
-::: roomkit.voice.realtime.RimeRealtimeProvider
+::: roomkit_providers.realtime.rime.RimeRealtimeProvider
 
-::: roomkit.voice.realtime.RimeRealtimeConfig
+::: roomkit_providers.realtime.rime.RimeRealtimeConfig
+
+### PersonaPlex
+
+Pass a `PersonaPlexConfig` with the server URL when creating the provider.
+See the [realtime guide](../guides/realtime-voice-providers.md#personaplex).
+
+::: roomkit_providers.realtime.personaplex.PersonaPlexConfig
+
+::: roomkit_providers.realtime.personaplex.PersonaPlexRealtimeProvider
+
+### Anam
+
+Install `roomkit-providers[anam]>=0.23.0`. See the [avatar guide](../guides/anam-avatar.md).
+
+::: roomkit_providers.anam.AnamConfig
+
+::: roomkit_providers.anam.AnamRealtimeProvider
+
+::: roomkit_providers.anam.AnamAvatarProvider
 
 ## Reasoning Delegation
 

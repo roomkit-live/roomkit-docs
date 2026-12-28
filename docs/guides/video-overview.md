@@ -181,7 +181,7 @@ Photorealistic talking-head avatars with lip-synced video output.
 `RealtimeAVBridge` wires any voice/video backend to an avatar provider, handling audio resampling, H.264 encoding, video pipeline, and session lifecycle:
 
 ```python
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.voice.realtime import RealtimeAVBridge
 
 bridge = RealtimeAVBridge(
