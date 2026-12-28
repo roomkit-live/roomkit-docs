@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.26.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.27.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,39 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Browser video
+
+For continuous video from the browser, replace the import from
+`roomkit.video.backends` or `roomkit.video.backends.websocket` with
+`from roomkit_providers.video import WebSocketVideoBackend, mount_websocket_video`.
+Install `roomkit-providers[websocket-video]>=0.27.0` for the FastAPI route.
+The SDK's `get_websocket_video_backend()` still loads the class on demand.
+The browser sends video frames using the existing five-byte header.
+For an animation server receiving PCM, use the separate avatar adapter below.
+
+## Video avatars
+
+Starting with `roomkit-providers` 0.27.0, move the avatar implementations
+to the video package. The development SDK keeps the former class imports
+with a `FutureWarning` until their removal.
+
+| Former import | Import from `roomkit_providers.video` | Extra |
+| --- | --- | --- |
+| `roomkit.video.avatar` or `roomkit.video.avatar.musetalk` | `MuseTalkAvatarProvider` | `musetalk` |
+| `roomkit.video`, `roomkit.video.avatar` or `roomkit.video.avatar.websocket` | `WebSocketAvatarProvider` | `websocket-avatar` |
+
+```python
+from roomkit.video.avatar import AvatarProvider, MockAvatarProvider
+from roomkit_providers.video import MuseTalkAvatarProvider, WebSocketAvatarProvider
+```
+
+The constructors are unchanged. A mock still works with the base SDK.
+For [local animation](avatar.md#musetalkavatarprovider), prepare the
+MuseTalk checkout and models separately. OpenCV 5 uses a center crop.
+For [remote animation](avatar.md#websocketavatarprovider), check reverse
+proxy routes. A base URL ending in `/demo` now serves both `/demo/start`
+and `/demo/ws/stream`.
 
 ## Video filters, overlays and subtitles
 

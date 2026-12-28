@@ -21,13 +21,14 @@ The avatar runs as an **outbound audio tap** on `AudioVideoChannel` — it obser
 
 ## Installation
 
-```bash
-# Core (always needed)
-pip install "roomkit-providers[video,sip]>=0.24.0"
+The avatar contract and mock ship with `roomkit`. Use the video package
+for H.264 encoding, SIP and real animation. Install only the extras you use.
 
-# For MuseTalk (real lip-sync, requires NVIDIA GPU):
-git clone https://github.com/TMElyralab/MuseTalk.git
-cd MuseTalk && pip install -r requirements.txt
+```bash
+python -m pip install "roomkit-providers[video,sip]>=0.27.0"
+python -m pip install "roomkit-providers[websocket-avatar]>=0.27.0"
+# For local inference, also prepare the models and GPU environment below.
+python -m pip install "roomkit-providers[musetalk]>=0.27.0"
 ```
 
 ## Quick Start
@@ -44,7 +45,7 @@ from roomkit_providers.video import PyAVVideoEncoder
 async def main():
     kit = RoomKit()
 
-    # Avatar: mock provider (static image, no GPU needed)
+    # Avatar: mock provider (static portrait or solid colors)
     avatar = MockAvatarProvider(fps=30)
     await avatar.start(open("photo.png", "rb").read(), width=512, height=512)
 
@@ -101,15 +102,15 @@ await avatar.start(image_bytes, width=512, height=512)
 
 ### MuseTalkAvatarProvider
 
-Real lip-sync using the [MuseTalk](https://github.com/TMElyralab/MuseTalk) model. Requires NVIDIA GPU with 4GB+ VRAM.
+Real lip-sync using the [MuseTalk](https://github.com/TMElyralab/MuseTalk) model. Use an NVIDIA GPU with CUDA-enabled PyTorch.
 
 ```python
-from roomkit.video.avatar import MuseTalkAvatarProvider
+from roomkit_providers.video import MuseTalkAvatarProvider
 
 avatar = MuseTalkAvatarProvider(
     musetalk_dir="/path/to/MuseTalk",   # local git clone
     fps=30,
-    batch_size=4,       # higher = smoother, more VRAM
+    batch_size=8,       # larger batches require more VRAM
     device="cuda",
     bbox_shift=0,       # face bounding box adjustment
 )
@@ -120,33 +121,62 @@ await avatar.start(image_bytes, width=512, height=512)
 |-----------|---------|-------------|
 | `musetalk_dir` | (required) | Path to MuseTalk git clone |
 | `fps` | `30` | Output video frame rate |
-| `batch_size` | `4` | Inference batch size |
+| `batch_size` | `8` | Inference batch size |
 | `device` | `"cuda"` | PyTorch device |
 | `bbox_shift` | `0` | Face crop region shift |
+| `whisper_dir` | `"models/whisper"` | Whisper directory relative to the checkout |
 
 #### MuseTalk setup
 
+Use a trusted [MuseTalk v1.5 checkout](https://github.com/TMElyralab/MuseTalk)
+and prepare the models before calling `start`. The adapter reads the
+checkout's `models/musetalkV15`, `models/sd-vae`, `models/whisper` and
+`models/face-parse-bisent/79999_iter.pth`. The last checkpoint includes
+the ResNet weights. Use one checkout per process.
+
+The local test used `HF_HUB_OFFLINE=1` and `TORCH_FORCE_WEIGHTS_ONLY_LOAD=1`
+after the weights were downloaded. If the VAE directory has only a
+PyTorch checkpoint, Diffusers can warn that the `.safetensors` file
+is missing. The adapter leaves PyTorch's loading policy in place.
+
+The `musetalk` extra provides OpenCV and Pillow. Install CUDA PyTorch
+and the inference dependencies in the same environment. A tested Linux
+configuration uses Python 3.12 with these packages.
+
 ```bash
-# 1. Clone MuseTalk
-git clone https://github.com/TMElyralab/MuseTalk.git
-
-# 2. Install PyTorch with CUDA
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-
-# 3. Install MuseTalk dependencies
-cd MuseTalk && pip install -r requirements.txt
-
-# 4. Models download automatically on first run from HuggingFace
+python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install diffusers==0.30.2 transformers==4.39.2 huggingface-hub==0.30.2 accelerate==0.28.0 librosa==0.11.0 einops "numpy<2.5"
 ```
 
-!!! tip "Running MuseTalk as a separate service"
-    MuseTalk's PyTorch/CUDA dependencies are heavy. For production, run it as a
-    standalone HTTP service on the GPU machine and create an `HTTPAvatarProvider`
-    that calls it — keeping RoomKit lightweight. Community options:
+Choose a torch build compatible with your GPU. Use a centered PNG or JPEG
+portrait. OpenCV 4 can detect the face with its Haar cascade. OpenCV 5
+and builds without the cascade use a center crop and log a warning.
+The adapter converts mono PCM16 to 16 kHz for Whisper and returns RGB24
+frames. When feeding the provider directly, call `flush()` after the last
+audio block to deliver a partial frame.
 
-    - **[MuseTalk-API](https://github.com/ruxir-ig/MuseTalk-API)** — Docker + REST wrapper (batch mode, not real-time)
-    - **[fal.ai](https://fal.ai/models/fal-ai/musetalk)** — hosted cloud API (batch mode)
-    - **Custom FastAPI service** — wrap `feed_audio()` / `get_idle_frame()` in a streaming HTTP endpoint for real-time use
+### WebSocketAvatarProvider
+
+```python
+from roomkit_providers.video import WebSocketAvatarProvider
+
+avatar = WebSocketAvatarProvider("http://127.0.0.1:8765", sample_rate=16000)
+await avatar.start(image_bytes, width=512, height=512)
+```
+
+Use a trusted animation server. It receives the portrait and audio.
+Use HTTPS outside loopback. Configure the server for the same sample rate
+as the caller. The client preserves a path prefix in the base URL.
+
+| Endpoint | Exchange |
+| --- | --- |
+| `POST /start` | Send a base64 `reference_image`, `width`, `height` and `sample_rate` as JSON. The response can set `fps`. |
+| `/ws/stream` | Send mono PCM16 little-endian. Read binary frames up to an empty message. Send an empty message to flush. |
+| `GET /idle_frame` | Read one binary frame to display during silence. |
+| `POST /stop` | End the animation session. |
+
+Each frame starts with two unsigned 16-bit big-endian integers for
+width and height, followed by exactly `width * height * 3` RGB bytes.
 
 ### Custom AvatarProvider
 
@@ -263,12 +293,20 @@ av = AudioVideoChannel(
 
 ## Full Example
 
-See [`roomkit-examples/python/media/video/avatar_call.py`](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/video/avatar_call.py) for a complete SIP avatar agent with Deepgram STT, ElevenLabs TTS, Claude AI, and room recording.
+The [SIP example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/video/avatar_call.py)
+uses Deepgram, Anthropic and ElevenLabs. Set `DEEPGRAM_API_KEY`,
+`ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY` for the call. The local
+mode runs only the avatar on the GPU. Run the commands in
+`roomkit-examples/python`. For MuseTalk, install the dependencies above
+into the project environment. The `--inexact` option keeps them installed.
 
 ```bash
-# Mock avatar (no GPU)
-uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --image photo.png --size 512x512
+# Mock avatar
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call
 
-# MuseTalk (GPU required)
-uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --image photo.png --musetalk ~/MuseTalk --size 300x300
+# Remote animation server
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers --extra websocket-avatar python -m media.video.avatar_call --image photo.png --avatar-url http://127.0.0.1:8765
+
+# Local GPU
+uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers --inexact python -m media.video.avatar_call --image photo.png --musetalk ~/MuseTalk --size 512x512
 ```

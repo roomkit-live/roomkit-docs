@@ -42,7 +42,7 @@ Backends are pure transports — they capture or receive frames and deliver them
 | `RTPVideoBackend` | Direct RTP endpoints | `roomkit-providers[rtp]` | [Video Backends](video-backends.md) |
 | `SIPVideoBackend` | Full SIP signaling (INVITE/BYE/SDP) | `roomkit-providers[sip]` | [Video Backends](video-backends.md) |
 | `FastRTCVideoBackend` | WebRTC via FastRTC | `roomkit-providers[fastrtc]` | — |
-| `WebSocketVideoBackend` | Browser WebSocket | — | — |
+| `roomkit_providers.video.WebSocketVideoBackend` | Browser WebSocket | `websocket-video` | [Browser example](https://github.com/roomkit-live/roomkit-examples/blob/main/python/media/video/websocket_video.py) |
 | `MockVideoBackend` | Simulated frames | Built-in | — |
 
 RTP and SIP backends extend their voice counterparts — a single backend handles both audio and video for a call, with audio-only fallback when the remote party doesn't offer video.
@@ -175,8 +175,8 @@ Photorealistic talking-head avatars with lip-synced video output.
 | Provider | Type | Guide |
 |----------|------|-------|
 | `AnamRealtimeProvider` | Cloud (WebRTC) | [Anam AI Avatar](anam-avatar.md) |
-| `MuseTalkAvatarProvider` | Local (GPU) | — |
-| `WebSocketAvatarProvider` | Custom WebSocket | — |
+| `roomkit_providers.video.MuseTalkAvatarProvider` | Local GPU | [MuseTalk](avatar.md#musetalkavatarprovider) |
+| `roomkit_providers.video.WebSocketAvatarProvider` | Custom WebSocket | [Animation server](avatar.md#websocketavatarprovider) |
 
 `RealtimeAVBridge` wires any voice/video backend to an avatar provider, handling audio resampling, H.264 encoding, video pipeline, and session lifecycle:
 
