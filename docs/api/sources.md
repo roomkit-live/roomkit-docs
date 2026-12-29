@@ -40,12 +40,12 @@ Use `attach_source()` to connect an event-driven source to a channel:
 
 ```python
 from roomkit import RoomKit
-from my_sources import WebSocketSource
+from roomkit_providers.sources import WebSocketSource
 
 kit = RoomKit()
 
 # Create and attach source
-source = WebSocketSource(url="wss://example.com/events")
+source = WebSocketSource(url="wss://example.com/events", channel_id="websocket-events")
 await kit.attach_source(
     channel_id="websocket-events",
     source=source,
@@ -238,7 +238,7 @@ connected nor disconnected: read its status with `list_sources()` or
 ends is `RECONNECTING` until it connects again: the end of each stream is
 announced.
 
-## Built-in Sources
+## Event source adapters
 
 ### WebSocketSource
 
@@ -246,7 +246,7 @@ Connect to a WebSocket server and receive messages:
 
 ```python
 from roomkit import RoomKit
-from roomkit.sources import WebSocketSource
+from roomkit_providers.sources import WebSocketSource
 
 # Basic usage with default JSON parser
 source = WebSocketSource(
@@ -330,7 +330,7 @@ if source.status == SourceStatus.CONNECTED:
 WebSocketSource requires the `websockets` package:
 
 ```bash
-pip install roomkit[websocket]
+pip install 'roomkit-providers[websocket]>=0.28.0'
 ```
 
 ### SSESource
@@ -339,7 +339,7 @@ Connect to a Server-Sent Events (SSE) endpoint and receive real-time updates:
 
 ```python
 from roomkit import RoomKit
-from roomkit.sources import SSESource
+from roomkit_providers.sources import SSESource
 
 # Basic usage with default JSON parser
 source = SSESource(
@@ -467,7 +467,7 @@ source = SSESource(
 
 #### Installation
 
-SSESource needs no extra: it reads the stream with httpx2, in the core.
+Install `roomkit-providers>=0.28.0` for SSE. No additional extra is required.
 `roomkit[sse]` is kept and installs nothing.
 
 ### WhatsAppPersonalSourceProvider
@@ -795,7 +795,8 @@ import json
 
 from roomkit import ProviderResult, RoomEvent
 from roomkit.providers.http import HTTPProvider
-from roomkit.sources import SourceStatus, WebSocketSource
+from roomkit.sources import SourceStatus
+from roomkit_providers.sources import WebSocketSource
 
 
 class WebSocketSendProvider(HTTPProvider):

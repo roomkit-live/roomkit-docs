@@ -38,14 +38,14 @@ before anything is admitted, so another organization's room raises
 For a real SFU, swap the backend:
 
 ```python
-from roomkit import LiveKitConferenceBackend, LiveKitConfig
+from roomkit_providers.conference import LiveKitConferenceBackend, LiveKitConfig
 
 backend = LiveKitConferenceBackend(
     LiveKitConfig(url="wss://my-project.livekit.cloud")  # key/secret from env
 )
 ```
 
-Install with: `pip install roomkit[livekit]`
+Install with `pip install 'roomkit-providers[livekit]>=0.28.0'`.
 
 ## How it works
 

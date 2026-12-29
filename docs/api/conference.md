@@ -14,11 +14,11 @@ a bot participant; the SFU owns the media plane (RFC §12.10). See the
 
 ### LiveKit
 
-Install with: `pip install roomkit[livekit]`
+Install with `pip install 'roomkit-providers[livekit]>=0.28.0'`.
 
-::: roomkit.LiveKitConferenceBackend
+::: roomkit_providers.conference.LiveKitConferenceBackend
 
-::: roomkit.LiveKitConfig
+::: roomkit_providers.conference.LiveKitConfig
 
 ### Mock
 

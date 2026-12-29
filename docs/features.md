@@ -4453,7 +4453,7 @@ The transport:
 
 | Transport | Use Case | Protocol | VAD | Dependency |
 |-----------|----------|----------|-----|------------|
-| `WebSocketRealtimeTransport` | Speech-to-speech over WebSocket | WebSocket | Provider-side | `roomkit[websocket]` |
+| `WebSocketRealtimeTransport` | Speech-to-speech over WebSocket | WebSocket | Provider-side | `roomkit-providers[websocket]>=0.28.0` |
 | `FastRTCRealtimeTransport` | Speech-to-speech over WebRTC | WebRTC | Provider-side | `roomkit-providers[fastrtc]` |
 | `FastRTCVoiceBackend` | Traditional voice (STT/TTS pipeline) | WebSocket | RoomKit audio pipeline | `roomkit-providers[fastrtc]` |
 
@@ -4873,7 +4873,8 @@ A recording can also start on a room that already exists, a meeting resumed afte
 RoomKit joins multi-party meetings whose media plane an external SFU owns (RFC §12.10, conformance Level 3). Human clients connect directly to the SFU with credentials RoomKit mints; RoomKit is never in the media path between humans. It joins as a bot participant to transcribe, speak the AI's answers, record, and bridge the meeting to every other channel attached to the room:
 
 ```python
-from roomkit import ConferenceChannel, LiveKitConferenceBackend, LiveKitConfig, RoomKit
+from roomkit import ConferenceChannel, RoomKit
+from roomkit_providers.conference import LiveKitConferenceBackend, LiveKitConfig
 
 kit = RoomKit()
 conference = ConferenceChannel(
@@ -4937,7 +4938,7 @@ The meeting's whole surface reaches hooks: `ON_CONFERENCE_PARTICIPANT_JOINED`/`_
 
 | Backend | Purpose | Install |
 |---------|---------|---------|
-| `LiveKitConferenceBackend` | LiveKit as SFU — media plane only (`livekit.rtc` + `livekit.api`, deliberately not `livekit-agents`) | `pip install roomkit[livekit]` |
+| `LiveKitConferenceBackend` | LiveKit as SFU — media plane only (`livekit.rtc` + `livekit.api`, deliberately not `livekit-agents`) | `pip install 'roomkit-providers[livekit]>=0.28.0'` |
 | `MockConferenceBackend` | Tests and demos — full ABC, `simulate_*` events, fault injection | built-in |
 
 `ConferenceBackend` is the ABC to implement for any other SFU: decoded PCM frames and opaque credentials cross the boundary; SDP, ICE and codecs never do. A backend that observes the bot's session ending without a `leave()` reports it, and the channel finalizes recordings, announces `conference_ended`, and re-joins with bounded backoff. See the [Conference guide](guides/conference.md) and `roomkit-examples/python/conferencing/conference_quickstart.py` / `roomkit-examples/python/conferencing/conference_livekit.py` / `roomkit-examples/python/conferencing/conference_ai_meeting.py`.

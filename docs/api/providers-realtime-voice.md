@@ -273,14 +273,14 @@ the caller's request to an application backend (RFC §12.4.1). See the [Reasonin
 ### WebSocket Transport
 
 ```python
-from roomkit.voice.realtime import WebSocketRealtimeTransport
+from roomkit_providers.voice import WebSocketRealtimeTransport
 
 transport = WebSocketRealtimeTransport()
 ```
 
 Handles bidirectional audio over WebSocket. Client sends `{"type": "audio", "data": "<base64 PCM>"}`, server sends audio, transcriptions, and speaking indicators as JSON messages.
 
-Install with: `pip install roomkit[websocket]`
+Install with `pip install 'roomkit-providers[websocket]>=0.28.0'`.
 
 ### FastRTC Transport (WebRTC)
 
@@ -325,7 +325,7 @@ JSON messages (transcriptions, speaking indicators) are sent via the WebRTC Data
 
 | Transport | Protocol | VAD | Dependency |
 |-----------|----------|-----|------------|
-| `WebSocketRealtimeTransport` | WebSocket | Provider-side | `roomkit[websocket]` |
+| `WebSocketRealtimeTransport` | WebSocket | Provider-side | `roomkit-providers[websocket]>=0.28.0` |
 | `FastRTCRealtimeTransport` | WebRTC | Provider-side | `roomkit-providers[fastrtc]` |
 
 Import both names from `roomkit_providers.voice`.
@@ -341,7 +341,7 @@ Import both names from `roomkit_providers.voice`.
 ```python
 from roomkit import RoomKit, RealtimeVoiceChannel
 from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
-from roomkit.voice.realtime import WebSocketRealtimeTransport
+from roomkit_providers.voice import WebSocketRealtimeTransport
 
 # Configure provider and transport
 provider = GeminiLiveProvider(GeminiLiveConfig(api_key="...", model="gemini-3.8-live"))

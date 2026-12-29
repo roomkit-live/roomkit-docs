@@ -1618,7 +1618,7 @@ Realtime channels need a transport to carry audio between the client and server.
 ```python
 from __future__ import annotations
 
-from roomkit.voice.realtime import WebSocketRealtimeTransport
+from roomkit_providers.voice import WebSocketRealtimeTransport
 
 transport = WebSocketRealtimeTransport(
     authenticate=my_auth_callback,             # Optional auth

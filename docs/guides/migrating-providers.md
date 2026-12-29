@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.27.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.28.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,34 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Conferences, event streams and realtime voice
+
+From version 0.28.0, change the imports below. The same constructor arguments
+work. The SDK retains the old paths with a `FutureWarning` until a future
+release removes them.
+
+| Former module | New module | Names |
+| --- | --- | --- |
+| `roomkit`, `roomkit.conference` or `roomkit.conference.livekit` | `roomkit_providers.conference` | `LiveKitConferenceBackend`, `LiveKitConfig` |
+| `roomkit.conference.livekit` | `roomkit_providers.conference` | `VoicePublicationError` |
+| `roomkit.voice.realtime` or `roomkit.voice.realtime.ws_transport` | `roomkit_providers.voice` | `WebSocketRealtimeTransport` |
+| `roomkit.sources` | `roomkit_providers.sources` | `SSESource`, `WebSocketSource` |
+| `roomkit.sources.sse` | `roomkit_providers.sources.sse` | `SSESource`, `SSEEventParser`, `default_json_parser` |
+| `roomkit.sources.websocket` | `roomkit_providers.sources.websocket` | `WebSocketSource`, `MessageParser`, `default_json_parser` |
+
+SSE previously worked with the base SDK alone. Install `roomkit-providers>=0.28.0`
+for SSE, add `[websocket]` for WebSocket streams or `[livekit]` for conferences.
+The SDK's `websocket` and `livekit` extras also install those dependencies.
+
+```bash
+python -m pip install --upgrade "roomkit-providers[livekit,websocket]>=0.28.0"
+```
+
+Keep `ConferenceChannel`, `MockConferenceBackend`, `VoiceSession` and the source
+interfaces in the SDK. Existing LiveKit settings still use `LIVEKIT_URL`,
+`LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` unless supplied explicitly.
+Keep the API secret on the server.
 
 ## Browser video
 
