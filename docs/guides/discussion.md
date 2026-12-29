@@ -417,7 +417,7 @@ does not list its executors the kit cannot tell, and gives the turn.
 
 ## A console for the discussion
 
-`DiscussionConsole` (`pip install roomkit[console]`) is a full-screen terminal
+`DiscussionConsole` (`pip install "roomkit-providers[console]>=0.29.0"`) is a full-screen terminal
 on a room a discussion holds: the room on the left (every message and tool
 call, who asks you), a card per agent on the right (identity, model, live
 state: speaking, next, listening, asking, nothing to add), the speak queue

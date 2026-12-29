@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.28.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.29.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -17,6 +17,32 @@ operations require a newer binding.
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+
+## Terminal consoles
+
+Install the terminal extra alongside the SDK.
+
+```bash
+python -m pip install --upgrade roomkit "roomkit-providers[console]>=0.29.0"
+```
+
+| Previous import | Current import |
+| --- | --- |
+| `from roomkit import RoomKitConsole` | `from roomkit_providers.console import RoomKitConsole` |
+| `from roomkit.console import RoomKitConsole` | `from roomkit_providers.console import RoomKitConsole` |
+| `from roomkit.console import terminal_input, terminal_select, Choice` | `from roomkit_providers.console import terminal_input, terminal_select, Choice` |
+
+Keep `CLIChannel` in `roomkit` and `DiscussionConsole` and `AgentCard` in
+`roomkit.console`. The SDK handles routing, permissions and discussion
+commands. The provider draws the prompt and dashboard. When sharing one
+channel between rooms, `await cli.run(kit, "second")` now targets `second`
+in both plain and interactive modes.
+
+Plain CLI needs no extra. The updated `roomkit[console]` extra installs
+the renderer. Upgrade both packages together so inline choices and the
+[interactive prompt](cli-channel.md) share one terminal. Open the voice
+dashboard inside the event loop and call `await dashboard.stop()` in a
+`finally` block before closing RoomKit.
 
 ## Conferences, event streams and realtime voice
 

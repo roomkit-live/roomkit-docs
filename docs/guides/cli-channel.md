@@ -40,7 +40,7 @@ inbound pipeline.
 Both rich modes need the `console` extra:
 
 ```bash
-pip install "roomkit[console]"
+pip install "roomkit-providers[console]>=0.29.0"
 ```
 
 `console=True` subsumes `markdown=True`; passing both is allowed and behaves
@@ -196,7 +196,7 @@ permission prompt, a confirmation — cannot call `input()` while the bar owns
 the terminal. Use the public helper instead:
 
 ```python
-from roomkit.console import terminal_input
+from roomkit_providers.console import terminal_input
 
 answer = await terminal_input("Allow once? [y/N] ")
 ```
@@ -212,7 +212,7 @@ The other question an application asks — *which one?* — gets a keyboard
 menu:
 
 ```python
-from roomkit.console import terminal_select
+from roomkit_providers.console import terminal_select
 
 chosen = await terminal_select(
     [("claude-code", "@claude-code · opus"), ("codex", "@codex · gpt-5.6-sol")],
@@ -337,14 +337,22 @@ Under the pinned bar, commands ride the same submission queue as messages
 they run between reads. The prefix is yours — RoomKit matches the first word
 and nothing else.
 
-### Inline, not a dashboard
+### Voice dashboard
 
-Console mode is **not** the voice dashboard. `RoomKitConsole` (voice) takes
-over the whole terminal with an alternate-screen layout — the right choice
-for telemetry (audio meters, VAD state, logs). A chat transcript is the
-opposite: console mode renders inline in the normal scrollback, so history
-stays scrollable and copy-pastable after the session, exactly like other
-agent CLIs.
+`CLIChannel(console=True)` renders inline, keeping the transcript scrollable.
+For a full-screen view of audio meters, VAD state and logs, use the voice
+dashboard inside the event loop.
+
+```python
+from roomkit_providers.console import RoomKitConsole
+
+async def monitor(kit, run_call):
+    dashboard = RoomKitConsole(kit)
+    try:
+        await run_call()
+    finally:
+        await dashboard.stop()
+```
 
 ### Non-TTY behavior
 
