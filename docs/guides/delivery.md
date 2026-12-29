@@ -517,7 +517,8 @@ Features:
 - **Delayed retries** held in a sorted set on the server's clock
 
 The native backend manages its own connections. To keep a caller-owned
-client during migration, install `roomkit[redis]` and use the legacy import.
+client during migration, install `roomkit[redis]` with
+`roomkit-providers>=0.30.0` and use the legacy import.
 
 ```python
 import redis.asyncio as redis

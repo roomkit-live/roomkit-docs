@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.29.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.30.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -1077,6 +1077,33 @@ also accepts the standard `PG*` environment settings. The providers open
 and close their own connections. Keep the previous import while sharing a
 Python `asyncpg` pool or `redis.asyncio` client. The new classes reject
 a non-null `pool=` or `client=` so they cannot silently open a second pool.
+
+The compatibility code for shared connections now ships in
+`roomkit-providers>=0.30.0`. Install `roomkit[postgres]` or `roomkit[redis]`
+alongside it. Continue using the old import until the application can give the
+native provider its own connections. For example, with an existing asyncpg pool
+or Redis client, keep the following code during the transition.
+
+```python
+from roomkit.store import PostgresStore
+from roomkit.delivery import RedisDeliveryBackend
+
+store = PostgresStore(pool=pool)
+delivery = RedisDeliveryBackend(client=client)
+```
+
+Close the backends before closing the pool and client in the application.
+For `RedisTurnBackend` also pass `url=` for the heartbeat and inbox.
+When the application no longer needs to share, switch both the imports and
+the constructor arguments. PostgreSQL uses the same table layout on both paths.
+
+```python
+from roomkit_providers.store import PostgresStore
+from roomkit_providers.delivery import RedisDeliveryBackend
+
+store = PostgresStore(dsn=postgres_dsn)
+delivery = RedisDeliveryBackend(url=redis_url)
+```
 
 **Telemetry.** Install the extras you use with
 `pip install 'roomkit-providers[opentelemetry,pyroscope]>=0.7.0'`.

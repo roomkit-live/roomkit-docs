@@ -371,7 +371,8 @@ deployment.
 
 `roomkit_providers.turns.RedisTurnBackend(url)` owns its connections.
 To keep using a caller-owned Python client during migration, install
-`roomkit[redis]` and use `roomkit.RedisTurnBackend(url, client=client)`.
+`roomkit[redis]` with `roomkit-providers>=0.30.0` and use
+`roomkit.RedisTurnBackend(url, client=client)`.
 Its heartbeat connects with `url`, which must name the same server.
 
 Every connection the backend opens gives up a call after half of

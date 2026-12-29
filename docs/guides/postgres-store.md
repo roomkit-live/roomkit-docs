@@ -56,8 +56,9 @@ Connection acquisition timeout is 5 seconds. If all connections are in use and t
 
 ### Sharing an existing Python pool
 
-Applications that supply an `asyncpg` pool can keep the previous
-`roomkit[postgres]` installation during migration. The native class
+Applications that supply an `asyncpg` pool can keep the deprecated SDK import.
+Install `roomkit[postgres]` with `roomkit-providers>=0.30.0` for the
+compatibility adapter. The native class
 rejects `pool=`. The caller still owns the shared pool in this example.
 
 ```python
