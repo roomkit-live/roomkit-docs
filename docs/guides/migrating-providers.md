@@ -182,9 +182,26 @@ callback may finish after the backend closes.
 
 Use the [screen capture backend](screen-capture.md) for a stream.
 For a single image, choose [which model receives the pixels](screen-vision-tools.md#choosing-a-capture-tool).
-The `roomkit-tools` adapters send the image to the chat model.
-`DescribeScreenTool` and `DescribeWebcamTool` send it to a separate vision
-provider and return text to chat.
+
+## On-demand screen and webcam tools
+
+Install the [Python vision adapters](screen-vision-tools.md#installation)
+from the revision pinned by the examples. The 0.8.0 wheel predates them.
+The SDK import remains available during the transition.
+
+| Previous import | New import |
+| --- | --- |
+| `from roomkit.video.vision import DescribeScreenTool, ScreenInputTools` | `from roomkit_tools.roomkit.vision import DescribeScreenTool, ScreenInputTools` |
+| `from roomkit.video.vision import DescribeWebcamTool, ListWebcamsTool` | `from roomkit_tools.roomkit.vision import DescribeWebcamTool, ListWebcamsTool` |
+
+Move `WebcamInfo`, `capture_screen_frame`, `capture_webcam_frame`,
+`list_webcams` and `save_frame` to the same import path. Keep
+`VisionProvider` and `MockVisionProvider` in `roomkit.video.vision`.
+
+The description tools send a frame to the configured vision provider
+and return text to chat. The existing `CameraCapture` and `ScreenCapture`
+tools include an image in the chat result. The description adapters
+and visual input are available in Python first.
 
 ## Video codecs and recording
 

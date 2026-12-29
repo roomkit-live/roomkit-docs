@@ -83,16 +83,25 @@ AI agents can capture and analyze frames on demand — no continuous streaming r
 | `ListWebcamsTool` | Enumerate available cameras |
 | `ScreenInputTools` | Vision-assisted click, type, scroll, press keys |
 
-These are `Tool` protocol objects — pass them directly to any channel via `tools=[...]`:
+Install the [Python vision tools](screen-vision-tools.md#installation).
+The description and discovery tools each have one definition. Add the
+input definitions and their shared handler only when the host allows
+mouse and keyboard control.
 
 ```python
-from roomkit import Agent
-from roomkit.video.vision import DescribeScreenTool, ScreenInputTools
+from roomkit import RealtimeVoiceChannel
+from roomkit_tools.roomkit.vision import DescribeScreenTool, ScreenInputTools
 
 screen_tool = DescribeScreenTool(vision=gemini_vision, monitor=1)
 input_tools = ScreenInputTools(vision=gemini_vision, monitor=1)
 
-agent = Agent("assistant", provider=ai, tools=[screen_tool, *input_tools.tools])
+voice = RealtimeVoiceChannel(
+    "voice",
+    provider=realtime_provider,
+    transport=backend,
+    tools=[screen_tool, *input_tools.definitions],
+    tool_handler=input_tools.handler,
+)
 ```
 
 See [Screen & Vision Tools](screen-vision-tools.md) for the full guide.

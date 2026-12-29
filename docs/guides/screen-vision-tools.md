@@ -9,7 +9,7 @@ description can also contain sensitive text from a screen or document.
 
 | Goal | Use | What the chat model receives |
 | --- | --- | --- |
-| Read a document through a separate vision model | `DescribeWebcamTool` or `DescribeScreenTool` from `roomkit.video.vision` | Text from the vision provider, plus a file status if webcam saving is enabled |
+| Read a document through a separate vision model | `DescribeWebcamTool` or `DescribeScreenTool` from `roomkit_tools.roomkit.vision` | Text from the vision provider, plus a file status if webcam saving is enabled |
 | Give a multimodal chat model a photo or screenshot | `CameraCapture` or `ScreenCapture` from `roomkit_tools` | Text and an image part containing the JPEG or PNG |
 | Analyze a live video track | [Continuous video capture](migrating-providers.md#continuous-video-capture) from `roomkit_providers.video` | The application decides which results to send to chat |
 
@@ -17,7 +17,7 @@ The [desktop tools](https://github.com/roomkit-live/roomkit-tools/blob/main/guid
 use different device selectors. Keep these differences in mind when migrating.
 
 - `CameraList` lists names and IDs without opening cameras. Pass a name or ID
-  as `camera` to `CameraCapture`. The SDK's `ListWebcamsTool` probes numeric
+  as `camera` to `CameraCapture`. `ListWebcamsTool` probes numeric
   indices with OpenCV to report resolution. `DescribeWebcamTool` uses those
   indices and lets the camera adjust its exposure before capture.
 - `ScreenCapture` defaults to a window. Use `{"target": "screen"}` for the
@@ -42,7 +42,14 @@ Agent decides to look
 
 ## Installation
 
+The [Python description adapters](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/desktop.md#describing-an-image-in-python)
+require a revision newer than the 0.8.0 release. The examples pin this
+revision in their lockfile. For a separate project, install it from Git
+with a Rust toolchain available for the build.
+
 ```bash
+pip install "roomkit-tools[roomkit] @ git+https://github.com/roomkit-live/roomkit-tools.git@f6465417094203eef2a88a64b19053cd8883de02"
+
 # Install just the capture support you need.
 pip install roomkit "roomkit-providers[screen-capture]>=0.25.0"
 pip install roomkit "roomkit-providers[local-video]>=0.26.0"
@@ -55,9 +62,9 @@ pip install "roomkit[screen-input]"
 
 | Tool | Purpose | Dependency |
 |------|---------|------------|
-| `DescribeScreenTool` | Capture screenshot and analyze with vision AI | `roomkit[screen-capture]` |
-| `DescribeWebcamTool` | Capture webcam frame and analyze with vision AI | `roomkit[local-video]` |
-| `ListWebcamsTool` | Discover available camera devices | `roomkit[local-video]` |
+| `DescribeScreenTool` | Capture screenshot and analyze with vision AI | `roomkit-providers[screen-capture]` |
+| `DescribeWebcamTool` | Capture webcam frame and analyze with vision AI | `roomkit-providers[local-video]` |
+| `ListWebcamsTool` | Discover available camera devices | `roomkit-providers[local-video]` |
 | `ScreenInputTools` | Keyboard/mouse control (click, type, scroll) | `roomkit[screen-input]` |
 
 ## Quick Start — Webcam Tool
@@ -78,7 +85,7 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
-from roomkit.video.vision import (
+from roomkit_tools.roomkit.vision import (
     DescribeWebcamTool,
     ListWebcamsTool,
 )
@@ -127,7 +134,7 @@ asyncio.run(main())
 Captures a full-resolution screenshot and analyzes it with a `VisionProvider`.
 
 ```python
-from roomkit.video.vision import (
+from roomkit_tools.roomkit.vision import (
     DescribeScreenTool,
 )
 from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
@@ -169,7 +176,7 @@ voice = RealtimeVoiceChannel(
 description = await screen_tool.analyze("What browser tabs are open?")
 
 # Low-level: capture only
-from roomkit.video.vision import capture_screen_frame
+from roomkit_tools.roomkit.vision import capture_screen_frame
 frame = capture_screen_frame(monitor=1)  # returns VideoFrame or None
 ```
 
@@ -178,7 +185,7 @@ frame = capture_screen_frame(monitor=1)  # returns VideoFrame or None
 Captures a single frame from the local webcam and analyzes it. The camera opens, discards a few warmup frames (for auto-exposure), grabs one frame, and releases immediately.
 
 ```python
-from roomkit.video.vision import (
+from roomkit_tools.roomkit.vision import (
     DescribeWebcamTool,
 )
 from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
@@ -226,7 +233,7 @@ description = await archive.analyze("What is the user holding?")
 Webcams need a few frames for auto-exposure to settle. Without warmup, the first frame is often dark or over-exposed. `capture_webcam_frame` discards 5 frames by default:
 
 ```python
-from roomkit.video.vision import capture_webcam_frame
+from roomkit_tools.roomkit.vision import capture_webcam_frame
 
 # Default: 5 warmup frames
 frame = capture_webcam_frame(device=0)
@@ -243,7 +250,7 @@ frame = capture_webcam_frame(device=0, warmup_frames=15)
 Probes device indices and returns available cameras with their resolution.
 
 ```python
-from roomkit.video.vision import ListWebcamsTool
+from roomkit_tools.roomkit.vision import ListWebcamsTool
 
 list_tool = ListWebcamsTool(max_devices=10)
 
@@ -261,7 +268,7 @@ No parameters — the agent calls it to discover cameras before choosing one.
 ### Low-level Function
 
 ```python
-from roomkit.video.vision import WebcamInfo, list_webcams
+from roomkit_tools.roomkit.vision import WebcamInfo, list_webcams
 
 cameras: list[WebcamInfo] = list_webcams(max_devices=10)
 for cam in cameras:
@@ -274,7 +281,7 @@ For an explicit filename chosen by the application, use `save_frame` directly.
 It writes a JPEG and replaces any file at the specified path.
 
 ```python
-from roomkit.video.vision import capture_webcam_frame, save_frame
+from roomkit_tools.roomkit.vision import capture_webcam_frame, save_frame
 
 frame = capture_webcam_frame(device=0)
 if frame:
@@ -291,12 +298,16 @@ if frame:
 For screen assistants that need to interact with the UI — click buttons, type text, scroll, and press keys:
 
 ```python
-from roomkit.video.vision import ScreenInputTools
+from roomkit_tools.roomkit.vision import ScreenInputTools
 
 input_tools = ScreenInputTools(vision=vision, monitor=1)
 ```
 
-Requires `pip install roomkit[screen-input]` (`pyautogui`).
+Install `roomkit[screen-input]` for keyboard and mouse actions. Visual
+clicks also require screen capture. Select the same monitor for description
+and input. A position is relative to the captured image. The tool uses the
+monitor's origin and scale to translate it to desktop coordinates, including
+negative offsets. The host's PyAutoGUI backend must support that display.
 
 ### Emergency stop
 
@@ -334,7 +345,8 @@ voice = RealtimeVoiceChannel(
     "voice",
     provider=realtime_provider,
     transport=backend,
-    tools=[screen_tool, input_tools],
+    tools=[screen_tool, *input_tools.definitions],
+    tool_handler=input_tools.handler,
 )
 ```
 
@@ -343,7 +355,7 @@ voice = RealtimeVoiceChannel(
 A full screen assistant with all vision tools:
 
 ```python
-from roomkit.video.vision import (
+from roomkit_tools.roomkit.vision import (
     DescribeScreenTool,
     DescribeWebcamTool,
     ListWebcamsTool,
@@ -358,8 +370,13 @@ webcam = DescribeWebcamTool(vision, device=0)
 lister = ListWebcamsTool()
 inputs = ScreenInputTools(vision=vision, monitor=1)
 
-# Just pass all tools — definitions and handlers are extracted automatically
-all_tools = [screen, webcam, lister, inputs]
+voice = RealtimeVoiceChannel(
+    "voice",
+    provider=realtime_provider,
+    transport=backend,
+    tools=[screen, webcam, lister, *inputs.definitions],
+    tool_handler=inputs.handler,
+)
 ```
 
 ## Vision Providers
@@ -404,11 +421,11 @@ vision = MockVisionProvider(descriptions=["A document with text"])
 ```bash
 # Webcam assistant with Anthropic chat + OpenAI vision
 ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
-    uv run --locked --extra providers --extra local-video python -m media.video.webcam_assistant
+    uv run --locked --extra tools --extra providers --extra local-video python -m media.video.webcam_assistant
 
 # Screen assistant with Gemini voice + vision
 GEMINI_API_KEY=AIza... \
-    uv run --locked --extra screen-capture --extra local-audio --extra gemini --extra sherpa-onnx python -m desktop.screen_assistant
+    uv run --locked --extra tools --extra screen-capture --extra screen-input --extra local-audio --extra gemini --extra sherpa-onnx --extra webrtc-aec python -m desktop.screen_assistant
 ```
 
 ## Use Cases
