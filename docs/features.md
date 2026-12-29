@@ -4733,13 +4733,15 @@ Record webcam frames to compressed MP4 files. Two recorders available:
 
 | Recorder | Codec | Compression | Install |
 |----------|-------|-------------|---------|
-| `PyAVVideoRecorder` | H.264 / H.265 / NVENC | 10-50x (production) | `roomkit[video]` |
+| `PyAVVideoRecorder` | H.264 / H.265 / NVENC | 10-50x (production) | `roomkit-providers[video]>=0.24.0` |
 | `OpenCVVideoRecorder` | mp4v | Raw (quick dev) | `roomkit-providers[local-video]>=0.25.0` |
 | `MockVideoRecorder` | None | In-memory (testing) | Built-in |
 
 ```python
+from roomkit import VideoChannel
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit.video.recorder import PyAVVideoRecorder, VideoRecordingConfig
+from roomkit.video.recorder import VideoRecordingConfig
+from roomkit_providers.video import PyAVVideoRecorder
 
 recorder = PyAVVideoRecorder()
 config = VideoRecordingConfig(storage="./recordings", codec="auto")
@@ -4803,14 +4805,14 @@ Connect to [Anam AI](https://anam.ai) for photorealistic talking-head avatars. A
 Use `RealtimeAVBridge` to wire any voice/video backend (SIP, RTP, local mic) to the avatar, with optional video pipeline (filters, watermark, resize) and H.264 encoding:
 
 ```python
-from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit_providers.voice import SIPVideoBackend
-from roomkit.video.pipeline.encoder import PyAVVideoEncoder
-from roomkit_providers.video import WatermarkFilter
 from roomkit.voice.realtime import RealtimeAVBridge
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
+from roomkit_providers.video import PyAVVideoEncoder, WatermarkFilter
+from roomkit_providers.voice import SIPVideoBackend
 
-sip = SIPVideoBackend(local_sip_addr=("0.0.0.0", 5060), ...)
+# Loopback addresses for a local SIP client.
+sip = SIPVideoBackend(local_sip_addr=("127.0.0.1", 5060), local_rtp_ip="127.0.0.1")
 provider = AnamRealtimeProvider(AnamConfig(
     api_key="...", avatar_id="...", voice_id="...", llm_id="...",
 ))
@@ -4834,16 +4836,10 @@ See the [Anam AI Avatar guide](guides/anam-avatar.md) for configuration, SIP int
 Mux audio and video from multiple channels into a single MP4 per room — the production path for recording conversations:
 
 ```python
-from roomkit.recorder import (
-    MediaRecordingConfig,
-    PyAVMediaRecorder,
-    RoomRecorderBinding,
-)
+from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
+from roomkit_providers.video import PyAVMediaRecorder
 
-voice = VoiceChannel("voice", ...)
-video = VideoChannel("video", ...)
-
-# Bind recorder to room — all channels record automatically
+# Attach voice and video channels to this room as participants join.
 room = await kit.create_room(
     room_id="my-room",
     recorders=[
