@@ -42,13 +42,12 @@ Agent decides to look
 
 ## Installation
 
-The [Python description adapters](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/desktop.md#describing-an-image-in-python)
-require a revision newer than the 0.8.0 release. The examples pin this
-revision in their lockfile. For a separate project, install it from Git
-with a Rust toolchain available for the build.
+Install the [Python description adapters](https://github.com/roomkit-live/roomkit-tools/blob/v0.9.0/guide/desktop.md#describing-an-image-in-python)
+from PyPI. Version 0.9.0 includes wheels for CPython 3.12+ on Linux x86-64
+(glibc 2.34+), macOS on Apple Silicon and Windows x86-64.
 
 ```bash
-pip install "roomkit-tools[roomkit] @ git+https://github.com/roomkit-live/roomkit-tools.git@f6465417094203eef2a88a64b19053cd8883de02"
+pip install "roomkit-tools[roomkit]>=0.9.0"
 
 # Install just the capture support you need.
 pip install roomkit "roomkit-providers[screen-capture]>=0.25.0"

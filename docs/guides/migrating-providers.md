@@ -186,8 +186,16 @@ For a single image, choose [which model receives the pixels](screen-vision-tools
 ## On-demand screen and webcam tools
 
 Install the [Python vision adapters](screen-vision-tools.md#installation)
-from the revision pinned by the examples. The 0.8.0 wheel predates them.
-The SDK import remains available during the transition.
+with `pip install "roomkit-tools[roomkit]>=0.9.0"` and add the capture
+backend for your device. You can switch imports while still using RoomKit
+0.126.0. That version bundles its own implementations and requires a
+separate installation of `roomkit-tools` for the new imports.
+
+After the migration, the SDK's `local-video`, `screen-capture` and
+`screen-input` extras install `roomkit-tools` automatically. Imports from
+`roomkit.video`, `roomkit.video.vision` and its `screen_input`, `screen_tool`
+and `webcam_tool` modules emit a `FutureWarning` and will be removed in a
+future release.
 
 | Previous import | New import |
 | --- | --- |
