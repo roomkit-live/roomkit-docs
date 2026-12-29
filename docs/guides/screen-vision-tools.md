@@ -2,9 +2,34 @@
 
 Run Python examples from [`roomkit-examples/python/`](https://github.com/roomkit-live/roomkit-examples/tree/main/python).
 
-RoomKit provides ready-to-use **AI agent tools** that let voice or chat agents see the user's screen and webcam on demand. Instead of continuous video streaming, these tools capture a single frame when the agent needs to look — ideal for document scanning, visual Q&A, and screen assistance.
+## Choosing a capture tool
 
-## Architecture
+Decide which model may receive the image before registering a tool. A
+description can also contain sensitive text from a screen or document.
+
+| Goal | Use | What the chat model receives |
+| --- | --- | --- |
+| Read a document through a separate vision model | `DescribeWebcamTool` or `DescribeScreenTool` from `roomkit.video.vision` | Text from the vision provider, plus a file status if webcam saving is enabled |
+| Give a multimodal chat model a photo or screenshot | `CameraCapture` or `ScreenCapture` from `roomkit_tools` | Text and an image part containing the JPEG or PNG |
+| Analyze a live video track | [Continuous video capture](migrating-providers.md#continuous-video-capture) from `roomkit_providers.video` | The application decides which results to send to chat |
+
+The [desktop tools](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/desktop.md)
+use different device selectors. Keep these differences in mind when migrating.
+
+- `CameraList` lists names and IDs without opening cameras. Pass a name or ID
+  as `camera` to `CameraCapture`. The SDK's `ListWebcamsTool` probes numeric
+  indices with OpenCV to report resolution. `DescribeWebcamTool` uses those
+  indices and lets the camera adjust its exposure before capture.
+- `ScreenCapture` defaults to a window. Use `{"target": "screen"}` for the
+  main display. `DescribeScreenTool(monitor=2, vision=vision)` selects a
+  specific secondary monitor.
+- For text and keyboard input, check `ClipboardPaste` and `ComputerAct`
+  before implementing new tools. `ComputerAct` selects an accessibility
+  row by number and name for `click_element`. `ScreenInputTools` locates
+  an element from a description and scales its coordinates. Review target
+  selection, permissions and [emergency stop](#emergency-stop) when switching.
+
+## How the description tools work
 
 ```
 Agent decides to look
@@ -18,15 +43,12 @@ Agent decides to look
 ## Installation
 
 ```bash
-# Screen capture tools
-pip install roomkit-providers         # Anthropic chat client
-pip install roomkit[screen-capture]    # mss (screenshot)
+# Install just the capture support you need.
+pip install roomkit "roomkit-providers[screen-capture]>=0.25.0"
+pip install roomkit "roomkit-providers[local-video]>=0.26.0"
 
-# Webcam capture tools
-pip install roomkit[local-video]       # opencv-python-headless
-
-# Gemini, OpenAI and compatible vision endpoints
-pip install "roomkit-providers>=0.6.0"
+# Optional keyboard and mouse control
+pip install "roomkit[screen-input]"
 ```
 
 ## Available Tools
@@ -45,6 +67,7 @@ A chat agent that can look through the user's webcam when asked. Just pass tool 
 ```python
 import asyncio
 import os
+from contextlib import AsyncExitStack
 
 from roomkit import (
     AIChannel,
@@ -62,38 +85,39 @@ from roomkit.video.vision import (
 from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
 async def main():
-    vision = OpenAIVision(OpenAIVisionConfig(
-        api_key=os.environ["OPENAI_API_KEY"],
-        base_url="https://api.openai.com/v1",
-        model="gpt-6.2-sol",
-        max_tokens=25000,
-    ))
+    async with AsyncExitStack() as stack:
+        vision = OpenAIVision(OpenAIVisionConfig(
+            api_key=os.environ["OPENAI_API_KEY"],
+            base_url="https://api.openai.com/v1",
+            model="gpt-6.2-sol",
+            max_tokens=25000,
+        ))
+        stack.push_async_callback(vision.close)
+        chat = Anthropic(AnthropicConfig(
+            api_key=os.environ["ANTHROPIC_API_KEY"],
+            model="claude-opus-5",
+        ))
+        stack.push_async_callback(chat.close)
+        kit = await stack.enter_async_context(RoomKit())
+        ws = WebSocketChannel("ws-user")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=chat,
+            system_prompt="You can see through the user's webcam. Use describe_webcam when asked to look.",
+            tools=[DescribeWebcamTool(vision, device=0), ListWebcamsTool()],
+        )
+        kit.register_channel(ws)
+        kit.register_channel(ai)
 
-    kit = RoomKit()
-    ws = WebSocketChannel("ws-user")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=os.environ["ANTHROPIC_API_KEY"],
-                model="claude-opus-5",
-            ),
-        ),
-        system_prompt="You can see through the user's webcam. Use describe_webcam when asked to look.",
-        tools=[DescribeWebcamTool(vision, device=0), ListWebcamsTool()],
-    )
-    kit.register_channel(ws)
-    kit.register_channel(ai)
+        await kit.create_room(room_id="demo")
+        await kit.attach_channel("demo", "ws-user")
+        await kit.attach_channel("demo", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
 
-    await kit.create_room(room_id="demo")
-    await kit.attach_channel("demo", "ws-user")
-    await kit.attach_channel("demo", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
-
-    # Send a message — the AI will call describe_webcam
-    await kit.process_inbound(InboundMessage(
-        channel_id="ws-user", sender_id="user",
-        content=TextContent(body="What do you see on my webcam?"),
-    ))
+        # Send a message — the AI will call describe_webcam
+        await kit.process_inbound(InboundMessage(
+            channel_id="ws-user", sender_id="user",
+            content=TextContent(body="What do you see on my webcam?"),
+        ))
 
 asyncio.run(main())
 ```
@@ -174,16 +198,17 @@ webcam_tool = DescribeWebcamTool(vision, device=0)
 |-----------|------|---------|-------------|
 | `vision` | `VisionProvider` | required | Vision provider for frame analysis |
 | `device` | `int` | `0` | Default camera device index |
+| `save_dir` | `str`, `Path` or `None` | `None` | Application-controlled directory for JPEGs. Omit to avoid writing files. |
 
 ### Tool Schema
 
-The tool exposes three parameters to the agent:
+The agent can choose a query and a device. Only the application can enable
+saving or choose the directory. The tool generates a filename per capture.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `query` | `string` | yes | Visual question about the webcam image |
 | `device` | `integer` | no | Camera device index override |
-| `save_path` | `string` | no | File path to save the captured frame as JPEG |
 
 ### Programmatic Usage
 
@@ -191,12 +216,9 @@ The tool exposes three parameters to the agent:
 # Analyze with default device
 description = await webcam_tool.analyze("Read the text on this document")
 
-# Analyze with specific device and save
-description = await webcam_tool.analyze(
-    "What is the user holding?",
-    device=1,
-    save_path="/tmp/capture.jpg",
-)
+# Enable saving only for this tool instance.
+archive = DescribeWebcamTool(vision, device=1, save_dir="./captures")
+description = await archive.analyze("What is the user holding?")
 ```
 
 ### Warmup Frames
@@ -248,7 +270,8 @@ for cam in cameras:
 
 ## Saving Frames
 
-Both `DescribeWebcamTool` and the low-level `save_frame` function save frames as JPEG:
+For an explicit filename chosen by the application, use `save_frame` directly.
+It writes a JPEG and replaces any file at the specified path.
 
 ```python
 from roomkit.video.vision import capture_webcam_frame, save_frame
@@ -261,7 +284,7 @@ if frame:
 
 - Parent directories are created automatically
 - JPEG encoding uses OpenCV (quality 85) with Pillow fallback
-- If the save fails (bad path, read-only filesystem), the error is returned in the tool result so the agent can inform the user
+- `save_frame` propagates write errors. `DescribeWebcamTool` reports the failure in its text result and still analyzes the frame.
 
 ## ScreenInputTools
 
@@ -341,7 +364,8 @@ all_tools = [screen, webcam, lister, inputs]
 
 ## Vision Providers
 
-All screen and webcam tools accept any `VisionProvider`. Pick one based on your needs:
+The description tools accept any `VisionProvider`. The application owns the
+client. Close it after its last use, including when setup fails.
 
 | Provider | Install | Best for |
 |----------|---------|----------|
@@ -380,7 +404,7 @@ vision = MockVisionProvider(descriptions=["A document with text"])
 ```bash
 # Webcam assistant with Anthropic chat + OpenAI vision
 ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
-    uv run --locked --extra providers --extra local-video --extra openai python -m media.video.webcam_assistant
+    uv run --locked --extra providers --extra local-video python -m media.video.webcam_assistant
 
 # Screen assistant with Gemini voice + vision
 GEMINI_API_KEY=AIza... \

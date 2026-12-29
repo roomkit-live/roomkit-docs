@@ -18,6 +18,10 @@ Keep channels, events, interfaces and mocks in `roomkit`. In application code, m
 the provider and its configuration together. Recreate clients after changing
 credentials or endpoints. Offline SDK catalogs remain available without the wheel.
 
+Keep [`ACPChannel`](acp-channel.md) and `ACPTransport` in `roomkit`.
+Install `roomkit[acp]` for the protocol client. The agent command or
+connection comes from your application.
+
 ## Terminal consoles
 
 Install the terminal extra alongside the SDK.
@@ -177,8 +181,10 @@ notifications unless they depend on shutdown itself. On earlier SDKs a
 callback may finish after the backend closes.
 
 Use the [screen capture backend](screen-capture.md) for a stream.
-For a single screenshot or webcam image requested by an agent, use
-`screen_capture` or `camera_capture` from `roomkit-tools`.
+For a single image, choose [which model receives the pixels](screen-vision-tools.md#choosing-a-capture-tool).
+The `roomkit-tools` adapters send the image to the chat model.
+`DescribeScreenTool` and `DescribeWebcamTool` send it to a separate vision
+provider and return text to chat.
 
 ## Video codecs and recording
 

@@ -23,6 +23,12 @@ The extra currently targets the official Python SDK
 artifact/package versions and wire protocol versions are separate; RoomKit
 validates the negotiated `protocolVersion`.
 
+RoomKit handles sessions, permissions and cancellation with the ACP extra
+alone. Supply the agent command or a transport for an existing connection.
+The channel works without `roomkit-providers`, including when paired with
+the plain text `CLIChannel`. For Markdown rendering, install
+`roomkit-providers[console]>=0.29.0` as well.
+
 ## Basic setup
 
 Choose an agent from the
@@ -188,7 +194,13 @@ session and releases the lock. Existing transports do not opt in implicitly.
 The host must enforce its retry budget across redelivery, restarts and workers;
 RoomKit limits only this one stream to two attempts.
 
-Runnable without a remote agent: `roomkit-examples/python/orchestration/acp_session_recovery.py`.
+Run this from `roomkit-examples/python` to exercise recovery with a local
+test transport. It needs no agent executable or API key. The first session
+rejects the prompt. The second accepts it and the room gets one response.
+
+```bash
+uv run --locked --extra acp python -m orchestration.acp_session_recovery
+```
 
 ## Session config: model, mode, effort
 
