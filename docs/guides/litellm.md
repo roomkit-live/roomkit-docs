@@ -13,7 +13,7 @@ The native `LiteLLM` client connects to a running gateway over its OpenAI-compat
 ## Install
 
 ```bash
-python -m pip install roomkit "roomkit-providers>=0.6.0"
+python -m pip install roomkit "roomkit-providers>=0.32.0"
 ```
 
 ## Quick start

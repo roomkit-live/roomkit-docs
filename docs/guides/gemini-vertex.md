@@ -11,7 +11,7 @@ location you select. It accepts Google Cloud credentials and optional
 ## Install & authenticate
 
 ```bash
-python -m pip install roomkit "roomkit-providers>=0.6.0"
+python -m pip install roomkit "roomkit-providers>=0.32.0"
 gcloud auth application-default login    # the ambient identity, for local dev
 ```
 

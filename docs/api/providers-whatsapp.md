@@ -2,7 +2,7 @@
 
 ## Twilio WhatsApp
 
-Install `roomkit-providers>=0.6.0`. The Messages API supports sending through
+Install `roomkit-providers>=0.32.0`. The Messages API supports sending through
 a WhatsApp-enabled sender or a messaging service.
 
 ```python

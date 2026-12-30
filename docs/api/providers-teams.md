@@ -1,9 +1,9 @@
 # Teams Providers
 
-Install `roomkit[teams]` or add `roomkit-providers>=0.6.0` to your RoomKit application.
+Install `roomkit[teams]` or add `roomkit-providers>=0.32.0` to your RoomKit application.
 Existing imports of `roomkit.providers.teams.BotFrameworkTeamsProvider` use the same native connector.
-The SDK provides the channel, conversation store, member type and mock. Applications using
-`roomkit[all]` or `roomkit[providers]` must install the client explicitly.
+The SDK provides the channel, conversation store, member type and mock. The `all` and
+`providers` extras include the client and configuration.
 Install your HTTP framework separately for the webhook examples.
 For webhook payloads, send identifiers as strings. The native reader rejects numeric values outside the finite range of a 64-bit float (for example, `10**309`) before copying the original activity. Malformed activities such as a numeric `text` field can now raise `ValueError` instead of `AttributeError`.
 

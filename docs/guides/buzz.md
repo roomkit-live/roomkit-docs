@@ -12,7 +12,7 @@ the conversation to a room.
 ## Install
 
 ```bash
-pip install roomkit "roomkit-providers>=0.6.0"
+pip install roomkit "roomkit-providers>=0.32.0"
 ```
 
 For a new key that still needs an invite, install `roomkit-providers[buzz]` for the
@@ -226,13 +226,13 @@ and call `watcher.bridge(huddle_id)` from your own hook.
 Buzz expects the same lifecycle promises from *every* agent, however it was
 launched: presence that reflects reality, an owner whose `!shutdown` works,
 an optional inactivity bound, and intentional stops that stay stopped.
-[`BuzzAgent`][roomkit.providers.buzz.BuzzAgent] packages them around your
+[`BuzzAgent`][roomkit_providers.buzz.agent.BuzzAgent] packages them around your
 configured `RoomKit`:
 
 ```python
 import sys
 
-from roomkit.providers.buzz import BuzzAgent
+from roomkit_providers.buzz.agent import BuzzAgent
 from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 config = BuzzConfig.from_env()          # BUZZ_PRIVATE_KEY / BUZZ_RELAY_URL / BUZZ_AUTH_TAG

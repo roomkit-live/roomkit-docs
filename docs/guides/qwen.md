@@ -13,7 +13,7 @@ For speech-to-speech sessions, see [Qwen Audio Live](qwen-audio-live.md).
 ## Install
 
 ```bash
-python -m pip install roomkit "roomkit-providers>=0.6.0"
+python -m pip install roomkit "roomkit-providers>=0.32.0"
 ```
 
 For local recognition, see [Qwen3 ASR with Sherpa](stt-tts-providers.md#qwen3-asr-local-batch).

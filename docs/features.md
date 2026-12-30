@@ -1932,7 +1932,7 @@ See `roomkit-examples/python/models/ai_router_local_or_hosted.py`.
 
 #### Local Models with llama.cpp
 
-`pip install roomkit "roomkit-providers>=0.6.0"`
+`pip install roomkit "roomkit-providers>=0.32.0"`
 
 ```python
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
@@ -3607,7 +3607,7 @@ The `WebSocketChannel` is the only transport channel with a dedicated class (not
 
 ### SMS Channel
 
-Install `roomkit-providers>=0.6.0` for Twilio, Telnyx, Sinch and VoiceMeUp. The SDK supplies the channel and its 1600-character limit.
+Install `roomkit-providers>=0.32.0` for Twilio, Telnyx, Sinch and VoiceMeUp. The SDK supplies the channel and its 1600-character limit.
 
 ```python
 from roomkit import SMSChannel
@@ -3751,7 +3751,7 @@ pass your provider to the same channel factory. See the
 
 ### RCS Channel
 
-Install `roomkit-providers>=0.6.0` for [RCS delivery and webhooks](api/providers-rcs.md).
+Install `roomkit-providers>=0.32.0` for [RCS delivery and webhooks](api/providers-rcs.md).
 
 ```python
 from roomkit import RCSChannel
@@ -3788,7 +3788,7 @@ if await provider.check_capability("+15551234567"):
 
 ### Email Channel
 
-For SendGrid or Elastic Email, install `roomkit-providers>=0.6.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
+For SendGrid or Elastic Email, install `roomkit-providers>=0.32.0`. The [email provider guide](api/providers-email.md) covers migration from the SDK import.
 
 ```python
 from roomkit import EmailChannel
@@ -3817,7 +3817,7 @@ Elastic Email attaches a `data:` picture as any other file, shown in no body, si
 
 ### Messenger Channel
 
-Install `roomkit-providers>=0.6.0` for Facebook Messenger. The [Messenger guide](api/providers-messenger.md) covers webhook signatures, batch handling and existing SDK imports.
+Install `roomkit-providers>=0.32.0` for Facebook Messenger. The [Messenger guide](api/providers-messenger.md) covers webhook signatures, batch handling and existing SDK imports.
 
 ```python
 from roomkit import MessengerChannel
@@ -3851,7 +3851,7 @@ Conversation ID read from `binding.metadata["teams_conversation_id"]`. Uses stor
 
 ### Telegram Channel
 
-Install `roomkit-providers>=0.6.0` for [Telegram delivery and webhook parsing](api/providers-telegram.md).
+Install `roomkit-providers>=0.32.0` for [Telegram delivery and webhook parsing](api/providers-telegram.md).
 The SDK also accepts `pip install "roomkit[telegram]"`.
 
 ```python
@@ -3921,7 +3921,7 @@ precedes the mention. See the
 
 `DiscordGateway` receives messages over a persistent WebSocket. `DiscordBot`
 uses the same session to send replies and reactions over the REST API.
-Install `roomkit[discord]` or add `roomkit-providers>=0.6.0` to your RoomKit application.
+Install `roomkit[discord]` or add `roomkit-providers>=0.32.0` to your RoomKit application.
 
 Recreate the gateway and bot together after changing the token or intents. Restarting the same gateway reuses its original settings.
 
@@ -3995,12 +3995,12 @@ graceful exit path (`kit.close()`) for every stop cause.
 `BUZZ_RELAY_URL` / `BUZZ_AUTH_TAG` triplet, so the same script deploys under
 any launcher.
 
-For messaging, install `roomkit-providers>=0.6.0`. Invite helpers and voice huddles use `roomkit-providers[buzz]`. See the
+For messaging, install `roomkit-providers>=0.32.0`. Invite helpers and voice huddles use `roomkit-providers[buzz]`. See the
 [Buzz (Nostr) guide](guides/buzz.md).
 
 ### WhatsApp Channel
 
-Twilio WhatsApp uses the same native Messages client as SMS. Install `roomkit-providers>=0.6.0` before creating this provider.
+Twilio WhatsApp uses the same native Messages client as SMS. Install `roomkit-providers>=0.32.0` before creating this provider.
 
 ```python
 from roomkit import WhatsAppChannel
@@ -4029,7 +4029,7 @@ text, typing and reply buttons. Edits and deletes use the text fallback.
 
 ### HTTP Webhook Channel
 
-Install `roomkit-providers>=0.6.0` for outbound delivery and inbound parsing.
+Install `roomkit-providers>=0.32.0` for outbound delivery and inbound parsing.
 The SDK still supplies the channel, `HTTPProvider` and `MockHTTPProvider`.
 The legacy client and parser imports now warn about their future removal.
 

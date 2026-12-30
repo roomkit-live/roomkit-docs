@@ -11,7 +11,7 @@ The native client uses the OpenAI-compatible Chat Completions API for messages, 
 ## Install
 
 ```bash
-python -m pip install roomkit "roomkit-providers>=0.6.0"
+python -m pip install roomkit "roomkit-providers>=0.32.0"
 ```
 
 ## Quick start

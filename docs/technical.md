@@ -717,16 +717,16 @@ here; `pyproject.toml` is the reference. The conventions:
   kept** (`httpx`, `sse`, `fluxions`), so an install line naming it still
   resolves.
 
-For [direct provider imports](guides/migrating-providers.md), install `roomkit` and `roomkit-providers>=0.6.0`. The SDK keeps the named extras for compatibility. Here is an excerpt from the development branch of `pyproject.toml`.
+For [direct provider imports](guides/migrating-providers.md), install `roomkit` and `roomkit-providers>=0.32.0`. The SDK keeps the named extras for compatibility. Here is an excerpt from the development branch of `pyproject.toml`.
 
 ```toml
 [project.optional-dependencies]
 httpx = []
-anthropic = ["roomkit-providers>=0.6.0"]
-openai = ["roomkit-providers>=0.6.0", "openai>=3,<4"]
-gemini = ["roomkit-providers>=0.6.0", "google-genai>=3.2,<4"]
-mistral = ["roomkit-providers>=0.6.0"]
-websocket = ["websockets>=14.2"]
+anthropic = ["roomkit-providers>=0.32.0"]
+openai = ["roomkit-providers>=0.32.0", "openai>=3,<4"]
+gemini = ["roomkit-providers>=0.32.0"]
+mistral = ["roomkit-providers>=0.32.0"]
+websocket = ["roomkit-providers[websocket]>=0.28.0"]
 sse = []
 ```
 

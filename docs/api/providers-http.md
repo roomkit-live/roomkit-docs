@@ -1,6 +1,6 @@
 # HTTP Providers
 
-Install `roomkit-providers>=0.6.0` for outbound delivery and inbound parsing.
+Install `roomkit-providers>=0.32.0` for outbound delivery and inbound parsing.
 The SDK still supplies the channel, `HTTPProvider` and `MockHTTPProvider`.
 The legacy client and parser imports now warn about their future removal.
 

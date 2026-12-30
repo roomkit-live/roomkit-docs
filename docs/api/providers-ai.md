@@ -61,8 +61,8 @@ for old and new imports, caller-owned clients and transport options.
 Legacy provider exports warn about their future removal.
 
 On the SDK's `main` branch, all 19 constructors in the first column use
-RoomKit Providers 0.6.0 or later. They accept the same RoomKit configurations
-as before. Existing applications can keep the named extras or install
+RoomKit Providers 0.32.0 or later. Concrete settings also come from
+that package, including on legacy SDK paths. Existing applications can keep the named extras or install
 `roomkit-providers` separately. On RoomKit 0.126.0, use the direct imports
 in the table to select the native clients.
 
@@ -380,7 +380,7 @@ provider = Gemini(config)
 ai_channel = AIChannel("ai", provider=provider)
 ```
 
-Install `roomkit` and `roomkit-providers>=0.6.0`.
+Install `roomkit` and `roomkit-providers>=0.32.0`.
 
 A tool result whose call was refused, failed, blocked, served by nothing or
 cancelled goes to Gemini (and Vertex) under the `error` key of its function
@@ -424,7 +424,7 @@ provider = VLLM(config)
 ai_channel = AIChannel("ai", provider=provider)
 ```
 
-Install `roomkit` and `roomkit-providers>=0.6.0`.
+Install `roomkit` and `roomkit-providers>=0.32.0`.
 
 ## llama.cpp Provider (Local LLM, nothing to run beside it)
 
@@ -447,11 +447,11 @@ provider = LlamaCpp(
 await provider.start()  # optional: load the model before the first request
 ```
 
-Install `roomkit` and `roomkit-providers>=0.6.0`.
+Install `roomkit` and `roomkit-providers>=0.32.0`.
 
 ## Anthropic Provider
 
-For new applications, install `roomkit` and `roomkit-providers>=0.6.0`.
+For new applications, install `roomkit` and `roomkit-providers>=0.32.0`.
 The native client implements RoomKit's `AIProvider`. Pass it to an
 `AIChannel` and close it when the application has finished using it.
 
@@ -528,7 +528,7 @@ may hold the pool briefly above that limit, and it trims itself as those turns
 end, because closing a client underneath an in-flight stream would break a
 response that has nothing to do with the new caller.
 
-Install `roomkit` and `roomkit-providers>=0.6.0`.
+Install `roomkit` and `roomkit-providers>=0.32.0`.
 
 ## OpenAI Provider
 
@@ -548,7 +548,7 @@ provider = OpenAI(config)
 ai_channel = AIChannel("ai", provider=provider)
 ```
 
-Install `roomkit` and `roomkit-providers>=0.6.0`.
+Install `roomkit` and `roomkit-providers>=0.32.0`.
 
 ## MiniMax Provider
 
@@ -666,7 +666,7 @@ provider = AzureAI(config)
 ai_channel = AIChannel("ai", provider=provider)
 ```
 
-Install `roomkit` and `roomkit-providers>=0.6.0`.
+Install `roomkit` and `roomkit-providers>=0.32.0`.
 
 ## Ollama Provider (Local / Cloud LLM)
 

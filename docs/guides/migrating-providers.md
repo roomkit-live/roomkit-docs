@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.31.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.32.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -21,6 +21,44 @@ credentials or endpoints. The base SDK still imports without installing provider
 Keep [`ACPChannel`](acp-channel.md) and `ACPTransport` in `roomkit`.
 Install `roomkit[acp]` for the protocol client. The agent command or
 connection comes from your application.
+
+## Concrete configurations and messaging
+
+On the SDK development branch, import the concrete settings from the same
+package as the provider. You need `roomkit-providers>=0.32.0` even if you
+only validate chat, image or delivery settings on a legacy import path.
+Channel interfaces and mocks can still be imported with the base SDK alone.
+
+Before
+
+```python
+from roomkit.providers.openai import OpenAIConfig
+from roomkit.providers.telegram import TelegramBotProvider, TelegramConfig
+from roomkit.providers.teams import BotFrameworkTeamsProvider, TeamsConfig
+from roomkit.providers.buzz import BuzzAgent, BuzzAgentStopCause
+from roomkit.providers.sms import extract_sms_meta
+```
+
+After
+
+```python
+from roomkit_providers.llm.openai import OpenAIConfig
+from roomkit_providers.telegram.botapi import TelegramBot, TelegramConfig
+from roomkit_providers.teams.botframework import BotFrameworkTeams, TeamsConfig
+from roomkit_providers.buzz.agent import BuzzAgent, BuzzAgentStopCause
+from roomkit_providers.sms import extract_sms_meta
+```
+
+- Replace `TelegramBotProvider(config)` with `TelegramBot(config)` and
+  `BotFrameworkTeamsProvider(config)` with `BotFrameworkTeams(config)`.
+  Import Telegram and Teams webhook readers from those same modules.
+- Pass unattached relays to [BuzzAgent](buzz.md). Its `run()` method attaches
+  them, waits for shutdown and closes the kit.
+- Native SMS metadata timestamps use UTC. If you need the original offset
+  or the original payload object, import the reader from
+  `roomkit_providers.sms.compat` during the transition.
+- Private chat parsers are gone. For client tests, use a supported
+  `transport=httpx2.MockTransport(handler)` to replay wire responses.
 
 ## Model discovery and downloads
 
@@ -1363,6 +1401,7 @@ deep implementation imports through the same public names.
 | `from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig` | `from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig` |
 | `from roomkit.providers.azure import AzureAIConfig, AzureAIProvider` | `from roomkit_providers.llm.azure import AzureAIConfig, AzureAI` |
 | `from roomkit.providers.azure import AzureImageConfig, AzureImageProvider` | `from roomkit_providers.image.azure import AzureImageConfig, AzureImage` |
+| `from roomkit.providers.buzz import BuzzAgent, BuzzAgentStopCause` | `from roomkit_providers.buzz.agent import BuzzAgent, BuzzAgentStopCause` |
 | `from roomkit.providers.buzz import BuzzConfig, BuzzProvider` | `from roomkit_providers.buzz.relay import BuzzConfig, Buzz` |
 | `from roomkit.providers.cerebras import CerebrasAIProvider, CerebrasConfig` | `from roomkit_providers.llm.cerebras import Cerebras, CerebrasConfig` |
 | `from roomkit.providers.deepseek import DeepSeekAIProvider, DeepSeekConfig` | `from roomkit_providers.llm.deepseek import DeepSeek, DeepSeekConfig` |

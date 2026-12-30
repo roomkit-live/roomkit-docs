@@ -2,9 +2,9 @@
 
 RoomKit supports 4 SMS providers (Twilio, Telnyx, Sinch, VoiceMeUp) and 2 RCS providers (Twilio RCS, Telnyx RCS). All providers implement the `SMSProvider` or `RCSProvider` ABC and use async HTTP communication.
 
-Install `pip install "roomkit-providers>=0.6.0"` for SMS and MMS delivery,
+Install `pip install "roomkit-providers>=0.32.0"` for SMS and MMS delivery,
 webhook parsing and verification. The SDK alone provides `SMSChannel`,
-`SMSProvider`, `MockSMSProvider`, phone utilities and configuration validation.
+`SMSProvider`, `MockSMSProvider` and phone utilities. Install the package to validate vendor settings.
 Twilio WhatsApp and both RCS providers use the same optional package.
 
 See the [SMS API](../api/providers-sms.md) for existing SDK imports and the [offline examples](https://github.com/roomkit-live/roomkit-examples/tree/main/python/messaging).
@@ -280,7 +280,7 @@ async def process_verified_voicemeup(payload: dict):
     return {"status": "ok"}
 ```
 
-When using `roomkit-providers==0.2.0` directly, split MMS diagnostics can include phone numbers. Upgrade to `roomkit-providers>=0.6.0` for diagnostics that omit these numbers.
+When using `roomkit-providers==0.2.0` directly, split MMS diagnostics can include phone numbers. Upgrade to `roomkit-providers>=0.32.0` for diagnostics that omit these numbers.
 
 **Long messages**: Auto-segmented at 1000 characters.
 

@@ -1,8 +1,8 @@
 # RCS Providers
 
-Install `pip install "roomkit-providers>=0.6.0"` for delivery, webhook parsing
+Install `pip install "roomkit-providers>=0.32.0"` for delivery, webhook parsing
 and signature verification. The SDK provides `RCSChannel`, `RCSProvider`,
-`MockRCSProvider` and configuration validation without the native package.
+and `MockRCSProvider`. Install the package to validate vendor settings.
 
 Existing imports from `roomkit.providers.twilio` and `roomkit.providers.telnyx`
 still work. Create a new provider when credentials change. For new code, use

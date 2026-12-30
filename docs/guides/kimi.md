@@ -9,7 +9,7 @@ See [migrating Python providers](migrating-providers.md) for older SDK imports.
 ## Install
 
 ```bash
-python -m pip install roomkit "roomkit-providers>=0.6.0"
+python -m pip install roomkit "roomkit-providers>=0.32.0"
 ```
 
 ## Quick start

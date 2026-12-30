@@ -1,6 +1,6 @@
 # Buzz Provider
 
-Install `roomkit-providers>=0.6.0` to run the [Buzz relay examples](../guides/buzz.md).
+Install `roomkit-providers>=0.32.0` to run the [Buzz relay examples](../guides/buzz.md).
 The SDK on `main` re-exports the native pair. A relay and its provider
 share one identity. Use the provider for outbound messages and reactions.
 The source no longer exposes a BuzzKit client.
@@ -25,7 +25,7 @@ await kit.attach_source("buzz", source)
 
 ## Configuration and testing
 
-::: roomkit.providers.buzz.BuzzConfig
+::: roomkit_providers.buzz.relay.BuzzConfig
 
 ::: roomkit.providers.buzz.MockBuzzProvider
 
@@ -33,9 +33,9 @@ await kit.attach_source("buzz", source)
 
 ## Agent lifecycle
 
-::: roomkit.providers.buzz.BuzzAgent
+::: roomkit_providers.buzz.agent.BuzzAgent
 
-::: roomkit.providers.buzz.BuzzAgentStopCause
+::: roomkit_providers.buzz.agent.BuzzAgentStopCause
 
 ## Voice (huddles)
 
