@@ -10,7 +10,7 @@ python -m pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 The models below can be downloaded by name instead of by hand, pinned to their
 SHA-256, and their configs built by name with no network:
-`python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`, then
+`python -m roomkit_providers.local_models download kokoro-int8-multi-lang-v1_0`, then
 `SherpaOnnxTTSConfig.from_local_model("kokoro-int8-multi-lang-v1_0", voice="af_heart")`.
 See [Local Models](local-models.md).
 
@@ -206,7 +206,7 @@ Measured on one core of an i7-13700KF, 20 ms frames, SI-SDR on four 5 s clips mi
 ### Download the models
 
 `gtcrn-simple`, `dpdfnet2` and `dpdfnet2-48khz-hr` are [local models](local-models.md):
-`python -m roomkit.local_models download dpdfnet2`, then
+`python -m roomkit_providers.local_models download dpdfnet2`, then
 `SherpaOnnxDenoiserConfig.from_local_model("dpdfnet2")`. Or by hand, the other exports included:
 
 ```bash

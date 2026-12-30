@@ -730,7 +730,7 @@ the model once. You can then transcribe 16 kHz mono PCM16 offline.
 
 ```bash
 python -m pip install --upgrade "roomkit-providers[sherpa-onnx]>=0.14.0"
-python -m roomkit.local_models download qwen3-asr-0.6b-int8
+python -m roomkit_providers.local_models download qwen3-asr-0.6b-int8
 ```
 
 ```python
@@ -1446,7 +1446,7 @@ without stitching to two WAV files for comparison.
 
 Sherpa 2 can synthesize English locally with the Kokoro lexicon. For older Piper exports see the [migration guide](migrating-providers.md#local-speech-output-with-sherpa-stt).
 
-Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
+Download the English example voice once with `python -m roomkit_providers.local_models download kokoro-int8-multi-lang-v1_0`.
 
 ```python
 from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider

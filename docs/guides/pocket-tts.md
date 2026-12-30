@@ -67,7 +67,7 @@ From [roomkit-examples/python](https://github.com/roomkit-live/roomkit-examples/
 prepare the VAD and STT models and start the assistant.
 
 ```bash
-uv run python -m roomkit.local_models download ten-vad zipformer-fr-kroko-2025-08-06
+uv run python -m roomkit_providers.local_models download ten-vad zipformer-fr-kroko-2025-08-06
 POCKET_VOICE=estelle uv run --extra local-audio --extra webrtc-aec --extra llamacpp \
     --extra sherpa-onnx --extra pocket-tts --extra smart-turn \
     python -m voice.assistants.voice_local_pocket_fr

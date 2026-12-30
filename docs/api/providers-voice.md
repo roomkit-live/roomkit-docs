@@ -350,7 +350,7 @@ Install with: `pip install roomkit[mistral-voice]`
 
 #### Usage
 
-Download the English example voice once with `python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0`.
+Download the English example voice once with `python -m roomkit_providers.local_models download kokoro-int8-multi-lang-v1_0`.
 
 ```python
 from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider

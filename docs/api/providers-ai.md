@@ -2,7 +2,7 @@
 
 ## Native chat clients
 
-Install both packages with `pip install roomkit "roomkit-providers>=0.6.0"`.
+Install both packages with `pip install roomkit "roomkit-providers>=0.31.0"`.
 The clients implement `AIProvider`. Import a client and its configuration
 from the same module, for example `OpenAI` and `OpenAIConfig`. The client
 also accepts the matching RoomKit configuration when migrating an existing app.
@@ -641,8 +641,8 @@ ai_channel = AIChannel("ai", provider=Mistral(config))
 
 During migration, the deprecated imports for `MistralAIProvider` and
 `MistralConfig` from `roomkit.providers.mistral` still work. The offline
-`MistralAIProvider.available_models()` catalog works without the native
-package. A failed live `list_models()` call raises `ProviderError`.
+`MistralAIProvider.available_models()` catalog uses the native package
+without a key or network connection. A failed live `list_models()` call raises `ProviderError`.
 
 ## Azure Provider
 
@@ -695,8 +695,8 @@ ai_channel = AIChannel("ai", provider=provider)
 ```
 
 During migration, the deprecated imports for `OllamaAIProvider` and
-`OllamaConfig` from `roomkit.providers.ollama` still work. The SDK keeps its offline
-catalog available without the native package. Calling `list_models()` queries
+`OllamaConfig` from `roomkit.providers.ollama` still work. The offline catalog is
+provided by the native package. Calling `list_models()` queries
 the server. Handle a failed listing with `ProviderError`, just like a failed
 generation. Applications importing `ollama` themselves need to install it
 separately.

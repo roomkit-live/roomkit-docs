@@ -38,7 +38,7 @@ The CPU model is a [local model](local-models.md): download it once, pinned and
 SHA-256 checked, and build the config by its name with no network:
 
 ```bash
-python -m roomkit.local_models download smart-turn-v3.2-cpu
+python -m roomkit_providers.local_models download smart-turn-v3.2-cpu
 ```
 
 ```python

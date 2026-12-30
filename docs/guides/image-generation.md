@@ -23,8 +23,8 @@ The second reason is narrower and just as decisive: `AIResponse.content` is a `s
 
 ## Providers
 
-Install the native clients with `pip install roomkit "roomkit-providers>=0.6.0"`.
-The mock and SDK catalogs work with RoomKit alone. For existing SDK imports,
+Install the native clients with `pip install roomkit "roomkit-providers>=0.31.0"`.
+The mock works with RoomKit alone. Offline catalogs use the native package. For existing SDK imports,
 see the [compatibility entry points](../api/providers-image.md#vendor-implementations).
 
 | Client | Module | Model selection |

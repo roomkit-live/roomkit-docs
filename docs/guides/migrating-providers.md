@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.30.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.31.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -16,11 +16,41 @@ operations require a newer binding.
 
 Keep channels, events, interfaces and mocks in `roomkit`. In application code, move
 the provider and its configuration together. Recreate clients after changing
-credentials or endpoints. Offline SDK catalogs remain available without the wheel.
+credentials or endpoints. The base SDK still imports without installing providers.
 
 Keep [`ACPChannel`](acp-channel.md) and `ACPTransport` in `roomkit`.
 Install `roomkit[acp]` for the protocol client. The agent command or
 connection comes from your application.
+
+## Model discovery and downloads
+
+Install `roomkit-providers>=0.31.0` for offline catalogs and local model
+files. The compatibility imports and command warn and will be removed in a
+future release. Replace the module name in scripts and container builds.
+Keep your existing `ROOMKIT_MODELS_DIR` and cached downloads.
+
+| Previous use | Replacement |
+|---|---|
+| `from roomkit.local_models import find_local_model` | `from roomkit_providers.local_models import find_local_model` |
+| `from roomkit import LocalModel` | `from roomkit_providers.local_models import LocalModel` |
+| `python -m roomkit.local_models download ten-vad` | `python -m roomkit_providers.local_models download ten-vad` |
+| `roomkit.providers.openai.models.MODELS` | `OpenAI.available_models()` |
+| `roomkit.providers.openai.image_models.MODELS` | `OpenAIImage.available_models()` |
+
+```python
+from roomkit_providers.image.openai import OpenAIImage
+from roomkit_providers.llm.openai import OpenAI
+
+chat_ids = [model.id for model in OpenAI.available_models()]
+image_ids = [model.id for model in OpenAIImage.available_models()]
+```
+
+These class methods work offline without a client or key. For live account
+access, use `await provider.list_models()` on a configured chat client.
+If you selected `muse-spark-1.3-contributor` or `muse-spark-1.2-contributor`,
+choose a supported [Meta model](meta.md) explicitly.
+Four Mistral 5 models now report additional capabilities.
+See [Local models](local-models.md) for cache paths and downloads.
 
 ## Terminal consoles
 
@@ -493,7 +523,7 @@ This example also enables the optional native gain controller. Omit
 
 ```bash
 python -m pip install "roomkit-providers[sherpa-pipeline]>=0.15.0"
-python -m roomkit.local_models download ten-vad
+python -m roomkit_providers.local_models download ten-vad
 ```
 
 ```python
@@ -780,7 +810,7 @@ stt = VoxtralSTTProvider(VoxtralSTTConfig(api_key=key, language="fr"))
 Upgrade the Python SDK and install `roomkit-providers[sherpa-onnx]>=0.12.0`.
 The SDK catalog must list `qwen3-asr-0.6b-int8`. The `roomkit[qwen-asr]`
 extra now installs the Sherpa runtime. Download the ONNX export with
-`python -m roomkit.local_models download qwen3-asr-0.6b-int8`. The old
+`python -m roomkit_providers.local_models download qwen3-asr-0.6b-int8`. The old
 Transformers checkpoint cannot be loaded by Sherpa.
 
 ### Before
@@ -822,7 +852,7 @@ Install the native provider and its optional CPU runtime.
 
 ```bash
 python -m pip install --upgrade "roomkit-providers[sherpa-onnx]>=0.11.0"
-python -m roomkit.local_models download zipformer-en-2023-06-26
+python -m roomkit_providers.local_models download zipformer-en-2023-06-26
 ```
 
 ### Before

@@ -179,7 +179,7 @@ train and no voice to record:
 
 ```bash
 pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
-python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
+python -m roomkit_providers.local_models download zipformer-fr-kroko-2025-08-06
 ```
 
 The model's weights are for noncommercial use. It transcribes the microphone

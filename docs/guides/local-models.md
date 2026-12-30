@@ -1,14 +1,12 @@
 # Local Models
 
-RoomKit knows the files of the local models its providers run: sherpa-onnx
-speech-to-text, text-to-speech, VAD and denoiser, and Smart Turn. Each model is
-pinned to its URLs and their SHA-256. Download the ones you use once, while
-online; from then on a provider config is built by the model's name and needs
-no network.
+Install `roomkit-providers>=0.31.0` to manage the 27 local models in seven
+families. Rust and Python use the same file URLs and SHA-256 digests. Download
+the models you need once. Subsequent lookups work offline.
 
 ```bash
-python -m roomkit.local_models list
-python -m roomkit.local_models download zipformer-en-2023-06-26 kokoro-int8-multi-lang-v1_0 ten-vad smart-turn-v3.2-cpu
+python -m roomkit_providers.local_models list
+python -m roomkit_providers.local_models download zipformer-en-2023-06-26 kokoro-int8-multi-lang-v1_0 ten-vad smart-turn-v3.2-cpu
 ```
 
 ```python
@@ -44,6 +42,7 @@ recognizer, see [Phonon setup](migrating-providers.md#local-speech-output-with-s
 | `zipformer-en-kroko-2025-08-06` | `SherpaOnnxSTTConfig` | 57 MB | Streaming STT, English, Kroko |
 | `zipformer-fr-kroko-2025-08-06` | `SherpaOnnxSTTConfig` | 57 MB | Streaming STT, French, Kroko (1.5 s tail padding) |
 | `nemotron-3.5-asr-streaming-0.6b-560ms-int8` | `SherpaOnnxSTTConfig` | 475 MB | Streaming STT, multilingual, Nemotron 3.5; detects the language, `stream_language="fr"` fixes it |
+| `qwen3-asr-0.6b-int8` | `SherpaOnnxSTTConfig` | 879 MB | Offline multilingual speech recognition |
 | `parakeet-tdt-0.6b-v3-int8` | `SherpaOnnxSTTConfig` | 488 MB | Offline STT, 25 European languages, Parakeet TDT v3 |
 | `whisper-tiny.en-int8` | `SherpaOnnxSTTConfig` | 104 MB | Offline STT, English, Whisper tiny.en |
 | `whisper-base-int8` | `SherpaOnnxSTTConfig` | 161 MB | Offline STT, multilingual, Whisper base; detects the language, `language="fr"` fixes it |
@@ -61,17 +60,19 @@ recognizer, see [Phonon setup](migrating-providers.md#local-speech-output-with-s
 | `dpdfnet2-48khz-hr` | `SherpaOnnxDenoiserConfig` | 11 MB | DPDFNet2, streaming, for a 48 kHz pipeline |
 | `smart-turn-v3.2-cpu` | `SmartTurnConfig` | 9 MB | Smart Turn v3.2, CPU build (int8) |
 | `smart-turn-v3.2-gpu` | `SmartTurnConfig` | 32 MB | Smart Turn v3.2, fp32 build for `provider="cuda"` |
+| `nearfield-fast-v2.3.1` | Model files | 3 MB | Near-voice isolation at 16 kHz, 48 ms delay |
+| `nearfield-best-v2.3` | Model files | 3 MB | Near-voice isolation at 16 kHz, 80 ms delay |
+| `tinyasr-fr-de` | `TinyAsrSTTProvider` | 34 MB | French and German speech, French wake phrases |
+| `tinyasr-en-es-it-pt` | `TinyAsrSTTProvider` | 34 MB | English, Spanish, Italian and Portuguese speech |
 
 With a local VAD, `VoiceChannel` automatically obtains
 [live previews](stt-tts-providers.md#live-previews-with-a-batch-stt-provider)
 from offline Sherpa-ONNX models (Parakeet, Whisper, Moonshine) and confirms
 the whole utterance at speech end. Set `stt_mode="batch"` for just the
 final pass. Streaming transducers use their native stream by default.
-Each entry was run once before it went in: the French Piper voice, for
-instance, is transcribed word for word by Parakeet and Kroko.
 
-`python -m roomkit.local_models list` compares the hashes recorded at download
-time with your installed RoomKit catalog. It works offline. A `*` marks
+`python -m roomkit_providers.local_models list` compares the hashes recorded at download
+time with your installed provider catalog. It works offline. A `*` marks
 a current download and a `!` marks a model that needs an update. The command
 below the table updates just those models. Use `--kind sherpa-onnx-tts` to
 limit the list to speech synthesis.
@@ -81,7 +82,7 @@ kind, description, size, files, voices). `is_downloaded()` returns `True`
 only for current downloads.
 
 ```python
-from roomkit.local_models import SHERPA_ONNX_TTS, is_downloaded, list_local_models
+from roomkit_providers.local_models import SHERPA_ONNX_TTS, is_downloaded, list_local_models
 
 for model in list_local_models(SHERPA_ONNX_TTS):
     print(model.name, model.size_mb, is_downloaded(model), model.voices[:3])
@@ -100,7 +101,7 @@ Publishers sometimes replace an archive under the same name. After upgrading
 RoomKit, retry the download. For Kokoro, run the following command.
 
 ```bash
-python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0
+python -m roomkit_providers.local_models download kokoro-int8-multi-lang-v1_0
 ```
 
 Models live in `$ROOMKIT_MODELS_DIR` when it is set, else in
@@ -111,10 +112,10 @@ In a container, download at build time and the image runs offline:
 
 ```dockerfile
 ENV ROOMKIT_MODELS_DIR=/models
-RUN python -m roomkit.local_models download zipformer-en-2023-06-26 kokoro-int8-multi-lang-v1_0 ten-vad
+RUN python -m roomkit_providers.local_models download zipformer-en-2023-06-26 kokoro-int8-multi-lang-v1_0 ten-vad
 ```
 
-`python -m roomkit.local_models path <name>` prints a downloaded model's
+`python -m roomkit_providers.local_models path <name>` prints a downloaded model's
 directory, for a script that needs the files themselves.
 
 From Python, `download_local_model(name)` does the same as the command. It
@@ -137,7 +138,7 @@ The message includes the command to download the files.
 
 ```
 Local model 'ten-vad' is not downloaded in /home/me/.cache/roomkit/models. Run this command while online.
-python -m roomkit.local_models download ten-vad
+python -m roomkit_providers.local_models download ten-vad
 ```
 
 A name that does not exist, or a model for another config (`ten-vad` given to
@@ -159,7 +160,7 @@ await tts.synthesize("Bonjour", voice="ff_siwis")
 
 The names come from the model's own speaker table and fill
 `SherpaOnnxTTSConfig.voice_names`; a speaker id given as a number still works.
-`KOKORO_V1_VOICES` in `roomkit.local_models` lists the 54 Kokoro names in id
+`KOKORO_V1_VOICES` in `roomkit_providers.local_models` lists the 54 Kokoro names in id
 order, `KITTEN_V08_VOICES` the 8 Kitten ones (`expr-voice-2-f`...). A
 voice keeps its accent: pick one of the text's language, and set `lang` for a
 language other than English or Chinese.

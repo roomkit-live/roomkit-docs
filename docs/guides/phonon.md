@@ -85,7 +85,7 @@ from `roomkit-examples/python`. The first llama.cpp run may download the chat
 model and server.
 
 ```bash
-uv run --locked --extra sherpa-onnx python -m roomkit.local_models download ten-vad zipformer-fr-kroko-2025-08-06
+uv run --locked --extra sherpa-onnx python -m roomkit_providers.local_models download ten-vad zipformer-fr-kroko-2025-08-06
 uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp --extra sherpa-onnx --extra phonon python -m voice.audio.voice_local_phonon
 ```
 
