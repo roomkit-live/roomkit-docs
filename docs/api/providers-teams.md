@@ -1,9 +1,10 @@
 # Teams Providers
 
-Install `roomkit[teams]` or add `roomkit-providers>=0.32.0` to your RoomKit application.
+Install `roomkit[teams]` or add `roomkit-providers>=0.33.0` to your RoomKit application.
 Existing imports of `roomkit.providers.teams.BotFrameworkTeamsProvider` use the same native connector.
-The SDK provides the channel, conversation store, member type and mock. The `all` and
-`providers` extras include the client and configuration.
+The SDK provides the channel, provider interface and mock. Import `TeamsMember`,
+`ConversationReferenceStore` and `InMemoryConversationReferenceStore` from
+`roomkit_providers.teams`. The `all` and `providers` extras include the client and configuration.
 Install your HTTP framework separately for the webhook examples.
 For webhook payloads, send identifiers as strings. The native reader rejects numeric values outside the finite range of a 64-bit float (for example, `10**309`) before copying the original activity. Malformed activities such as a numeric `text` field can now raise `ValueError` instead of `AttributeError`.
 
@@ -223,12 +224,12 @@ result = await provider.send(event, to="conversation-id-here")
 ### Custom conversation store
 
 The default `InMemoryConversationReferenceStore` lasts for one process. To share
-references across workers, supply an implementation of the SDK's
+references across workers, supply an implementation of
 `ConversationReferenceStore`. It must implement `save`, `get`, `delete` and
 `list_all`, plus `save_with_user_info`, `get_email_by_sender` and `get_by_email`.
 
 ```python
-from roomkit.providers.teams import ConversationReferenceStore
+from roomkit_providers.teams import ConversationReferenceStore
 from roomkit_providers.teams.botframework import BotFrameworkTeams, TeamsConfig
 
 def build_bot(config: TeamsConfig, store: ConversationReferenceStore) -> BotFrameworkTeams:

@@ -6,7 +6,7 @@ name. The old names will be removed in a future release. Check the
 [storage prerequisites](#storage-coordination-and-telemetry) before upgrading.
 
 ```bash
-python -m pip install --upgrade roomkit "roomkit-providers>=0.32.0"
+python -m pip install --upgrade roomkit "roomkit-providers>=0.33.0"
 ```
 
 Upgrading the base SDK alone can leave an older provider package installed.
@@ -52,6 +52,12 @@ from roomkit_providers.sms import extract_sms_meta
 - Replace `TelegramBotProvider(config)` with `TelegramBot(config)` and
   `BotFrameworkTeamsProvider(config)` with `BotFrameworkTeams(config)`.
   Import Telegram and Teams webhook readers from those same modules.
+- With `roomkit-providers>=0.33.0`, replace
+  `from roomkit.providers.teams import ConversationReferenceStore` with
+  `from roomkit_providers.teams import ConversationReferenceStore`.
+  Move `InMemoryConversationReferenceStore` and `TeamsMember` the same way.
+  The old SDK names warn before removal. Keep importing `TeamsProvider` and
+  `MockTeamsProvider` from `roomkit.providers.teams`, even without the extra.
 - Pass unattached relays to [BuzzAgent](buzz.md). Its `run()` method attaches
   them, waits for shutdown and closes the kit.
 - Native SMS metadata timestamps use UTC. If you need the original offset

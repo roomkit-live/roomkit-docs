@@ -3834,7 +3834,7 @@ Recipient ID read from `binding.metadata["facebook_user_id"]`. Supports buttons 
 
 ### Teams Channel
 
-Install `roomkit[teams]` for the native Microsoft Teams connector.
+Install `roomkit[teams]` or `roomkit-providers>=0.33.0` for the native Microsoft Teams connector.
 
 ```python
 from roomkit import TeamsChannel
