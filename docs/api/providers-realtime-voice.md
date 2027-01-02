@@ -217,6 +217,7 @@ provider = QwenLiveProvider(QwenLiveConfig(api_key=key, frontend_tools=True))
 
 Use 16 kHz mono PCM16 input, 24 kHz output and server VAD. Qwen handles
 hosted reasoning. Set `frontend_tools=True` to accept application tool calls.
+From 0.34, the model is `qwen-audio-4-live` unless you set another one.
 
 ### Rime Prism
 

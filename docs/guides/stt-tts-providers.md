@@ -1187,6 +1187,69 @@ the errors.
 
 ---
 
+## Qwen Audio (Cloud API, streaming + batch)
+
+Qwen Audio 4 follows a microphone turn after turn and transcribes recordings of
+up to five minutes. Install `roomkit-providers>=0.34.0` and pass a
+[QwenCloud](https://docs.qwencloud.com) key.
+
+```python
+import os
+
+from roomkit import VoiceChannel
+from roomkit_providers.stt.qwen_audio import QwenAudioSTTConfig, QwenAudioSTTProvider
+
+stt = QwenAudioSTTProvider(
+    QwenAudioSTTConfig(
+        api_key=os.environ["DASHSCOPE_API_KEY"],
+        language_hints=["fr"],
+        vocabulary={"RoomKit": 5},
+    )
+)
+voice = VoiceChannel("voice", stt=stt, backend=backend)  # no pipeline VAD
+```
+
+| Option | Default | Meaning |
+|--------|---------|---------|
+| `region` | `ap-southeast-1` | The region of the key. `cn-beijing` also serves both models, `eu-central-1` recordings only |
+| `language_hints` | `[]` | Languages to expect. Empty for automatic detection |
+| `vocabulary` | `{}` | Words to favor, each with a weight from 1 to 5, or 50 for the most important |
+| `context` | `None` | Background that helps with names and terms, up to 400 characters |
+| `near_field` | `False` | For a phone or a headset |
+| `max_sentence_silence_ms` | `800` | Silence that ends a sentence in a stream, from 200 to 6000 |
+| `speech_noise_threshold` | `None` | From -1 to 1. A higher value ignores more noise, and can lose quiet speech |
+| `remove_disfluencies` | `False` | Leave hesitations out of a stream |
+| `diarize` | `False` | Name the speakers of a recording |
+
+Without a pipeline VAD, the model detects the turns and the channel keeps one
+stream open across them, including while nobody speaks.
+
+- **Interim text** arrives in Chinese, English, Japanese, Korean, Portuguese,
+  Spanish and Indonesian. In any other language, French included, a stream only
+  returns complete sentences. The channel then has no words to judge an
+  [interruption](voice-interruption.md) by. It goes by how long the caller has
+  been speaking, after a wait for words of up to `transcript_wait_ms`.
+- **Language**. A result names its language only when each hint, or the
+  language of the call, is among English, Spanish, Japanese, Korean, Portuguese
+  and Chinese. The service labels French as English or Spanish, so the provider
+  leaves that label out. Recordings return no language.
+- **Background noise**. In a quiet room, noise can start sentences that end
+  without text. Each one fires `ON_SPEECH_START`. In a test with faint noise
+  (2027-01-02), one spoken sentence in 20 seconds gave 8 speech starts by
+  default, and 1 with `near_field=True` or `speech_noise_threshold=0.3`.
+- **Recordings**. Pass an `AudioChunk`, an `AudioFrame` or an `AudioContent` to
+  `transcribe()`. An `AudioContent` holds a data URI or an HTTPS address the
+  service can read, in WAV, MP3, M4A, MP4, AAC, AMR, FLAC, Ogg, Opus or WebM.
+  Inline audio is limited to 10 MB once encoded. Word timestamps are in `words`.
+- **Speakers**. With `diarize=True`, a recording returns one segment per
+  sentence, with the speaker and the offsets. The service offers diarization in
+  streams by invitation.
+- **Errors**. Catch `roomkit_providers.stt.STTError` and inspect `code`,
+  `status_code` and `retryable`. The service's message can repeat what the
+  caller said, so it is left out.
+
+---
+
 ## Speaking a reply as text arrives
 
 When an agent streams a reply, the voice channel can start speaking before
@@ -2300,6 +2363,84 @@ See the [Voxtral guide](voxtral.md) for the voices and the tags.
 
 ---
 
+## Qwen Audio TTS (Cloud API)
+
+Qwen Audio 4 speaks while the reply is still being written. Install
+`roomkit-providers>=0.34.0`. The key is the one of
+[Qwen Audio recognition](#qwen-audio-cloud-api-streaming-batch).
+
+```python
+import os
+
+from roomkit_providers.tts.qwen_audio import QwenAudioTTSConfig, QwenAudioTTSProvider
+
+tts = QwenAudioTTSProvider(
+    QwenAudioTTSConfig(
+        api_key=os.environ["DASHSCOPE_API_KEY"],
+        language="fr",
+        instructions="Warm and unhurried",
+    )
+)
+```
+
+| Option | Default | Meaning |
+|--------|---------|---------|
+| `voice` | `longanhuan_v4` | A voice of the service or a cloned one |
+| `language` | `None` | A language, an accent or a dialect, such as `fr`, `en-gb` or `zh-yue`. Left out, the voice follows the text |
+| `instructions` | `None` | The emotion, the tone or the style, up to 100 characters |
+| `sample_rate` | `24000` | 8000, 16000, 22050, 24000, 44100 or 48000 |
+| `speed`, `pitch` | `1.0` | From 0.5 to 2 |
+| `volume` | `50` | From 0 to 100 |
+| `smart_normalization` | `True` | Let a language model decide how to read numbers and units |
+| `speech_mode` | `prosody` | `similarity` keeps a cloned voice closer to its recording. The service refuses it with its own voices |
+
+**Voices**: `QwenAudioTTSProvider.available_voices()` lists the 33 voices of the
+service without a connection. Each one speaks every language of the model. None
+is presented as French. `await tts.list_voices()` adds the voices the account
+cloned. It raises a `ProviderError` with `AllocationQuota.FreeTierOnly` when the
+account has used its free quota and refuses paid requests.
+
+**Long pauses**: a model can call a slow tool in the middle of its answer. After
+18 seconds without text, the provider speaks what it has and continues in a new
+request.
+
+**Latency**: the first sound of short French sentences took about 0.8 s on the
+connection the provider keeps, and 1.8 s when it had to open one (Singapore,
+2027-01-02).
+
+### Qwen Audio voice cloning
+
+`QwenVoiceLibrary` clones a voice from a clear recording of 10 to 20 seconds in
+WAV, MP3 or M4A, of at most 7 MB. The person must have agreed to it. The service
+does not verify that, so the library refuses to clone until you declare it with
+`consent_established=True`. The recording of the person's consent is a required
+argument. It is neither sent, kept nor logged.
+
+```python
+import os
+from pathlib import Path
+
+from roomkit_providers.tts.qwen_audio_library import QwenVoiceLibrary, QwenVoiceLibraryConfig
+
+library = QwenVoiceLibrary(
+    QwenVoiceLibraryConfig(
+        api_key=os.environ["DASHSCOPE_API_KEY"],
+        consent_established=True,
+    )
+)
+anna = await library.replicate_voice(Path("anna.wav"), Path("anna-consent.wav"), name="anna")
+await tts.synthesize("Bienvenue!", voice=anna.voice.id)
+await library.delete_voice(anna.voice.id)
+```
+
+A voice works with one model. Set `target_model="qwen-audio-4-live"` for a voice
+of [Qwen Audio Live](qwen-audio-live.md). The service reviews each new voice.
+`replicate_voice` waits up to `ready_timeout_s`, then returns the voice with its
+`status` attribute: `OK` when it can speak, `DEPLOYING` while the review lasts.
+Ask again with `get_voice`.
+
+---
+
 ## TTS Filters
 
 Filters clean AI-generated text before it reaches the TTS provider. Essential for removing reasoning markers, annotations, or bracketed instructions.
@@ -2529,6 +2670,7 @@ four, and what the room keeps of it.
 | **Qwen3 ASR** | Local STT | No | Medium | Free | Multilingual batch recognition on CPU or CUDA |
 | **MAI-Transcribe** | Cloud STT | Yes (behind a VAD) | Depends on turn boundary and network | Per-hour | 57 language hints, preview |
 | **Voxtral** | Cloud STT | Yes, model turn detection | Configurable | Per-minute | File and live diarization |
+| **Qwen Audio** | Cloud STT | Yes, model turn detection | Depends on sentence silence and network | Per-second | Long calls on one stream, recordings with speakers |
 | **ElevenLabs** | Cloud TTS | Yes + input | Low | Per-character | Highest voice quality |
 | **Grok** | Cloud TTS | Yes + input | Low | Per-character | Expressive tags, 20 languages |
 | **Gradium** | Cloud TTS | Yes + input | Low | Per-character | Real-time with voice control |
@@ -2541,6 +2683,7 @@ four, and what the room keeps of it.
 | **Fish Audio** | Cloud TTS | Yes + input | Low (Drama 3 ~0.23 s to first audio) | Per-byte | Directed speech (Drama 3), dialogue, preview |
 | **Pocket TTS** | Local TTS | Yes | CPU | Free | Prepared voices in a Sherpa export |
 | **Phonon** | Local TTS | Yes | CPU | See model terms | Local checkpoints, cached catalog voices and Studio files |
+| **Qwen Audio** | Cloud TTS | Yes + input | ~0.8 s to first audio | Per-character | Style instructions, accents and dialects, cloned voices |
 | **Voxtral Speech** | Cloud TTS | Yes | Medium (~0.45 s to first audio) | Per-character | 36 presets in 21 languages incl. French, emotion tags, preview |
 
 ## Using with VoiceChannel

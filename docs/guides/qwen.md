@@ -8,7 +8,14 @@ See [migrating Python providers](migrating-providers.md) for older SDK imports.
 
 The native client uses the OpenAI-compatible Chat Completions API for messages, tools and streaming. Configure the endpoint and model with the provider’s own configuration type.
 
-For speech-to-speech sessions, see [Qwen Audio Live](qwen-audio-live.md).
+For speech-to-speech sessions, see [Qwen Audio Live](qwen-audio-live.md). For
+recognition, synthesis and voice cloning with Qwen Audio 4, see
+[STT & TTS Providers](stt-tts-providers.md#qwen-audio-cloud-api-streaming-batch).
+
+From `roomkit-providers` 0.34, the catalog also lists `qwen4-max`, with a
+1M-token context window and image input. Qwen 4 models count their reasoning in
+`max_tokens`, so `QwenConfig` sets no bound for them by default. Earlier models
+keep 1024.
 
 ## Install
 

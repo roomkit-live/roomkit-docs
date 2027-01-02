@@ -196,6 +196,8 @@ two speakers on Gemini 3.8, two or three on Gradium, up to four on Fish Audio), 
 `VoiceLibrary`: designed from a description, or replicated from a person's
 recording with their recorded consent (`GeminiVoiceLibrary`, RFC §12.2.4). See
 the [STT & TTS Providers guide](guides/stt-tts-providers.md#gemini-tts-cloud-api).
+`QwenVoiceLibrary` [clones a voice](guides/stt-tts-providers.md#qwen-audio-voice-cloning)
+for Qwen Audio.
 
 ### Shared Patterns
 
@@ -4155,6 +4157,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | [`StreamingSTTAdapter`](guides/stt-tts-providers.md#live-previews-with-a-batch-stt-provider) | `VoiceChannel` prefers native streaming and automatically adapts batch recognizers that declare `supports_batch_previews` with a local VAD. Set `stt_mode` to `batch`, `native` or `adapted` to override the default. Only the complete utterance reaches the room. | Same as the wrapped providers |
 | `MetaSttProvider` | Meta Muse Voice Transcribe: streaming with interim results and model endpointing (`ENDPOINTING`) or one final per VAD utterance (`PUSH_TO_TALK`), REST batch, speaker labels per turn (`DIARIZATION`, carried to the room by a continuous `VoiceChannel`), keyword and language bias, 25 languages including French; 16/24 kHz native, other rates resampled | `roomkit-providers>=0.8.0` |
 | `AzureMAISTTProvider` | Microsoft Foundry MAI-Transcribe-2-Streaming via `roomkit_providers.stt.azure_mai`. Use a local VAD for streaming, with automatic language detection or one of 57 hints. Each partial replaces the previous text. | `roomkit-providers>=0.12.0` |
+| [`QwenAudioSTTProvider`](guides/stt-tts-providers.md#qwen-audio-cloud-api-streaming-batch) | Qwen Audio 4 on QwenCloud: one stream across turns with model turn detection, recordings of up to five minutes with speaker segments and word timestamps, weighted vocabulary. Interim text in seven languages, complete sentences in the others, French included | `roomkit-providers>=0.34.0` |
 | `VoxtralSTTProvider` | [Mistral Voxtral 3.1](guides/voxtral.md) supports file and live transcription, candidate languages, speaker references and model-driven turns. | `roomkit-providers>=0.12.0` |
 | `GeminiSTTProvider` | Recordings with speaker turns and timestamps. Set `speaker_segments=True` for shared speaker segments or choose `gemini-transcribe-1` for word timing. | `roomkit-providers>=0.12.0` |
 | `GeminiTranscribeProvider` | Live mono PCM16 captions with interim and final transcripts, language hints and vocabulary. | `roomkit-providers>=0.12.0` |
@@ -4172,6 +4175,7 @@ The `VoiceChannel` orchestrates the full real-time pipeline:
 | `GeminiTTSProvider` | Generative speech on `gemini-3.8-flash-tts` by default, natural-language style direction, inline audio tags, 30 voices, 80+ languages. About a second to first audio — for prompts and messages, not live turn-taking | `roomkit[gemini]` |
 | `SherpaOnnxTTSProvider` | Local VITS/Piper and Kokoro (`model_type="kokoro"`: 54 voices in nine languages, `lang` for espeak-ng), CPU or CUDA, streaming at the model's rate, multi-speaker. See the [sherpa-onnx guide](guides/sherpa-onnx.md#sherpaonnxttsprovider) | `roomkit-providers[sherpa-onnx]` |
 | [`NeuTTSProvider`](guides/neutts.md) | Mini 1 with local weights and voices | `roomkit-providers[neutts]` |
+| [`QwenAudioTTSProvider`](guides/stt-tts-providers.md#qwen-audio-tts-cloud-api) | Qwen Audio 4 on QwenCloud: streamed text input, 33 voices, languages, accents and dialects, style instructions, PCM at 8–48 kHz, voices cloned with `QwenVoiceLibrary` | `roomkit-providers>=0.34.0` |
 | `Qwen3TTSProvider` | Optional Python engine with reference audio | `roomkit-providers[qwen-tts]` |
 | `VuiTTSProvider` | Vui Nano on a local CUDA GPU: replies generated inside the dialogue (`TTSContextLevel.AUDIO`), the user's voice included, cut to what was heard after a barge-in; preset or cloned voices; English | `roomkit-providers[vui]` (Python 3.12) |
 | `FluxionsTTSProvider` | Vui hosted by fluxions.ai: no GPU, streamed 24 kHz PCM, the hosted voices and the account's cloned ones; each text on its own (no context); English | `roomkit-providers>=0.13.0` |

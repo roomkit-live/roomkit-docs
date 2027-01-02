@@ -213,6 +213,17 @@ See the [Voxtral guide](../guides/voxtral.md) for the turn timing and the latenc
 
 Install with: `pip install roomkit[mistral-voice]`
 
+### Qwen Audio STT (streaming + batch)
+
+::: roomkit_providers.stt.qwen_audio.QwenAudioSTTProvider
+
+::: roomkit_providers.stt.qwen_audio.QwenAudioSTTConfig
+
+Install `roomkit-providers>=0.34.0`. Catch `roomkit_providers.stt.STTError` for
+service failures. See the
+[Qwen Audio section](../guides/stt-tts-providers.md#qwen-audio-cloud-api-streaming-batch)
+for the languages with interim text and the settings for noise.
+
 ### Rime STT
 
 ::: roomkit_providers.stt.rime.RimeSTTProvider
@@ -382,6 +393,20 @@ tts = GrokTTSProvider(GrokTTSConfig(
 ```
 
 Install `roomkit-providers>=0.13.0` for HTTP and WebSocket synthesis.
+
+### Qwen Audio TTS
+
+::: roomkit_providers.tts.qwen_audio.QwenAudioTTSProvider
+
+::: roomkit_providers.tts.qwen_audio.QwenAudioTTSConfig
+
+::: roomkit_providers.tts.qwen_audio_library.QwenVoiceLibrary
+
+::: roomkit_providers.tts.qwen_audio_library.QwenVoiceLibraryConfig
+
+Install `roomkit-providers>=0.34.0`. See the
+[Qwen Audio TTS section](../guides/stt-tts-providers.md#qwen-audio-tts-cloud-api)
+for the voices and the rules on cloning.
 
 ### Gradium TTS
 
