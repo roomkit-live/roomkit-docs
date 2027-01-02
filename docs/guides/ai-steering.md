@@ -37,6 +37,16 @@ Cancel(reason="timeout")       # reason is logged
 Cancel(reason="user_disconnected")
 ```
 
+On a voice call, the agent says nothing more than the TTS had already been
+handed: the sentence the model was writing is not said, and the final
+transcript reports what was said. The sound under way goes on to its end. To
+silence the agent at once, cut the playback as well:
+
+```python
+await kit.steer(room_id, "ai-assistant", Cancel(reason="stop"))
+await voice.interrupt(session)
+```
+
 ### InjectMessage
 
 Adds a message to the AI context between tool rounds. The AI sees it on the next generation call.
