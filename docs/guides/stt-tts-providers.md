@@ -184,11 +184,11 @@ prefix. Audio in the output queue might never reach the listener. A
 word timestamp is an estimate, especially at a syllable boundary.
 
 The experimental `DuplexProvider` is opt-in. Existing voice channels keep their
-configured providers. The local French example in `roomkit-providers/poc/duplex-kv` injects
-Cohere Transcribe 2, a `DuplexCppEngine`, Phonon and a VAD into
-`DuplexProvider`. Its model accepts cumulative previews that can be
-replaced. Use `TranscriptCursor` for a model that only accepts appended
-text. A second recognizer supplies word times on the synthesized audio.
+configured providers. Give it an engine such as `DuplexCppEngine`, a speech
+recognizer, a synthesizer and a VAD. This engine accepts cumulative previews
+that can be replaced. Use `TranscriptCursor` for a model that only accepts
+appended text. Pass a second recognizer as `aligner` to get word times on the
+synthesized audio.
 
 For buffered audio, pass the same transport to `DuplexProvider` and
 `RealtimeVoiceChannel`. The transport reports the bytes played per block
